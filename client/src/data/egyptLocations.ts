@@ -51,6 +51,7 @@ export const CITIES_BY_GOVERNORATE: Record<string, readonly string[]> = {
     'Badr City',
     'Cairo',
     'Downtown Cairo',
+    'El Obour City',
     'Fifth Settlement',
     'Garden City',
     'Hadayek El Kobba',
