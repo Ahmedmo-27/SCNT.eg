@@ -173,6 +173,12 @@ export function ExpensesTab() {
   // Modals
   const [showAddModal, setShowAddModal] = useState(false)
   const [showGiveawayModal, setShowGiveawayModal] = useState(false)
+  const [showBottlesGiftedModal, setShowBottlesGiftedModal] = useState(false)
+  const [allGiveaways, setAllGiveaways] = useState<ExpenseItem[]>([])
+  const [loadingGiveaways, setLoadingGiveaways] = useState(false)
+  const [editingBottleCampaignId, setEditingBottleCampaignId] = useState<string | null>(null)
+  const [bottleEdit100ml, setBottleEdit100ml] = useState<string>('0')
+  const [bottleEdit50ml, setBottleEdit50ml] = useState<string>('0')
   const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null)
   const [editingGiveaway, setEditingGiveaway] = useState<ExpenseItem | null>(null)
 
@@ -189,8 +195,12 @@ export function ExpensesTab() {
   const [formNotes, setFormNotes] = useState('')
   const [formSyncBenchmark, setFormSyncBenchmark] = useState(false)
 
-  // Form: Quick Decant Giveaway
+  // Form: Quick Decant Giveaway & Bottle Breakdown
+  const [giveawayStructureMode, setGiveawayStructureMode] = useState<'single' | 'breakdown' | 'multi'>('single')
   const [giveawayCount, setGiveawayCount] = useState('5')
+  const [giveaway100mlCount, setGiveaway100mlCount] = useState('0')
+  const [giveaway50mlCount, setGiveaway50mlCount] = useState('0')
+  const [giveawayDecantCount, setGiveawayDecantCount] = useState('0')
   const [giveawayCampaign, setGiveawayCampaign] = useState('Sample Promotion')
   const [giveawayRecipient, setGiveawayRecipient] = useState('')
   const [giveawayDate, setGiveawayDate] = useState(() => new Date().toISOString().slice(0, 10))
@@ -283,18 +293,35 @@ export function ExpensesTab() {
     }
   }, [])
 
+  // Load all giveaway campaigns
+  const loadAllGiveaways = useCallback(async () => {
+    setLoadingGiveaways(true)
+    try {
+      const res = await fetchExpenses({ category: 'MARKETING_GIVEAWAYS', limit: 100 })
+      setAllGiveaways(res.items)
+    } catch {
+      // fallback to main expenses list
+    } finally {
+      setLoadingGiveaways(false)
+    }
+  }, [])
+
   useEffect(() => {
     void loadOverviewAndConfig()
     void loadCatalogAnalysis()
-  }, [loadOverviewAndConfig, loadCatalogAnalysis])
+    void loadAllGiveaways()
+  }, [loadOverviewAndConfig, loadCatalogAnalysis, loadAllGiveaways])
 
   useEffect(() => {
     if (subTab === 'ledger' || subTab === 'promotions') {
       void loadExpenses(page, limit)
+      if (subTab === 'promotions') {
+        void loadAllGiveaways()
+      }
     } else if (subTab === 'catalog' || subTab === 'calculator') {
       void loadCatalogAnalysis()
     }
-  }, [subTab, loadExpenses, loadCatalogAnalysis, page, limit])
+  }, [subTab, loadExpenses, loadCatalogAnalysis, loadAllGiveaways, page, limit])
 
   const handleSaveProductOilPrice = async (
     productId: string,
@@ -410,6 +437,14 @@ export function ExpensesTab() {
       .filter((a) => a.format === 'decant3ml')
       .reduce((sum, a) => sum + Number(a.quantity || 0), 0) +
     (unassignedFormat === 'decant3ml' ? unassignedUnitsCount : 0)
+
+  const bottleGiveaways = (allGiveaways.length > 0 ? allGiveaways : expenses).filter(
+    (e) =>
+      e.category === 'MARKETING_GIVEAWAYS' ||
+      Number(e.promotionDetails?.bottles100mlGiven) > 0 ||
+      Number(e.promotionDetails?.bottles50mlGiven) > 0 ||
+      Number(e.promotionDetails?.totalUnitsGiven) > 0
+  )
 
   const getSavedPriceForItem = (
     category: ExpenseCategory,
@@ -677,7 +712,10 @@ export function ExpensesTab() {
     setShowAddModal(true)
   }
 
-  const openGiveawayModal = (item?: ExpenseItem) => {
+  const openGiveawayModal = (
+    item?: ExpenseItem | null,
+    initialMode?: 'single' | 'breakdown' | 'multi'
+  ) => {
     if (item) {
       setEditingGiveaway(item)
       setGiveawayCampaign(item.promotionDetails?.campaignName || item.title || '')
@@ -689,12 +727,34 @@ export function ExpensesTab() {
       setGiveawayDate(item.date ? item.date.slice(0, 10) : new Date().toISOString().slice(0, 10))
       setGiveawayNotes(item.notes || '')
 
+      const b100 =
+        Number(item.promotionDetails?.bottles100mlGiven) ||
+        (item.promotionDetails?.promoType === 'BOTTLES_100ML' ||
+        (item.title.toLowerCase().includes('100ml') && !item.title.toLowerCase().includes('50ml'))
+          ? item.quantity
+          : 0)
+      const b50 =
+        Number(item.promotionDetails?.bottles50mlGiven) ||
+        (item.promotionDetails?.promoType === 'BOTTLES_50ML' || item.title.toLowerCase().includes('50ml')
+          ? item.quantity
+          : 0)
+      const bDec =
+        Number(item.promotionDetails?.decantUnitsGiven) ||
+        (item.promotionDetails?.promoType === 'DECANTS' || item.title.toLowerCase().includes('decant')
+          ? item.quantity
+          : 0)
+
+      setGiveaway100mlCount(String(b100))
+      setGiveaway50mlCount(String(b50))
+      setGiveawayDecantCount(String(bDec))
+
       const hasAllocations =
         Array.isArray(item.promotionDetails?.fragranceAllocations) &&
         item.promotionDetails.fragranceAllocations.length > 0
 
       if (hasAllocations && item.promotionDetails?.fragranceAllocations) {
-        setUsePromoCalculator(true)
+        setGiveawayStructureMode(initialMode || 'multi')
+        setUsePromoCalculator(initialMode ? initialMode === 'multi' : true)
         setPromoCampaignType(item.promotionDetails.promoType || 'MIXED')
         const targetTotal = item.promotionDetails.totalUnitsGiven || item.quantity || 10
         setPromoTargetTotal(targetTotal)
@@ -718,12 +778,33 @@ export function ExpensesTab() {
             ? '50ml'
             : 'decant3ml'
         )
+      } else if (
+        initialMode === 'breakdown' ||
+        (b100 > 0 && b50 > 0) ||
+        (b100 > 0 && bDec > 0) ||
+        (b50 > 0 && bDec > 0)
+      ) {
+        setGiveawayStructureMode('breakdown')
+        setUsePromoCalculator(false)
+        setPromoCampaignType('MIXED')
+        const totalSum = b100 + b50 + bDec
+        setGiveawayCount(String(totalSum))
+        setPromoTargetTotal(totalSum)
+        setPromoAllocations([])
+        const assignedId =
+          typeof item.assignedProduct === 'object' && item.assignedProduct?._id
+            ? item.assignedProduct._id
+            : typeof item.assignedProduct === 'string'
+            ? item.assignedProduct
+            : ''
+        setGiveawayFragranceId(assignedId)
       } else {
+        setGiveawayStructureMode(initialMode || 'single')
         setUsePromoCalculator(false)
         const formatFromType: '100ml' | '50ml' | 'decant3ml' =
-          item.promotionDetails?.promoType === 'BOTTLES_100ML' || item.title.toLowerCase().includes('100ml')
+          b100 > 0
             ? '100ml'
-            : item.promotionDetails?.promoType === 'BOTTLES_50ML' || item.title.toLowerCase().includes('50ml')
+            : b50 > 0
             ? '50ml'
             : 'decant3ml'
         setPromoCampaignType(
@@ -744,14 +825,18 @@ export function ExpensesTab() {
       }
     } else {
       setEditingGiveaway(null)
+      setGiveawayStructureMode(initialMode || 'single')
+      setGiveaway100mlCount(initialMode === 'breakdown' ? '1' : '0')
+      setGiveaway50mlCount(initialMode === 'breakdown' ? '1' : '0')
+      setGiveawayDecantCount(initialMode === 'breakdown' ? '0' : '5')
       setGiveawayCount('5')
       setGiveawayCampaign('Sample Promotion')
       setGiveawayRecipient('')
       setGiveawayDate(new Date().toISOString().slice(0, 10))
       setGiveawayNotes('')
       setGiveawayFragranceId('')
-      setUsePromoCalculator(false)
-      setPromoCampaignType('DECANTS')
+      setUsePromoCalculator(initialMode === 'multi')
+      setPromoCampaignType(initialMode === 'breakdown' ? 'MIXED' : 'DECANTS')
       setPromoSelectedFormat('decant3ml')
       setPromoTargetTotal(5)
       setPromoAllocations([])
@@ -838,7 +923,7 @@ export function ExpensesTab() {
       if (expenses.length === 1 && page > 1) {
         setPage((p) => p - 1)
       } else {
-        await Promise.all([loadExpenses(page, limit), loadOverviewAndConfig()])
+        await Promise.all([loadExpenses(page, limit), loadOverviewAndConfig(), loadAllGiveaways()])
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete expense')
@@ -852,118 +937,173 @@ export function ExpensesTab() {
     setBusy(true)
     setError(null)
     try {
-      const isMultiFragrance = usePromoCalculator
-      const countToLog = isMultiFragrance ? promoTargetTotal : Math.max(1, parseInt(giveawayCount) || 1)
+      const isMultiFragrance = giveawayStructureMode === 'multi'
+      const isBreakdown = giveawayStructureMode === 'breakdown'
+
+      let countToLog = 0
+      let bottles100ml = 0
+      let bottles50ml = 0
+      let decants = 0
+      let unitCost = 0
+      let totalAmount = 0
+      let cleanedAllocations: {
+        product: string | null
+        productName: string
+        format: '100ml' | '50ml' | 'decant3ml'
+        quantity: number
+        unitCost: number
+        totalCost: number
+      }[] = []
+      let titleDetail = ''
+      let baseFormatTitle = ''
+      let promoType: 'BOTTLES_100ML' | 'BOTTLES_50ML' | 'DECANTS' | 'MIXED' = 'DECANTS'
+
+      if (isMultiFragrance) {
+        countToLog = promoTargetTotal
+        cleanedAllocations = promoAllocations.map((a) => ({
+          product: a.productId || null,
+          productName: a.productName || 'Fragrance',
+          format: a.format || '100ml',
+          quantity: a.quantity,
+          unitCost: a.unitCost,
+          totalCost: Number((a.quantity * a.unitCost).toFixed(2)),
+        }))
+        totalAmount = computedPromoTotalAmount
+        unitCost = computedPromoBlendedUnitCost
+        baseFormatTitle =
+          promoCampaignType === 'BOTTLES_100ML'
+            ? '100ml Boxed Fragrance Giveaway'
+            : promoCampaignType === 'BOTTLES_50ML'
+            ? '50ml Boxed Fragrance Giveaway'
+            : promoCampaignType === 'MIXED'
+            ? 'Promotional Fragrance & Decant Giveaway'
+            : '3ml Decant Giveaway'
+        const allocSummary = cleanedAllocations.map((a) => `${a.quantity}x ${a.productName} (${a.format})`).join(', ')
+        titleDetail = ` (${allocSummary}${unassignedUnitsCount > 0 ? `, ${unassignedUnitsCount}x Unassigned` : ''})`
+        bottles100ml = cleanedAllocations.filter((a) => a.format === '100ml').reduce((s, a) => s + a.quantity, 0)
+        bottles50ml = cleanedAllocations.filter((a) => a.format === '50ml').reduce((s, a) => s + a.quantity, 0)
+        decants = cleanedAllocations.filter((a) => a.format === 'decant3ml').reduce((s, a) => s + a.quantity, 0)
+        promoType = promoCampaignType
+      } else if (isBreakdown) {
+        bottles100ml = Math.max(0, parseInt(giveaway100mlCount) || 0)
+        bottles50ml = Math.max(0, parseInt(giveaway50mlCount) || 0)
+        decants = Math.max(0, parseInt(giveawayDecantCount) || 0)
+        countToLog = bottles100ml + bottles50ml + decants
+        if (countToLog <= 0) {
+          throw new Error('Please enter at least 1 bottle or decant to record giveaway')
+        }
+        const u100 = giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, '100ml') : avg100mlCost
+        const u50 = giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, '50ml') : avg50mlCost
+        const uDec = giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, 'decant3ml') : avgDecantCost
+        totalAmount = Number((bottles100ml * u100 + bottles50ml * u50 + decants * uDec).toFixed(2))
+        unitCost = Number((totalAmount / countToLog).toFixed(4))
+        const parts: string[] = []
+        if (bottles100ml > 0) parts.push(`${bottles100ml}x 100ml`)
+        if (bottles50ml > 0) parts.push(`${bottles50ml}x 50ml`)
+        if (decants > 0) parts.push(`${decants}x 3ml`)
+        const matchedProd = giveawayFragranceId && cogsAnalysis ? cogsAnalysis.productAnalysis.find((p) => p._id === giveawayFragranceId) : null
+        baseFormatTitle = 'Promotional Bottle & Decant Giveaway'
+        titleDetail = ` (${parts.join(', ')}${matchedProd ? ` - ${matchedProd.name}` : ''})`
+        promoType =
+          bottles100ml > 0 && bottles50ml === 0 && decants === 0
+            ? 'BOTTLES_100ML'
+            : bottles50ml > 0 && bottles100ml === 0 && decants === 0
+            ? 'BOTTLES_50ML'
+            : decants > 0 && bottles100ml === 0 && bottles50ml === 0
+            ? 'DECANTS'
+            : 'MIXED'
+      } else {
+        countToLog = Math.max(1, parseInt(giveawayCount) || 1)
+        baseFormatTitle =
+          promoSelectedFormat === '100ml'
+            ? '100ml Boxed Fragrance Giveaway'
+            : promoSelectedFormat === '50ml'
+            ? '50ml Boxed Fragrance Giveaway'
+            : '3ml Decant Giveaway'
+        const matchedProd =
+          giveawayFragranceId && cogsAnalysis
+            ? cogsAnalysis.productAnalysis.find((p) => p._id === giveawayFragranceId)
+            : null
+        unitCost = giveawayFragranceId
+          ? getFragranceFormatCogs(giveawayFragranceId, promoSelectedFormat)
+          : promoSelectedFormat === '100ml'
+          ? baseNonOil100ml
+          : promoSelectedFormat === '50ml'
+          ? baseNonOil50ml
+          : baseNonOilDecant
+        totalAmount = Number((countToLog * unitCost).toFixed(2))
+        titleDetail = matchedProd ? ` - ${matchedProd.name}` : ''
+        bottles100ml = promoSelectedFormat === '100ml' ? countToLog : 0
+        bottles50ml = promoSelectedFormat === '50ml' ? countToLog : 0
+        decants = promoSelectedFormat === 'decant3ml' ? countToLog : 0
+        promoType =
+          promoSelectedFormat === '100ml'
+            ? 'BOTTLES_100ML'
+            : promoSelectedFormat === '50ml'
+            ? 'BOTTLES_50ML'
+            : 'DECANTS'
+      }
+
+      const payload: Partial<ExpenseItem> & {
+        syncWithCostConfig?: boolean
+        assignedProduct?: string | null
+      } = {
+        title: `${baseFormatTitle} (${countToLog} units${titleDetail} - ${giveawayCampaign || 'Promotion'})`,
+        category: 'MARKETING_GIVEAWAYS',
+        amount: totalAmount,
+        quantity: countToLog,
+        unit: 'pcs',
+        unitCost: unitCost,
+        supplier: giveawayRecipient || 'SCNT In-House Production',
+        date: giveawayDate,
+        notes: giveawayNotes,
+        assignedProduct: isMultiFragrance ? null : (giveawayFragranceId || null),
+        promotionDetails: {
+          campaignName: giveawayCampaign || 'Giveaway Campaign',
+          promoType: promoType as any,
+          bottles100mlGiven: bottles100ml,
+          bottles50mlGiven: bottles50ml,
+          decantUnitsGiven: decants,
+          totalUnitsGiven: countToLog,
+          decantUnitCostApplied: unitCost,
+          recipient: giveawayRecipient || 'Marketing Distribution',
+          fragranceAllocations: cleanedAllocations,
+          unassignedFormat: isMultiFragrance ? unassignedFormat : promoSelectedFormat,
+          unassignedQuantity: isMultiFragrance ? unassignedUnitsCount : 0,
+          unassignedUnitCost: isMultiFragrance ? activeBaselineUnitCost : unitCost,
+        },
+      }
 
       if (editingGiveaway) {
-        let unitCost = 0
-        let totalAmount = 0
-        let cleanedAllocations: {
-          product: string | null
-          productName: string
-          format: '100ml' | '50ml' | 'decant3ml'
-          quantity: number
-          unitCost: number
-          totalCost: number
-        }[] = []
-        let titleDetail = ''
-        let baseFormatTitle = ''
-
-        if (isMultiFragrance) {
-          cleanedAllocations = promoAllocations.map((a) => ({
-            product: a.productId || null,
-            productName: a.productName || 'Fragrance',
-            format: a.format || '100ml',
-            quantity: a.quantity,
-            unitCost: a.unitCost,
-            totalCost: Number((a.quantity * a.unitCost).toFixed(2)),
-          }))
-          totalAmount = computedPromoTotalAmount
-          unitCost = computedPromoBlendedUnitCost
-          baseFormatTitle =
-            promoCampaignType === 'BOTTLES_100ML'
-              ? '100ml Boxed Fragrance Giveaway'
-              : promoCampaignType === 'BOTTLES_50ML'
-              ? '50ml Boxed Fragrance Giveaway'
-              : promoCampaignType === 'MIXED'
-              ? 'Promotional Fragrance & Decant Giveaway'
-              : '3ml Decant Giveaway'
-          const allocSummary = cleanedAllocations.map((a) => `${a.quantity}x ${a.productName} (${a.format})`).join(', ')
-          titleDetail = ` (${allocSummary}${unassignedUnitsCount > 0 ? `, ${unassignedUnitsCount}x Unassigned` : ''})`
-        } else {
-          baseFormatTitle =
-            promoSelectedFormat === '100ml'
-              ? '100ml Boxed Fragrance Giveaway'
-              : promoSelectedFormat === '50ml'
-              ? '50ml Boxed Fragrance Giveaway'
-              : '3ml Decant Giveaway'
-          const matchedProd =
-            giveawayFragranceId && cogsAnalysis
-              ? cogsAnalysis.productAnalysis.find((p) => p._id === giveawayFragranceId)
-              : null
-          unitCost = giveawayFragranceId
-            ? getFragranceFormatCogs(giveawayFragranceId, promoSelectedFormat)
-            : promoSelectedFormat === '100ml'
-            ? baseNonOil100ml
-            : promoSelectedFormat === '50ml'
-            ? baseNonOil50ml
-            : baseNonOilDecant
-          totalAmount = Number((countToLog * unitCost).toFixed(2))
-          titleDetail = matchedProd ? ` - ${matchedProd.name}` : ''
-        }
-
-        const bottles100ml =
-          cleanedAllocations.filter((a) => a.format === '100ml').reduce((s, a) => s + a.quantity, 0) +
-          (!isMultiFragrance && promoSelectedFormat === '100ml' ? countToLog : 0)
-        const bottles50ml =
-          cleanedAllocations.filter((a) => a.format === '50ml').reduce((s, a) => s + a.quantity, 0) +
-          (!isMultiFragrance && promoSelectedFormat === '50ml' ? countToLog : 0)
-        const decants =
-          cleanedAllocations.filter((a) => a.format === 'decant3ml').reduce((s, a) => s + a.quantity, 0) +
-          (!isMultiFragrance && promoSelectedFormat === 'decant3ml' ? countToLog : 0)
-
-        const promoType = isMultiFragrance
-          ? promoCampaignType
-          : promoSelectedFormat === '100ml'
-          ? 'BOTTLES_100ML'
-          : promoSelectedFormat === '50ml'
-          ? 'BOTTLES_50ML'
-          : 'DECANTS'
-
-        const payload: Partial<ExpenseItem> = {
-          title: `${baseFormatTitle} (${countToLog} units${titleDetail} - ${giveawayCampaign || 'Promotion'})`,
-          category: 'MARKETING_GIVEAWAYS',
-          amount: totalAmount,
-          quantity: countToLog,
-          unit: 'pcs',
-          unitCost: unitCost,
-          supplier: giveawayRecipient || 'SCNT In-House Production',
-          date: giveawayDate,
-          notes: giveawayNotes,
-          assignedProduct: isMultiFragrance ? null : (giveawayFragranceId || null),
-          promotionDetails: {
-            campaignName: giveawayCampaign || 'Giveaway Campaign',
-            promoType: promoType as any,
-            bottles100mlGiven: bottles100ml,
-            bottles50mlGiven: bottles50ml,
-            decantUnitsGiven: decants,
-            totalUnitsGiven: countToLog,
-            decantUnitCostApplied: unitCost,
-            recipient: giveawayRecipient || 'Marketing Distribution',
-            fragranceAllocations: cleanedAllocations,
-            unassignedFormat: isMultiFragrance ? unassignedFormat : promoSelectedFormat,
-            unassignedQuantity: isMultiFragrance ? unassignedUnitsCount : 0,
-            unassignedUnitCost: isMultiFragrance ? activeBaselineUnitCost : unitCost,
-          },
-        }
-
         await updateExpense(editingGiveaway._id, payload)
         showToast(
           `Giveaway updated successfully (${countToLog} units - ${formatEgp(totalAmount)})`
         )
         setShowGiveawayModal(false)
         setEditingGiveaway(null)
-        await Promise.all([loadExpenses(page, limit), loadOverviewAndConfig(), loadCatalogAnalysis()])
+        await Promise.all([
+          loadExpenses(page, limit),
+          loadOverviewAndConfig(),
+          loadCatalogAnalysis(),
+          loadAllGiveaways(),
+        ])
+      } else if (isBreakdown) {
+        await createExpense(payload)
+        showToast(
+          `Logged giveaway of ${countToLog} units (${formatEgp(totalAmount)}) into promotional expenses!`
+        )
+        setShowGiveawayModal(false)
+        setPage(1)
+        await Promise.all([
+          loadExpenses(1, limit),
+          loadOverviewAndConfig(),
+          loadCatalogAnalysis(),
+          loadAllGiveaways(),
+        ])
+        setGiveawayRecipient('')
+        setGiveawayNotes('')
+        setGiveawayFragranceId('')
+        setPromoAllocations([])
       } else {
         const res = await logDecantGiveaway({
           count: countToLog,
@@ -992,7 +1132,12 @@ export function ExpensesTab() {
         )
         setShowGiveawayModal(false)
         setPage(1)
-        await Promise.all([loadExpenses(1, limit), loadOverviewAndConfig(), loadCatalogAnalysis()])
+        await Promise.all([
+          loadExpenses(1, limit),
+          loadOverviewAndConfig(),
+          loadCatalogAnalysis(),
+          loadAllGiveaways(),
+        ])
         setGiveawayRecipient('')
         setGiveawayNotes('')
         setGiveawayFragranceId('')
@@ -1000,6 +1145,89 @@ export function ExpensesTab() {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save promotional giveaway')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleQuickUpdateBottleCounts = async (
+    item: ExpenseItem,
+    new100ml: number,
+    new50ml: number
+  ) => {
+    setBusy(true)
+    setError(null)
+    try {
+      const decants = Number(item.promotionDetails?.decantUnitsGiven) || 0
+      const newTotal = new100ml + new50ml + decants
+      if (newTotal <= 0) {
+        throw new Error('Total units cannot be 0')
+      }
+      const u100 =
+        typeof item.assignedProduct === 'object' && item.assignedProduct?._id
+          ? getFragranceFormatCogs(item.assignedProduct._id, '100ml')
+          : avg100mlCost
+      const u50 =
+        typeof item.assignedProduct === 'object' && item.assignedProduct?._id
+          ? getFragranceFormatCogs(item.assignedProduct._id, '50ml')
+          : avg50mlCost
+      const uDec =
+        typeof item.assignedProduct === 'object' && item.assignedProduct?._id
+          ? getFragranceFormatCogs(item.assignedProduct._id, 'decant3ml')
+          : avgDecantCost
+      const newAmount = Number((new100ml * u100 + new50ml * u50 + decants * uDec).toFixed(2))
+      const newUnitCost = Number((newAmount / newTotal).toFixed(4))
+
+      const parts: string[] = []
+      if (new100ml > 0) parts.push(`${new100ml}x 100ml`)
+      if (new50ml > 0) parts.push(`${new50ml}x 50ml`)
+      if (decants > 0) parts.push(`${decants}x 3ml`)
+
+      const promoType =
+        new100ml > 0 && new50ml === 0 && decants === 0
+          ? 'BOTTLES_100ML'
+          : new50ml > 0 && new100ml === 0 && decants === 0
+          ? 'BOTTLES_50ML'
+          : decants > 0 && new100ml === 0 && new50ml === 0
+          ? 'DECANTS'
+          : 'MIXED'
+
+      let campaignName = item.promotionDetails?.campaignName || item.title
+      if (campaignName.startsWith('Promotional Giveaway (')) {
+        const match = campaignName.match(/ - (.*?)\)$/)
+        if (match && match[1]) {
+          campaignName = match[1]
+        }
+      }
+
+      const payload: Partial<ExpenseItem> = {
+        title: `Promotional Giveaway (${parts.join(', ')} - ${campaignName})`,
+        amount: newAmount,
+        quantity: newTotal,
+        unitCost: newUnitCost,
+        promotionDetails: {
+          ...item.promotionDetails,
+          campaignName,
+          promoType: promoType as any,
+          bottles100mlGiven: new100ml,
+          bottles50mlGiven: new50ml,
+          decantUnitsGiven: decants,
+          totalUnitsGiven: newTotal,
+          decantUnitCostApplied: newUnitCost,
+        },
+      }
+
+      await updateExpense(item._id, payload)
+      showToast(`Updated bottle counts to ${new100ml}x 100ml and ${new50ml}x 50ml!`)
+      setEditingBottleCampaignId(null)
+      await Promise.all([
+        loadExpenses(page, limit),
+        loadOverviewAndConfig(),
+        loadCatalogAnalysis(),
+        loadAllGiveaways(),
+      ])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update bottle counts')
     } finally {
       setBusy(false)
     }
@@ -2612,8 +2840,20 @@ export function ExpensesTab() {
               </p>
             </Card>
 
-            <Card asMotion={false} className="p-4 bg-scnt-bg/60 border-scnt-border/60">
-              <p className="text-[11px] font-mono uppercase tracking-wider text-scnt-text-muted">Full Bottles Gifted</p>
+            <Card asMotion={false} className="p-4 bg-scnt-bg/60 border-scnt-border/60 hover:border-emerald-500/40 transition-colors">
+              <div className="flex items-start justify-between">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-scnt-text-muted">Full Bottles Gifted</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void loadAllGiveaways()
+                    setShowBottlesGiftedModal(true)
+                  }}
+                  className="text-[11px] font-medium text-emerald-700 hover:text-emerald-900 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30 transition-colors flex items-center gap-1 cursor-pointer"
+                >
+                  Edit / Manage
+                </button>
+              </div>
               <p className="mt-1 text-2xl font-light text-emerald-800">
                 {summary?.totals?.totalBottlesGiven || 0} boxed sets
               </p>
@@ -2656,15 +2896,14 @@ export function ExpensesTab() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-scnt-border/40">
-                  {expenses.filter((e) => e.category === 'MARKETING_GIVEAWAYS').length === 0 ? (
+                  {(allGiveaways.length > 0 ? allGiveaways : expenses.filter((e) => e.category === 'MARKETING_GIVEAWAYS')).length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-6 text-center text-scnt-text-muted">
                         No promotional giveaways logged yet. Click "Log Promotional Giveaway" to record campaign samples or full bottle gifts.
                       </td>
                     </tr>
                   ) : (
-                    expenses
-                      .filter((e) => e.category === 'MARKETING_GIVEAWAYS')
+                    (allGiveaways.length > 0 ? allGiveaways : expenses.filter((e) => e.category === 'MARKETING_GIVEAWAYS'))
                       .map((item) => (
                         <tr key={item._id} className="hover:bg-scnt-card/30">
                           <td className="px-4 py-3 font-mono text-[11px] text-scnt-text-muted whitespace-nowrap">
@@ -3743,41 +3982,59 @@ export function ExpensesTab() {
             </div>
 
             <form onSubmit={handleLogGiveaway} className="space-y-3">
-              <div className="flex items-center justify-between border-b border-scnt-border/40 pb-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-scnt-border/40 pb-2">
                 <span className="text-xs font-medium text-scnt-text">Campaign Structure:</span>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
+                      setGiveawayStructureMode('single')
                       setUsePromoCalculator(false)
                       setPromoAllocations([])
                     }}
-                    className={`px-2.5 py-1 rounded text-[11px] font-medium border ${
-                      !usePromoCalculator
+                    className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors ${
+                      giveawayStructureMode === 'single'
                         ? 'bg-scnt-text text-scnt-bg border-scnt-text'
-                        : 'bg-scnt-bg text-scnt-text-muted border-scnt-border'
+                        : 'bg-scnt-bg text-scnt-text-muted border-scnt-border hover:text-scnt-text'
                     }`}
                   >
-                    Single Fragrance
+                    Single Format
                   </button>
                   <button
                     type="button"
                     onClick={() => {
+                      setGiveawayStructureMode('breakdown')
+                      setUsePromoCalculator(false)
+                      setPromoCampaignType('MIXED')
+                      setPromoAllocations([])
+                    }}
+                    className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors ${
+                      giveawayStructureMode === 'breakdown'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-scnt-bg text-scnt-text-muted border-scnt-border hover:text-scnt-text'
+                    }`}
+                  >
+                    Bottles & Decants (100ml & 50ml)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGiveawayStructureMode('multi')
                       setUsePromoCalculator(true)
                       setPromoTargetTotal(Number(giveawayCount) || 10)
                     }}
-                    className={`px-2.5 py-1 rounded text-[11px] font-medium border ${
-                      usePromoCalculator
+                    className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors ${
+                      giveawayStructureMode === 'multi'
                         ? 'bg-fuchsia-600 text-white border-fuchsia-600'
-                        : 'bg-scnt-bg text-scnt-text-muted border-scnt-border'
+                        : 'bg-scnt-bg text-scnt-text-muted border-scnt-border hover:text-scnt-text'
                     }`}
                   >
-                    Multi-Fragrance Campaign
+                    Multi-Fragrance Allocations
                   </button>
                 </div>
               </div>
 
-              {!usePromoCalculator ? (
+              {giveawayStructureMode === 'single' ? (
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -3873,6 +4130,118 @@ export function ExpensesTab() {
                     )
                   })()}
                 </>
+              ) : giveawayStructureMode === 'breakdown' ? (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold text-emerald-950">Direct Bottle & Decant Breakdown</p>
+                    <p className="text-[11px] text-scnt-text-muted">
+                      Specify the exact counts of full bottles (100ml / 50ml) and 3ml decants gifted.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5 bg-scnt-bg p-3 rounded-lg border border-scnt-border/60">
+                    <div>
+                      <label className="text-xs font-medium text-emerald-900 block mb-1 flex items-center gap-1">
+                        <PerfumeBottleIcon size={14} className="text-emerald-600 shrink-0" />
+                        <span>100ml Bottles</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        className="w-full rounded border border-scnt-border bg-scnt-bg px-2.5 py-1.5 text-xs font-bold text-scnt-text"
+                        value={giveaway100mlCount}
+                        onChange={(e) => setGiveaway100mlCount(e.target.value)}
+                      />
+                      <span className="text-[10px] text-scnt-text-muted mt-1 block">
+                        COGS ~{formatEgp(giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, '100ml') : avg100mlCost)}/ea
+                      </span>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-medium text-teal-900 block mb-1 flex items-center gap-1">
+                        <PerfumeBottleIcon size={14} className="text-teal-600 shrink-0" />
+                        <span>50ml Bottles</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        className="w-full rounded border border-scnt-border bg-scnt-bg px-2.5 py-1.5 text-xs font-bold text-scnt-text"
+                        value={giveaway50mlCount}
+                        onChange={(e) => setGiveaway50mlCount(e.target.value)}
+                      />
+                      <span className="text-[10px] text-scnt-text-muted mt-1 block">
+                        COGS ~{formatEgp(giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, '50ml') : avg50mlCost)}/ea
+                      </span>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-medium text-fuchsia-900 block mb-1 flex items-center gap-1">
+                        <GiftIcon size={14} className="text-fuchsia-600 shrink-0" />
+                        <span>3ml Decants</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        className="w-full rounded border border-scnt-border bg-scnt-bg px-2.5 py-1.5 text-xs font-bold text-scnt-text"
+                        value={giveawayDecantCount}
+                        onChange={(e) => setGiveawayDecantCount(e.target.value)}
+                      />
+                      <span className="text-[10px] text-scnt-text-muted mt-1 block">
+                        COGS ~{formatEgp(giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, 'decant3ml') : avgDecantCost)}/ea
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-scnt-text-muted">Fragrance Recipe / Line (Optional)</label>
+                    <select
+                      className="mt-1 w-full rounded-md border border-scnt-border bg-scnt-bg px-2.5 py-1.5 text-xs text-scnt-text"
+                      value={giveawayFragranceId}
+                      onChange={(e) => setGiveawayFragranceId(e.target.value)}
+                    >
+                      <option value="">— Generic / Catalog Average Benchmark —</option>
+                      {cogsAnalysis?.productAnalysis.map((p) => (
+                        <option key={p._id} value={p._id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {(() => {
+                    const b100 = Math.max(0, parseInt(giveaway100mlCount) || 0)
+                    const b50 = Math.max(0, parseInt(giveaway50mlCount) || 0)
+                    const bDec = Math.max(0, parseInt(giveawayDecantCount) || 0)
+                    const totalUnits = b100 + b50 + bDec
+                    const u100 = giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, '100ml') : avg100mlCost
+                    const u50 = giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, '50ml') : avg50mlCost
+                    const uDec = giveawayFragranceId ? getFragranceFormatCogs(giveawayFragranceId, 'decant3ml') : avgDecantCost
+                    const totalCost = b100 * u100 + b50 * u50 + bDec * uDec
+
+                    return (
+                      <div className="rounded-lg bg-emerald-500/10 p-3 text-xs text-emerald-950 border border-emerald-500/20 space-y-1">
+                        <div className="flex justify-between">
+                          <span>100ml Sets ({b100} pcs):</span>
+                          <span className="font-mono font-medium">{formatEgp(b100 * u100)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>50ml Sets ({b50} pcs):</span>
+                          <span className="font-mono font-medium">{formatEgp(b50 * u50)}</span>
+                        </div>
+                        {bDec > 0 && (
+                          <div className="flex justify-between">
+                            <span>3ml Decants ({bDec} pcs):</span>
+                            <span className="font-mono font-medium">{formatEgp(bDec * uDec)}</span>
+                          </div>
+                        )}
+                        <div className="flex justify-between pt-1.5 font-bold text-sm text-emerald-900 border-t border-emerald-500/30">
+                          <span>Total Marketing Cost ({totalUnits} total items):</span>
+                          <span className="font-mono">{formatEgp(totalCost)}</span>
+                        </div>
+                      </div>
+                    )
+                  })()}
+                </div>
               ) : (
                 <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/5 p-3.5 space-y-3">
                   {/* Campaign Format Selector */}
@@ -4242,6 +4611,192 @@ export function ExpensesTab() {
           </div>
         </div>
       )}
-    </div>
+    
+      {/* Bottles Gifted Management Modal */}
+      {showBottlesGiftedModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm overflow-y-auto"
+        >
+          <div className="relative w-full max-w-2xl rounded-2xl border border-scnt-border bg-scnt-card p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-scnt-border/60 pb-3 mb-4">
+              <div>
+                <h3 className="text-base font-medium text-scnt-text flex items-center gap-2">
+                  <GiftIcon size={18} className="text-emerald-500" />
+                  <span>Full Bottles Gifted Management</span>
+                </h3>
+                <p className="text-[11px] text-scnt-text-muted">
+                  View and manage promotional campaigns with full bottle allocations (100ml & 50ml).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowBottlesGiftedModal(false)
+                  setEditingBottleCampaignId(null)
+                }}
+                className="rounded-lg p-1 text-xs text-scnt-text-muted hover:text-scnt-text hover:bg-scnt-card/60 transition-colors"
+                aria-label="Close modal"
+              >
+                <CloseIcon size={16} />
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div className="text-xs text-scnt-text-muted">
+                Total Full Bottles Recorded:{' '}
+                <span className="font-bold text-emerald-800">
+                  {summary?.totals?.totalBottlesGiven || 0} boxed sets
+                </span>{' '}
+                ({summary?.totals?.total100mlGiven || 0}x 100ml · {summary?.totals?.total50mlGiven || 0}x 50ml)
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowBottlesGiftedModal(false)
+                  openGiveawayModal(null, 'breakdown')
+                }}
+                className="!px-3 !py-1 text-xs"
+              >
+                + Log Bottle Giveaway
+              </Button>
+            </div>
+
+            {loadingGiveaways ? (
+              <div className="py-8 text-center text-xs text-scnt-text-muted">Loading promotional campaigns...</div>
+            ) : bottleGiveaways.length === 0 ? (
+              <div className="py-8 text-center text-xs text-scnt-text-muted border border-dashed border-scnt-border rounded-lg">
+                No promotional campaigns recorded yet.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {bottleGiveaways.map((item) => {
+                  const b100 =
+                    Number(item.promotionDetails?.bottles100mlGiven) ||
+                    (item.promotionDetails?.promoType === 'BOTTLES_100ML' ||
+                    (item.title.toLowerCase().includes('100ml') && !item.title.toLowerCase().includes('50ml'))
+                      ? item.quantity
+                      : 0)
+                  const b50 =
+                    Number(item.promotionDetails?.bottles50mlGiven) ||
+                    (item.promotionDetails?.promoType === 'BOTTLES_50ML' ||
+                    (item.title.toLowerCase().includes('50ml') && !item.title.toLowerCase().includes('100ml'))
+                      ? item.quantity
+                      : 0)
+                  const dec = Number(item.promotionDetails?.decantUnitsGiven) || 0
+                  const isEditingThis = editingBottleCampaignId === item._id
+
+                  return (
+                    <div
+                      key={item._id}
+                      className="rounded-lg border border-scnt-border/60 bg-scnt-bg/40 p-3 hover:border-scnt-border transition-colors space-y-2"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <div className="font-medium text-xs text-scnt-text">{item.title}</div>
+                          <div className="text-[11px] text-scnt-text-muted mt-0.5">
+                            {formatDate(item.date)} · Recipient: {item.promotionDetails?.recipient || item.supplier || 'SCNT Marketing'} · Total: {formatEgp(item.amount)}
+                          </div>
+                        </div>
+
+                        {!isEditingThis ? (
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-900 border border-emerald-500/20">
+                              <span>{b100}x 100ml</span>
+                              <span>·</span>
+                              <span>{b50}x 50ml</span>
+                              {dec > 0 && <span>· {dec}x 3ml</span>}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingBottleCampaignId(item._id)
+                                setBottleEdit100ml(String(b100))
+                                setBottleEdit50ml(String(b50))
+                              }}
+                              className="text-[11px] text-scnt-text-muted hover:text-scnt-text underline cursor-pointer"
+                            >
+                              Quick Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowBottlesGiftedModal(false)
+                                openGiveawayModal(item, 'breakdown')
+                              }}
+                              className="text-[11px] text-emerald-700 hover:text-emerald-900 font-medium cursor-pointer"
+                            >
+                              Full Edit
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2 bg-scnt-bg p-2 rounded-lg border border-scnt-border">
+                            <div className="flex items-center gap-1">
+                              <span className="text-[10px] text-scnt-text-muted">100ml:</span>
+                              <input
+                                type="number"
+                                min="0"
+                                className="w-14 rounded border border-scnt-border bg-scnt-card px-1.5 py-0.5 text-xs text-scnt-text"
+                                value={bottleEdit100ml}
+                                onChange={(e) => setBottleEdit100ml(e.target.value)}
+                              />
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <span className="text-[10px] text-scnt-text-muted">50ml:</span>
+                              <input
+                                type="number"
+                                min="0"
+                                className="w-14 rounded border border-scnt-border bg-scnt-card px-1.5 py-0.5 text-xs text-scnt-text"
+                                value={bottleEdit50ml}
+                                onChange={(e) => setBottleEdit50ml(e.target.value)}
+                              />
+                            </div>
+                            <Button
+                              disabled={busy}
+                              onClick={() =>
+                                void handleQuickUpdateBottleCounts(
+                                  item,
+                                  Math.max(0, parseInt(bottleEdit100ml) || 0),
+                                  Math.max(0, parseInt(bottleEdit50ml) || 0)
+                                )
+                              }
+                              className="!px-2.5 !py-1 text-xs"
+                            >
+                              Save
+                            </Button>
+                            <Button
+                              variant="outline"
+                              disabled={busy}
+                              onClick={() => setEditingBottleCampaignId(null)}
+                              className="!px-2.5 !py-1 text-xs"
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            <div className="flex justify-end pt-4 mt-4 border-t border-scnt-border/40">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setShowBottlesGiftedModal(false)
+                  setEditingBottleCampaignId(null)
+                }}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+</div>
   )
 }
