@@ -45,6 +45,7 @@ import { ActiveCartsTab } from '../components/admin/ActiveCartsTab'
 import { ExpensesTab } from '../components/admin/ExpensesTab'
 import { OfflineSalesTab } from '../components/admin/OfflineSalesTab'
 import { OnlineOrdersTab } from '../components/admin/OnlineOrdersTab'
+import { MailboxTab } from '../components/admin/MailboxTab'
 import { PromotionsTab } from '../components/admin/PromotionsTab'
 import {
   fetchAnalyticsOverview,
@@ -71,6 +72,7 @@ type TabKey =
   | 'promotions'
   | 'reviews'
   | 'users'
+  | 'mailbox'
   | 'mailing'
 
 const tabs: { key: TabKey; label: string }[] = [
@@ -88,7 +90,8 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: 'promotions', label: 'Promotional Popups' },
   { key: 'reviews', label: 'Reviews' },
   { key: 'users', label: 'Users' },
-  { key: 'mailing', label: 'Mailing' },
+  { key: 'mailbox', label: 'Mailbox' },
+  { key: 'mailing', label: 'Campaigns' },
 ]
 
 
@@ -1454,6 +1457,8 @@ export function AdminPage() {
             </div>
           </Card>
         ) : null}
+
+        {activeTab === 'mailbox' ? <MailboxTab /> : null}
 
         {activeTab === 'mailing' ? (
           <div className="space-y-4">

@@ -12,6 +12,8 @@ const notFound = require("./middleware/notFound");
 const errorHandler = require("./middleware/errorHandler");
 const { requestLogger } = require("./middleware/requestLogger");
 const optionalAuthMiddleware = require("./middleware/optionalAuthMiddleware");
+const { resolveClientPage } = require("./utils/clientPages");
+const Product = require("./models/Product");
 const { buildRobotsTxt, buildSitemapXml, safeBaseUrl } = require("./utils/seoDocuments");
 
 const app = express();
@@ -129,6 +131,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api", routes);
+app.use("/api", notFound);
 
 // Serve the built client in production (e.g. Heroku)
 if (process.env.NODE_ENV === "production") {
@@ -138,6 +141,8 @@ if (process.env.NODE_ENV === "production") {
 
   app.use(
     express.static(clientDist, {
+      // /shop is also a folder; redirecting to /shop/ would contradict our canonical URLs.
+      redirect: false,
       setHeaders: (res, filePath) => {
         try {
           const name = path.basename(filePath);
@@ -170,9 +175,10 @@ if (process.env.NODE_ENV === "production") {
     })
   );
 
-  app.get("*", (_req, res) => {
+  app.get("*", async (req, res) => {
+    const page = await resolveClientPage(clientDist, req.path, (slug) => Product.exists({ slug }));
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(clientDist, "index.html"));
+    res.status(page.status).sendFile(page.file);
   });
 }
 

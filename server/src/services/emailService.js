@@ -12,8 +12,11 @@ const BRAND = {
   border: "#e7dfd7",
 };
 
-const ORDERS_SENDER = { name: BRAND.name, email: env.ordersEmail };
+const ORDERS_SENDER = { name: `${BRAND.name} Orders`, email: env.ordersEmail };
+const SUPPORT_SENDER = { name: `${BRAND.name} Support`, email: env.supportEmail || env.ordersEmail };
 const MARKETING_SENDER = { name: BRAND.tagline, email: env.marketingEmail };
+
+const signOff = (sender) => `Sent by the ${sender.name} team.`;
 
 const currencyFormatter = new Intl.NumberFormat("en-EG", {
   style: "currency",
@@ -41,34 +44,62 @@ const getVerificationUrl = (token) => {
   return `${baseUrl}/verify-email?token=${encodeURIComponent(token)}`;
 };
 
-const sendEmail = async ({ to, subject, text, html, sender = ORDERS_SENDER }) => {
+const sendEmail = async ({ to, cc, bcc, subject, text, html, sender = ORDERS_SENDER, replyTo, attachments, headers }) => {
   if (!env.brevoApiKey || !sender.email) {
     console.warn("Email not sent: BREVO_API_KEY or the sender address is not set.");
     return { sent: false, reason: "Brevo not configured" };
   }
   if (!to) return { sent: false, reason: "No recipient" };
 
+  const replyAddress = replyTo || env.supportEmail;
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.brevoApiKey, "content-type": "application/json" },
     body: JSON.stringify({
       sender,
-      to: [{ email: to }],
-      replyTo: env.supportEmail ? { email: env.supportEmail } : undefined,
+      to: Array.isArray(to) ? to : [{ email: to }],
+      cc,
+      bcc,
+      replyTo: replyAddress ? { email: replyAddress } : undefined,
       subject,
       textContent: text,
       htmlContent: html,
+      attachment: attachments,
+      headers,
     }),
-    signal: AbortSignal.timeout(15000),
+    // Under Heroku's 30 second request limit
+    signal: AbortSignal.timeout(attachments ? 25000 : 15000),
   });
   if (!response.ok) {
-    throw new Error(`Brevo rejected the email (${response.status}): ${await response.text()}`);
+    const error = new Error(`Brevo rejected the email (${response.status}): ${await response.text()}`);
+    error.brevoStatus = response.status;
+    throw error;
   }
 
-  return { sent: true };
+  // The email is already accepted here, so an unreadable body must not look like a failed send.
+  const messageId = await Promise.resolve()
+    .then(() => response.json())
+    .then((body) => body?.messageId)
+    .catch(() => undefined);
+  return { sent: true, messageId };
 };
 
-const wrapEmailLayout = ({ eyebrow, title, intro, bodyHtml, ctaHtml, footerNote, unsubscribeUrl }) => `
+/** Addresses on the store's own domain that Brevo allows sending from. */
+const listSenders = async () => {
+  if (!env.brevoApiKey) return [];
+  const domain = String(env.supportEmail || env.ordersEmail || "").split("@")[1]?.toLowerCase();
+  const response = await fetch("https://api.brevo.com/v3/senders", {
+    headers: { "api-key": env.brevoApiKey },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error(`Brevo could not list senders (${response.status})`);
+  const { senders = [] } = await response.json();
+  return senders
+    .filter(({ active, email }) => active && domain && email.toLowerCase().endsWith(`@${domain}`))
+    .map(({ name, email }) => ({ name, email: email.toLowerCase() }));
+};
+
+const wrapEmailLayout = ({ eyebrow, title, intro, bodyHtml, ctaHtml, footerNote, unsubscribeUrl, sender = ORDERS_SENDER }) => `
   <div style="margin:0;padding:32px 14px;background:${BRAND.bg};color:${BRAND.ink};font-family:'DM Sans',Arial,'Helvetica Neue',Helvetica,sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:640px;margin:0 auto;background:${BRAND.panel};border:1px solid ${BRAND.border};border-radius:16px;overflow:hidden;">
       <tr>
@@ -98,7 +129,7 @@ const wrapEmailLayout = ({ eyebrow, title, intro, bodyHtml, ctaHtml, footerNote,
       <tr>
         <td style="padding:16px 24px 22px 24px;border-top:1px solid ${BRAND.border};">
           <p style="margin:0;font-size:12px;line-height:1.6;color:${BRAND.muted};">
-            You received this email from ${escapeHtml(BRAND.name)}.
+            ${escapeHtml(signOff(sender))}
           </p>
           <p style="margin:6px 0 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted};">
             Curated fragrances. Four identities, one house.
@@ -214,6 +245,8 @@ const sendVerificationEmail = async ({ to, fullName, token }) => {
     "",
     "You can still use your account before verification.",
     "If you did not create this account, you can ignore this message.",
+    "",
+    signOff(SUPPORT_SENDER),
   ].join("\n");
   const bodyHtml = `
     <p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:${BRAND.ink};">Hi ${escapeHtml(recipient)},</p>
@@ -237,6 +270,7 @@ const sendVerificationEmail = async ({ to, fullName, token }) => {
     : "";
   const footerNote = "You can verify now or later. Your account remains active.";
   const html = wrapEmailLayout({
+    sender: SUPPORT_SENDER,
     eyebrow: "Account security",
     title: "Verify your email address",
     intro: "A quick verification keeps your profile safe and ensures you never miss exclusive SCNT releases.",
@@ -245,7 +279,7 @@ const sendVerificationEmail = async ({ to, fullName, token }) => {
     footerNote,
   });
 
-  return sendEmail({ to, subject, text, html });
+  return sendEmail({ to, sender: SUPPORT_SENDER, subject, text, html });
 };
 
 const sendPasswordResetEmail = async ({ to, fullName, token, expiresInMinutes }) => {
@@ -258,6 +292,7 @@ const sendPasswordResetEmail = async ({ to, fullName, token, expiresInMinutes })
     "If you did not ask for this, you can ignore this email. Your password stays the same.";
 
   const html = wrapEmailLayout({
+    sender: SUPPORT_SENDER,
     eyebrow: "Account security",
     title: "Reset your password",
     intro: `Hi ${recipient}, we received a request to reset your SCNT.eg password.`,
@@ -269,9 +304,9 @@ const sendPasswordResetEmail = async ({ to, fullName, token, expiresInMinutes })
        </p>`,
     footerNote,
   });
-  const text = [`Hi ${recipient},`, "", instructions, resetUrl, "", footerNote].join("\n");
+  const text = [`Hi ${recipient},`, "", instructions, resetUrl, "", footerNote, "", signOff(SUPPORT_SENDER)].join("\n");
 
-  return sendEmail({ to, subject: "Reset your SCNT.eg password", text, html });
+  return sendEmail({ to, sender: SUPPORT_SENDER, subject: "Reset your SCNT.eg password", text, html });
 };
 
 const sendPromotionalEmail = async ({ to, userId, subject, preheader, contentHtml }) => {
@@ -281,7 +316,7 @@ const sendPromotionalEmail = async ({ to, userId, subject, preheader, contentHtm
   const text = `${safePreheader}\n\n${(contentHtml || "")
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
-    .trim()}\n\nUnsubscribe: ${unsubscribeUrl}`;
+    .trim()}\n\n${signOff(MARKETING_SENDER)}\n\nUnsubscribe: ${unsubscribeUrl}`;
   const bodyHtml = `
     <div style="margin:0 0 14px 0;padding:14px;border:1px solid ${BRAND.border};border-radius:12px;background:${BRAND.bg};">
       <p style="margin:0;font-size:14px;line-height:1.6;color:${BRAND.muted};">${escapeHtml(safePreheader)}</p>
@@ -291,6 +326,7 @@ const sendPromotionalEmail = async ({ to, userId, subject, preheader, contentHtm
     </div>
   `;
   const html = wrapEmailLayout({
+    sender: MARKETING_SENDER,
     eyebrow: "Newsletter & offers",
     title: safeSubject,
     intro: "Fresh drops, limited offers, and promo-code moments selected for your SCNT journey.",
@@ -408,7 +444,7 @@ const sendOrderConfirmationEmail = async ({
     "Not just a scent.",
     "An identity.",
     "",
-    "SCNT.eg",
+    signOff(ORDERS_SENDER),
   ].join("\n");
 
   const bodyHtml = `
@@ -512,7 +548,7 @@ const sendOrderStatusEmail = async ({ to, customerName, orderNumber, status, exp
   return sendEmail({
     to,
     subject: `${title} - ${safeOrderNumber}`,
-    text: [intro, ...details, footerNote].join("\n\n"),
+    text: [intro, ...details, footerNote, signOff(ORDERS_SENDER)].join("\n\n"),
     html: wrapEmailLayout({
       eyebrow: "Order update",
       title,
@@ -562,7 +598,8 @@ const sendAbandonedCartRecoveryEmail = async ({
     `Complete your order here: ${safeRecoveryUrl}`,
     "",
     "Not just a scent. An identity.",
-    "SCNT.eg",
+    "",
+    signOff(MARKETING_SENDER),
   ].join("\n");
 
   const bodyHtml = `
@@ -598,6 +635,7 @@ const sendAbandonedCartRecoveryEmail = async ({
   const footerNote = "Need assistance or have questions about notes? Simply reply to this email.";
 
   const html = wrapEmailLayout({
+    sender: MARKETING_SENDER,
     eyebrow: "Saved selection",
     title: "Your fragrance is waiting for you",
     intro: "Your selection remains in your cart. Return anytime to complete delivery.",
@@ -699,6 +737,7 @@ const sendPromotionDiscountEmail = async ({ to, campaign, promoCode, locale = "e
     : "If you have questions about notes, bottle sizes, or artisanal extracts, simply reply to this email.";
 
   const html = wrapEmailLayout({
+    sender: MARKETING_SENDER,
     eyebrow: isAr ? "عرض خاص" : "Private Invitation",
     title,
     intro: "",
@@ -707,7 +746,7 @@ const sendPromotionDiscountEmail = async ({ to, campaign, promoCode, locale = "e
     footerNote,
   });
 
-  const text = `${title}\n\n${intro}\n\nPromo Code: ${safeCode}\nOffer: ${discountDetail}\n${minSpendNote ? minSpendNote + "\n" : ""}${expiryNote ? expiryNote + "\n" : ""}\nShop now: ${shopUrl}`;
+  const text = `${title}\n\n${intro}\n\nPromo Code: ${safeCode}\nOffer: ${discountDetail}\n${minSpendNote ? minSpendNote + "\n" : ""}${expiryNote ? expiryNote + "\n" : ""}\nShop now: ${shopUrl}\n\n${signOff(MARKETING_SENDER)}`;
 
   return sendEmail({
     to,
@@ -719,6 +758,8 @@ const sendPromotionDiscountEmail = async ({ to, campaign, promoCode, locale = "e
 };
 
 module.exports = {
+  escapeHtml,
+  listSenders,
   sendEmail,
   sendVerificationEmail,
   sendPasswordResetEmail,

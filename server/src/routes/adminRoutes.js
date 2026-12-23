@@ -5,6 +5,7 @@ const adminLogController = require("../controllers/adminLogController");
 const cartController = require("../controllers/cartController");
 const expenseController = require("../controllers/expenseController");
 const offlineSaleController = require("../controllers/offlineSaleController");
+const mailboxController = require("../controllers/mailboxController");
 const promotionController = require("../controllers/promotionController");
 const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
@@ -88,6 +89,26 @@ router.get("/promotions/:id/leads", promotionController.adminGetCampaignLeads);
 
 // Marketing / Mailing
 router.post("/mail/promotional", adminController.sendPromotionalBroadcast);
+
+// Mailbox
+router.get("/mailbox/threads", mailboxController.listThreads);
+router.get("/mailbox/threads/:id", mailboxController.getThread);
+router.patch("/mailbox/threads/:id", mailboxController.updateThread);
+router.delete("/mailbox/threads/:id", mailboxController.deleteThread);
+router.post("/mailbox/drafts", mailboxController.createDraft);
+router.put("/mailbox/drafts/:id", mailboxController.updateDraft);
+router.delete("/mailbox/drafts/:id", mailboxController.deleteDraft);
+router.post("/mailbox/drafts/:id/send", mailboxController.sendDraft);
+router.post(
+  "/mailbox/drafts/:id/attachments",
+  express.raw({ type: "application/octet-stream", limit: "10mb" }),
+  mailboxController.addAttachment
+);
+router.delete("/mailbox/drafts/:id/attachments/:fileId", mailboxController.removeAttachment);
+router.get("/mailbox/attachments/:fileId", mailboxController.downloadAttachment);
+router.get("/mailbox/senders", mailboxController.listSenders);
+router.put("/mailbox/signatures/:email", mailboxController.saveSignature);
+router.get("/mailbox/customer", mailboxController.getCustomer);
 
 module.exports = router;
 
