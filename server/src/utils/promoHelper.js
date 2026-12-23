@@ -1,4 +1,5 @@
 const PromoCode = require("../models/PromoCode");
+const Order = require("../models/Order");
 
 const normalizePromoCode = (code = "") => String(code || "").trim().toUpperCase();
 
@@ -179,6 +180,22 @@ const getPromoIfValid = async (promoCode, subtotal, items = []) => {
 };
 
 /**
+ * One use per customer: matches the account, or the phone number so a second account does not reset it.
+ * Cancelled orders give the code back.
+ */
+const hasUsedPromo = async (code, { userId, phone }) => {
+  const digits = String(phone || "").replace(/\D/g, "").slice(-10);
+  const customer = [];
+  if (userId) customer.push({ user: userId });
+  // Stored numbers keep whatever spacing and prefix the customer typed.
+  if (digits.length === 10) customer.push({ customerPhone: new RegExp(`${digits.split("").join("\\D*")}\\D*$`) });
+  if (customer.length === 0) return false;
+  return Boolean(
+    await Order.exists({ promoCode: normalizePromoCode(code), status: { $ne: "CANCELLED" }, $or: customer })
+  );
+};
+
+/**
  * Calculates discount amount considering product/size restrictions, counts, scopes, and caps.
  */
 const calculateDiscount = (promo, subtotal, items = [], productMap = new Map()) => {
@@ -214,5 +231,6 @@ module.exports = {
   isPromoApplicableToCart,
   calculateEligibleSubtotal,
   getPromoIfValid,
+  hasUsedPromo,
   calculateDiscount,
 };

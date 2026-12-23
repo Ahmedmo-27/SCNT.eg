@@ -2,7 +2,6 @@ const mongoose = require("mongoose");
 const cartRepository = require("../repositories/cartRepository");
 const productRepository = require("../repositories/productRepository");
 const PromoCode = require("../models/PromoCode");
-const Order = require("../models/Order");
 const ApiError = require("../utils/ApiError");
 const { getCache, setCache, deleteCache } = require("../utils/cache");
 const {
@@ -12,6 +11,7 @@ const {
   hasProductRestrictions,
   isPromoApplicableToCart,
   getPromoIfValid,
+  hasUsedPromo,
   calculateDiscount,
 } = require("../utils/promoHelper");
 
@@ -64,7 +64,9 @@ const buildCartResponse = async (owner, items, promoCode) => {
     return sum + price * Number(item.quantity || 0);
   }, 0);
 
-  const promo = await getPromoIfValid(promoCode, subtotal, items);
+  let promo = await getPromoIfValid(promoCode, subtotal, items);
+  // Catches codes added before signing in or carried over by a restored cart.
+  if (promo && (await hasUsedPromo(promo.code, normOwner))) promo = null;
   const discount = calculateDiscount(promo, subtotal, items, productMap);
   const shipping = items.length > 0 ? SHIPPING_FEE_EGP : 0;
   const total = Math.max(0, subtotal + shipping - discount);
@@ -280,14 +282,8 @@ const applyPromoCode = async (ownerArg, code) => {
     );
   }
 
-  if (owner.userId) {
-    const usedBefore = await Order.exists({
-      user: owner.userId,
-      promoCode: normalized,
-    });
-    if (usedBefore) {
-      rejectionReasons.push("You have already used this promo code before.");
-    }
+  if (await hasUsedPromo(normalized, owner)) {
+    rejectionReasons.push("You have already used this promo code before.");
   }
 
   if (hasProductRestrictions(promo)) {
@@ -372,7 +368,7 @@ const sendCartRecoveryEmail = async (cartId) => {
   }
 
   const cart = await CartModel.findById(cartId)
-    .populate("user", "email full_name")
+    .populate("user", "email full_name marketingOptOut")
     .populate("items.product", "name price sizes images")
     .lean();
 
@@ -383,6 +379,9 @@ const sendCartRecoveryEmail = async (cartId) => {
   const recipientEmail = cart.user?.email || cart.contact?.email;
   if (!recipientEmail) {
     throw new ApiError(400, "No email address found for this cart");
+  }
+  if (cart.user?.marketingOptOut) {
+    throw new ApiError(400, "This customer has unsubscribed from marketing emails");
   }
 
   const customerName = cart.user?.full_name || cart.contact?.fullName || "there";
@@ -401,7 +400,7 @@ const sendCartRecoveryEmail = async (cartId) => {
   const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
   const total = subtotal + SHIPPING_FEE_EGP;
 
-  const clientBase = (env.clientBaseUrl || "https://scnt.eg").replace(/\/+$/, "");
+  const clientBase = (env.clientBaseUrl || "https://www.scnt-eg.me").replace(/\/+$/, "");
   const recoveryUrl = `${clientBase}/cart?restore=${cart._id}`;
 
   const emailResult = await emailService.sendAbandonedCartRecoveryEmail({
