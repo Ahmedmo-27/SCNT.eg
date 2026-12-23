@@ -5,6 +5,7 @@ const userRepository = require("../repositories/userRepository");
 const PromoCode = require("../models/PromoCode");
 const Visit = require("../models/Visit");
 const ApiError = require("../utils/ApiError");
+const loyaltyService = require("./loyaltyService");
 const {
   sendOrderConfirmationEmail,
   sendNewOrderNotificationEmail,
@@ -47,7 +48,14 @@ const normalizeOrderOwner = (ownerArg) => {
   throw new ApiError(400, "Missing user or visitor identifier for order");
 };
 
-const createOrderFromCart = async (ownerArg, address, customerEmail = "") => {
+const createOrderFromCart = async (ownerArg, address, customerEmail = "", rewardId = "", rewardPicks = []) => {
+  const { userId } = normalizeOrderOwner(ownerArg);
+  const place = () => placeOrder(ownerArg, address, customerEmail, rewardId, rewardPicks);
+  // Points and promo codes can each be spent once, so a customer places one order at a time.
+  return userId ? loyaltyService.withLoyaltyLock(userId, place) : place();
+};
+
+const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPicks) => {
   validateAddress(address);
 
   const owner = normalizeOrderOwner(ownerArg);
@@ -128,11 +136,30 @@ const createOrderFromCart = async (ownerArg, address, customerEmail = "") => {
     );
   }
 
+  if (rewardId && promo) {
+    throw new ApiError(400, "A reward cannot be combined with a promo code. Remove one to continue.");
+  }
+  // Checked before stock is touched, so a refused reward leaves inventory alone.
+  const reward = rewardId
+    ? await loyaltyService.resolveReward(owner.userId, rewardId, orderItems, rewardPicks)
+    : null;
+  const giftScents = reward?.giftScents || [];
+  if (giftScents.length > 0) {
+    emailItems.push({
+      name: `SCNT Circle gift, 3ml each: ${giftScents.map((g) => g.name).join(", ")}`,
+      quantity: 1,
+      unitPrice: 0,
+      lineTotal: 0,
+    });
+  }
+
   for (const item of cart.items) {
     await productRepository.updateProduct(item.product, { $inc: { stock: -item.quantity } });
   }
 
-  const discount = calculateDiscount(promo, subtotal, cart.items, productMap);
+  const discount = reward
+    ? reward.value
+    : calculateDiscount(promo, subtotal, cart.items, productMap);
   const total = Math.max(0, subtotal + SHIPPING_FEE_EGP - discount);
 
   const orderPayload = {
@@ -146,6 +173,10 @@ const createOrderFromCart = async (ownerArg, address, customerEmail = "") => {
     shipping: SHIPPING_FEE_EGP,
     discount,
     promoCode: promo?.code || "",
+    pointsEarned: loyaltyService.calculatePoints({ subtotal, discount }),
+    pointsRedeemed: reward?.points || 0,
+    reward: reward?.id || "",
+    giftScents,
     total,
     address,
   };
@@ -198,6 +229,7 @@ const createOrderFromCart = async (ownerArg, address, customerEmail = "") => {
       discount: order.discount,
       total: order.total,
       shippingAddress: order.address,
+      pointsEarned: order.pointsEarned,
     }).catch((error) => {
       console.error("Failed to send order confirmation email:", error.message);
     });

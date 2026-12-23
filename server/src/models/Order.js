@@ -34,6 +34,18 @@ const orderSchema = new mongoose.Schema(
     shipping: { type: Number, required: true, min: 0, default: 0 },
     discount: { type: Number, required: true, min: 0, default: 0 },
     promoCode: { type: String, default: "" },
+    // No default: a missing value marks an order placed before the loyalty program.
+    pointsEarned: { type: Number, min: 0 },
+    pointsRedeemed: { type: Number, default: 0, min: 0 },
+    reward: { type: String, default: "" },
+    // Free 3ml decants to pack. Kept out of items, which would take bottles out of stock.
+    giftScents: [
+      {
+        _id: false,
+        product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
+        name: String,
+      },
+    ],
     total: { type: Number, required: true, min: 0 },
     status: {
       type: String,

@@ -37,6 +37,7 @@ const userSchema = new mongoose.Schema(
     passwordResetExpiresAt: { type: Date, default: null },
     passwordChangedAt: { type: Date, default: null },
     marketingOptOut: { type: Boolean, default: false },
+    loyaltyLockedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

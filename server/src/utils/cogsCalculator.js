@@ -352,6 +352,18 @@ function getItemUnitCogs(item, productMap, defaultSizeCogs) {
 }
 
 /**
+ * Cost of the free decants in a loyalty gift: liquid and vial only, they ship without a decant card
+ */
+function getGiftCogs(order, productMap, defaultSizeCogs) {
+  const cost = (order.giftScents || []).reduce((sum, gift) => {
+    const entry = productMap.get(String(gift.product)) || defaultSizeCogs;
+    const decant = entry._breakdowns.decant3ml;
+    return sum + decant.liquidCost + decant.vialCost;
+  }, 0);
+  return Number(cost.toFixed(2));
+}
+
+/**
  * Calculate actual fragrance margin and gross sales for an array of online orders
  */
 function calculateOrdersMarginAndSales(orders = [], productMap, defaultSizeCogs) {
@@ -373,7 +385,7 @@ function calculateOrdersMarginAndSales(orders = [], productMap, defaultSizeCogs)
     const orderDiscount = Number(order.discount) || 0;
     const fragranceNetSales = Math.max(0, orderSubtotal - orderDiscount);
 
-    let orderItemsCogs = 0;
+    let orderItemsCogs = getGiftCogs(order, productMap, defaultSizeCogs);
     if (Array.isArray(order.items)) {
       for (const item of order.items) {
         const qty = Number(item.quantity) || 1;
@@ -522,7 +534,7 @@ function calculateSingleOrderMarginAndCogs(order, productMap, defaultSizeCogs) {
   const orderDiscount = Number(order.discount) || 0;
   const fragranceNetSales = Math.max(0, orderSubtotal - orderDiscount);
 
-  let orderItemsCogs = 0;
+  let orderItemsCogs = getGiftCogs(order, productMap, defaultSizeCogs);
   const itemsWithCogs = [];
 
   if (Array.isArray(order.items)) {

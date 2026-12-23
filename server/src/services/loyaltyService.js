@@ -1,0 +1,172 @@
+const mongoose = require("mongoose");
+const Order = require("../models/Order");
+const OfflineSale = require("../models/OfflineSale");
+const Product = require("../models/Product");
+const User = require("../models/User");
+const ApiError = require("../utils/ApiError");
+const { normalizeSize } = require("../utils/cogsCalculator");
+
+/** SCNT Circle program terms. Points are stamped on each order, so changing the rate never rewrites history. */
+const POINTS_PER_EGP = 1;
+const REWARDS = [
+  { id: "DISCOVERY_SET", points: 400, picks: 3 },
+  { id: "FREE_50ML", points: 3000, size: "50ml" },
+];
+
+const EARNED_STATUSES = ["SHIPPED", "DELIVERED", "PAID"];
+const LOCK_TTL_MS = 60_000;
+
+/** Fragrance spend only: discounts reduce it, shipping never counts. */
+const calculatePoints = ({ subtotal, discount }) =>
+  Math.floor(Math.max(0, Number(subtotal || 0) - Number(discount || 0)) * POINTS_PER_EGP);
+
+/**
+ * The balance is derived from orders instead of stored, so cancelling, reinstating
+ * or deleting a sale corrects it with no extra bookkeeping.
+ */
+const tallyPoints = (orders = [], offlineSales = []) => {
+  let earned = 0;
+  let pending = 0;
+  let redeemed = 0;
+
+  for (const order of orders) {
+    if (order.status === "CANCELLED") continue;
+    // Orders placed before the program launched have no stamped points.
+    const points = order.pointsEarned ?? calculatePoints(order);
+    if (EARNED_STATUSES.includes(order.status)) earned += points;
+    else pending += points;
+    redeemed += order.pointsRedeemed || 0;
+  }
+  for (const sale of offlineSales) {
+    if (sale.paymentStatus === "PAID") earned += calculatePoints(sale);
+  }
+
+  // Can dip below zero when a shipped order is refused after its points were spent.
+  return { balance: Math.max(0, earned - redeemed), pending, redeemed };
+};
+
+const ORDER_FIELDS = "user status subtotal discount pointsEarned pointsRedeemed";
+const SALE_FIELDS = "user paymentStatus subtotal discount";
+
+const getSummary = async (userId) => {
+  const [orders, sales] = await Promise.all([
+    Order.find({ user: userId }).select(ORDER_FIELDS).lean(),
+    OfflineSale.find({ user: userId }).select(SALE_FIELDS).lean(),
+  ]);
+  return { ...tallyPoints(orders, sales), pointsPerEgp: POINTS_PER_EGP, rewards: REWARDS };
+};
+
+/** The scents a customer chose for a decant gift, with names kept as they were on the order date. */
+const resolveGiftScents = async (picks, count) => {
+  const ids = Array.isArray(picks) ? [...new Set(picks)] : [];
+  const valid = ids.length === count && picks.length === count &&
+    ids.every((id) => typeof id === "string" && mongoose.isValidObjectId(id));
+  const products = valid ? await Product.find({ _id: { $in: ids } }).select("name").lean() : [];
+  if (products.length !== count) throw new ApiError(400, `Choose ${count} different scents for your gift`);
+  return products.map((p) => ({ product: p._id, name: p.name }));
+};
+
+/** Validates a reward against the balance and cart; returns its EGP value or gift. Call inside withLoyaltyLock. */
+const resolveReward = async (userId, rewardId, items, picks) => {
+  const reward = REWARDS.find((r) => r.id === rewardId);
+  if (!reward) throw new ApiError(400, "Unknown reward");
+
+  const { balance } = await getSummary(userId);
+  if (balance < reward.points) {
+    throw new ApiError(400, "You do not have enough points for this reward");
+  }
+  if (reward.picks) {
+    return { ...reward, value: 0, giftScents: await resolveGiftScents(picks, reward.picks) };
+  }
+
+  const prices = items.filter((i) => normalizeSize(i.size) === reward.size).map((i) => i.price);
+  if (prices.length === 0) {
+    throw new ApiError(400, `Add a ${reward.size} bottle to your cart to use this reward`);
+  }
+  return { ...reward, value: Math.max(...prices) };
+};
+
+/** One checkout per customer at a time, so parallel requests cannot spend the same points or promo code twice. */
+const withLoyaltyLock = async (userId, fn) => {
+  const lockedAt = new Date();
+  const locked = await User.findOneAndUpdate(
+    {
+      _id: userId,
+      $or: [{ loyaltyLockedAt: null }, { loyaltyLockedAt: { $lt: new Date(lockedAt - LOCK_TTL_MS) } }],
+    },
+    { $set: { loyaltyLockedAt: lockedAt } }
+  );
+  // An unknown account falls through to the order code, which reports it properly.
+  if (!locked && (await User.exists({ _id: userId }))) throw new ApiError(409, "Another order is being placed. Please try again in a moment.");
+  try {
+    return await fn();
+  } finally {
+    await User.updateOne({ _id: userId, loyaltyLockedAt: lockedAt }, { $set: { loyaltyLockedAt: null } });
+  }
+};
+
+/** Account an offline sale should credit, matched on the email the admin typed. */
+const findMemberIdByEmail = async (email) => {
+  const normalized = String(email || "").trim().toLowerCase();
+  if (!normalized) return null;
+  const user = await User.findOne({ email: normalized }).select("_id").lean();
+  return user?._id || null;
+};
+
+/** Points per customer plus program totals. shortcut: loads all orders, move to an aggregation past ~10k orders. */
+const getAdminOverview = async () => {
+  const [orders, sales] = await Promise.all([
+    Order.find().select(`${ORDER_FIELDS} customerPhone`).lean(),
+    OfflineSale.find().select(`${SALE_FIELDS} customer.phone`).lean(),
+  ]);
+
+  // People, not accounts: one customer may order from two accounts, or buy offline with none.
+  const purchases = new Map();
+  const countPurchase = (id, phone, user) => {
+    const person = String(phone || "").replace(/\D/g, "").slice(-10) || String(user || id);
+    purchases.set(person, (purchases.get(person) || 0) + 1);
+  };
+  orders.filter((o) => o.status !== "CANCELLED").forEach((o) => countPurchase(o._id, o.customerPhone, o.user));
+  sales.forEach((s) => countPurchase(s._id, s.customer?.phone, s.user));
+
+  const byUser = new Map();
+  const bucket = (id) => {
+    const key = id.toString();
+    if (!byUser.has(key)) byUser.set(key, { orders: [], sales: [] });
+    return byUser.get(key);
+  };
+  orders.filter((o) => o.user).forEach((o) => bucket(o.user).orders.push(o));
+  sales.filter((s) => s.user).forEach((s) => bucket(s.user).sales.push(s));
+
+  const members = {};
+  const giftPoints = Math.min(...REWARDS.map((r) => r.points));
+  let outstandingPoints = 0;
+  let membersWithReward = 0;
+  let redeemedPoints = 0;
+  for (const [userId, { orders: o, sales: s }] of byUser) {
+    const tally = tallyPoints(o, s);
+    members[userId] = tally;
+    outstandingPoints += tally.balance;
+    redeemedPoints += tally.redeemed;
+    if (tally.balance >= giftPoints) membersWithReward += 1;
+  }
+
+  return {
+    members,
+    outstandingPoints,
+    membersWithReward,
+    redeemedPoints,
+    buyers: purchases.size,
+    repeatBuyers: [...purchases.values()].filter((n) => n > 1).length,
+  };
+};
+
+module.exports = {
+  calculatePoints,
+  tallyPoints,
+  getSummary,
+  resolveReward,
+  withLoyaltyLock,
+  findMemberIdByEmail,
+  getAdminOverview,
+};

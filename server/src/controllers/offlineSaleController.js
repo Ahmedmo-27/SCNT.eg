@@ -3,6 +3,7 @@ const { successResponse } = require("../utils/apiResponse");
 const ApiError = require("../utils/ApiError");
 const OfflineSale = require("../models/OfflineSale");
 const Product = require("../models/Product");
+const { findMemberIdByEmail } = require("../services/loyaltyService");
 const { deleteCache, invalidatePattern } = require("../utils/cache");
 const { recordAuditAction } = require("../utils/auditLogger");
 const {
@@ -348,6 +349,7 @@ const createOfflineSale = asyncHandler(async (req, res) => {
       phone: (customer.phone || "").trim(),
       email: (customer.email || "").trim(),
     },
+    user: await findMemberIdByEmail(customer.email),
     notes: (notes || "").trim(),
     saleDate: saleDate ? new Date(saleDate) : new Date(),
     deductedStock: Boolean(deductStock),
@@ -430,6 +432,10 @@ const updateOfflineSale = asyncHandler(async (req, res) => {
       phone: (customer.phone || "").trim(),
       email: (customer.email || "").trim(),
     };
+    // Keep the linked account when the email is unchanged; the member may have since changed theirs.
+    if (!existingSale.user || updateData.customer.email !== existingSale.customer?.email) {
+      updateData.user = await findMemberIdByEmail(customer.email);
+    }
   }
 
   // Handle items update, pricing recalculation, and stock adjustments

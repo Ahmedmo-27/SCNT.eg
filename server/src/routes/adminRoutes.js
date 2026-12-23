@@ -53,6 +53,7 @@ router.delete("/logs/clear", adminLogController.clearLogs);
 router.get("/users", adminController.listUsers);
 router.patch("/users/:id/role", adminController.updateUserRole);
 router.delete("/users/:id", adminController.deleteUser);
+router.get("/loyalty", adminController.getLoyaltyOverview);
 
 // Orders Management
 router.get("/orders", adminController.getAllOrders);

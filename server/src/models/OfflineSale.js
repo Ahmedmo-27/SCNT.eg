@@ -56,6 +56,8 @@ const offlineSaleSchema = new mongoose.Schema(
     },
     location: { type: String, default: "", trim: true },
     customer: { type: offlineCustomerSchema, default: () => ({ fullName: "Walk-in Customer", phone: "", email: "" }) },
+    // Account credited with loyalty points for this sale
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
     notes: { type: String, default: "", trim: true },
     saleDate: { type: Date, default: Date.now, index: true },
     deductedStock: { type: Boolean, default: true },

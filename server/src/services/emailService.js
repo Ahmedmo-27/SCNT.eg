@@ -364,7 +364,12 @@ const sendOrderConfirmationEmail = async ({
   discount,
   total,
   shippingAddress,
+  pointsEarned = 0,
 }) => {
+  const pointsLine =
+    pointsEarned > 0
+      ? `Once it ships, this order adds ${pointsEarned} points to your SCNT Circle. See your rewards in your profile.`
+      : "";
   const safeCustomerName = String(customerName || "there").trim() || "there";
   const safeOrderNumber = formatOrderNumber(orderNumber);
   const safeOrderDate = formatOrderDate(orderDate);
@@ -397,6 +402,7 @@ const sendOrderConfirmationEmail = async ({
     ...formatShippingAddress(shippingAddress),
     "",
     "We will notify you once your order has been dispatched.",
+    ...(pointsLine ? [pointsLine] : []),
     "If you have any questions, feel free to reply to this email.",
     "",
     "Not just a scent.",
@@ -465,6 +471,7 @@ const sendOrderConfirmationEmail = async ({
       ${buildAddressHtml(shippingAddress)}
     </div>
     <p style="margin:0 0 12px 0;font-size:15px;line-height:1.7;color:${BRAND.ink};">We will notify you once your order has been dispatched.</p>
+    ${pointsLine ? `<p style="margin:0 0 12px 0;font-size:15px;line-height:1.7;color:${BRAND.ink};">${pointsLine}</p>` : ""}
     <p style="margin:0 0 20px 0;font-size:15px;line-height:1.7;color:${BRAND.muted};">If you have any questions, feel free to reply to this email.</p>
     <div style="padding:16px 18px;border-radius:14px;background:${BRAND.bg};border:1px solid ${BRAND.border};text-align:center;">
       <p style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;line-height:1.1;color:${BRAND.ink};">Not just a scent.</p>

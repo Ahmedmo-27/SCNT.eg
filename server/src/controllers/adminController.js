@@ -1,6 +1,7 @@
 const asyncHandler = require("../utils/asyncHandler");
 const { successResponse } = require("../utils/apiResponse");
 const orderService = require("../services/orderService");
+const loyaltyService = require("../services/loyaltyService");
 const ApiError = require("../utils/ApiError");
 const PromoCode = require("../models/PromoCode");
 const User = require("../models/User");
@@ -243,7 +244,7 @@ const getDashboardSummary = asyncHandler(async (_req, res) => {
     Collection.countDocuments({}),
     Order.countDocuments({ status: "PENDING" }),
     OfflineSale.countDocuments({}),
-    Order.find({ status: { $ne: "CANCELLED" } }).select("items total subtotal discount shipping status").lean(),
+    Order.find({ status: { $ne: "CANCELLED" } }).select("items giftScents total subtotal discount shipping status").lean(),
     OfflineSale.find({}).select("items total subtotal discount channel").lean(),
     Product.find({}).select("name slug price sizes oilCostPerKg oilCostPerMl").lean(),
     getOrCreateCostConfig(),
@@ -296,6 +297,10 @@ const listUsers = asyncHandler(async (_req, res) => {
   await setCache(cacheKey, users, 900);
 
   res.status(200).json(successResponse(users));
+});
+
+const getLoyaltyOverview = asyncHandler(async (_req, res) => {
+  res.status(200).json(successResponse(await loyaltyService.getAdminOverview()));
 });
 
 const updateUserRole = asyncHandler(async (req, res) => {
@@ -575,6 +580,7 @@ module.exports = {
   updateOrderStatus,
   getDashboardSummary,
   listUsers,
+  getLoyaltyOverview,
   updateUserRole,
   deleteUser,
   listCollections,
