@@ -97,7 +97,7 @@ export const enSite: Record<string, string> = {
   'home.hiw.title': 'Choose with confidence. Every package includes 2 decants and a thank you card.',
   'home.hiw.noteLabel': 'Note:',
   'home.hiw.noteBody':
-    'Accepted returns receive a full refund of the purchase price; return shipping is included. The matching decant is for risk-free testing — the full bottle must remain completely unopened to remain eligible. Both decants and the thank you card are yours to keep. Returns must be postmarked within 14 days of the initial order.',
+    'Accepted returns receive a full refund of the purchase price; return shipping is included. The matching decant is for risk-free testing — the full bottle must remain completely unopened to remain eligible. Both decants and the thank you card are yours to keep. Returns must be postmarked within 14 days of delivery.',
 
   'collections.kicker': 'Index',
   'collections.title': 'Collections',
@@ -501,7 +501,7 @@ export const enSite: Record<string, string> = {
     'We ship domestically within Egypt. Delivery timelines and fees are confirmed at checkout and may vary by city. You will receive tracking or dispatch details with your order confirmation when available.',
   'faq.q4': 'What is your returns or exchange policy?',
   'faq.a4':
-    'Each full bottle package ships with a thank you card and 2 complimentary decants — including one matching your purchased scent so you can wear and test it first. Returns are only accepted when the full bottle is still sealed and unopened — once the main bottle is opened, it cannot be returned. Use the matching decant to decide before breaking the seal. Both decants and the thank you card are yours to keep. Eligible unopened bottles may be returned within 14 days of your order (postmark deadline), with full refund of the purchase price and return shipping covered for accepted returns. Defective or incorrect shipments are handled separately — contact us with your order details.',
+    'Each full bottle package ships with a thank you card and 2 complimentary decants — including one matching your purchased scent so you can wear and test it first. Returns are only accepted when the full bottle is still sealed and unopened — once the main bottle is opened, it cannot be returned. Use the matching decant to decide before breaking the seal. Both decants and the thank you card are yours to keep. Eligible unopened bottles may be returned within 14 days of delivery (postmark deadline), with full refund of the purchase price and return shipping covered for accepted returns. Defective or incorrect shipments are handled separately — contact us with your order details.',
   'faq.q5': 'What is inside each package with my fragrance?',
   'faq.a5':
     'Every package contains your purchased bottle along with a thank-you card that has two 3ml decants attached directly to it: one decant of the fragrance you purchased so you can try it risk-free on your skin without unsealing the retail bottle, and another decant of a different fragrance to discover a new creation. Both decants and the card are yours to keep.',
