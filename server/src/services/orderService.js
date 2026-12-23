@@ -5,12 +5,17 @@ const userRepository = require("../repositories/userRepository");
 const PromoCode = require("../models/PromoCode");
 const Visit = require("../models/Visit");
 const ApiError = require("../utils/ApiError");
-const { sendOrderConfirmationEmail } = require("./emailService");
+const {
+  sendOrderConfirmationEmail,
+  sendNewOrderNotificationEmail,
+  sendOrderStatusEmail,
+} = require("./emailService");
 const { deleteCache } = require("../utils/cache");
 const {
   normalizePromoCode,
   getProductPriceForSize,
   getPromoIfValid,
+  hasUsedPromo,
   calculateDiscount,
 } = require("../utils/promoHelper");
 
@@ -116,6 +121,13 @@ const createOrderFromCart = async (ownerArg, address, customerEmail = "") => {
     );
   }
 
+  if (promo && (await hasUsedPromo(promo.code, { userId: owner.userId, phone: address.phone }))) {
+    throw new ApiError(
+      400,
+      `The promo code "${promo.code}" has already been used with this account or phone number. Remove it from your cart to continue.`
+    );
+  }
+
   for (const item of cart.items) {
     await productRepository.updateProduct(item.product, { $inc: { stock: -item.quantity } });
   }
@@ -164,6 +176,15 @@ const createOrderFromCart = async (ownerArg, address, customerEmail = "") => {
       isGuest: !owner.userId,
     },
   }).catch(() => {});
+
+  sendNewOrderNotificationEmail({
+    order,
+    customerName,
+    customerEmail: recipientEmail,
+    items: emailItems,
+  }).catch((error) => {
+    console.error("Failed to send new order notification email:", error.message);
+  });
 
   if (recipientEmail) {
     sendOrderConfirmationEmail({
@@ -258,17 +279,50 @@ const deductOrderStock = async (order) => {
 
 const getAllOrders = () => orderRepository.findAll();
 
-const updateOrderStatus = async (id, status) => {
-  const allowed = ["PENDING", "CONFIRMED", "PAID", "SHIPPED", "CANCELLED"];
+/** Missing fields are left alone; empty ones are cleared. */
+const parseTrackingDetails = ({ expectedDelivery, trackingNote }) => {
+  const details = {};
+  if (expectedDelivery !== undefined) {
+    const valid =
+      typeof expectedDelivery === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(expectedDelivery) &&
+      !Number.isNaN(Date.parse(expectedDelivery));
+    if (expectedDelivery && !valid) throw new ApiError(400, "Invalid expected delivery date");
+    details.expectedDelivery = expectedDelivery ? new Date(expectedDelivery) : null;
+  }
+  if (trackingNote !== undefined) {
+    if (typeof trackingNote !== "string" || trackingNote.trim().length > 500) {
+      throw new ApiError(400, "Tracking note must be text of at most 500 characters");
+    }
+    details.trackingNote = trackingNote.trim();
+  }
+  return details;
+};
+
+const updateOrderStatus = async (id, status, tracking = {}) => {
+  const allowed = ["PENDING", "CONFIRMED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"];
   if (!allowed.includes(status)) {
     throw new ApiError(400, "Invalid status");
   }
+  const details = parseTrackingDetails(tracking);
 
   const existing = await orderRepository.findById(id);
   if (!existing) throw new ApiError(404, "Order not found");
 
   if (existing.status === status) {
-    return existing;
+    if (Object.keys(details).length === 0) return existing;
+    const updated = await orderRepository.updateDetails(id, details);
+    await deleteCache("admin:orders:all");
+    return updated;
+  }
+
+  // Orders shipped before step dates existed would otherwise fall back to Confirmed once paid.
+  if (
+    status === "PAID" &&
+    ["SHIPPED", "DELIVERED"].includes(existing.status) &&
+    !existing.statusDates?.[existing.status]
+  ) {
+    details[`statusDates.${existing.status}`] = existing.updatedAt;
   }
 
   if (status === "CANCELLED" && existing.status !== "CANCELLED") {
@@ -277,11 +331,25 @@ const updateOrderStatus = async (id, status) => {
     await deductOrderStock(existing);
   }
 
-  const order = await orderRepository.updateStatus(id, status);
+  const order = await orderRepository.updateStatus(id, status, details);
   if (!order) throw new ApiError(404, "Order not found");
 
   await deleteCache("admin:orders:all");
   await deleteCache("admin:dashboard:summary");
+
+  const recipient = order.customerEmail || existing.user?.email;
+  if (recipient && (status === "SHIPPED" || status === "DELIVERED")) {
+    sendOrderStatusEmail({
+      to: recipient,
+      customerName: order.address?.fullName,
+      orderNumber: order._id,
+      status,
+      expectedDelivery: order.expectedDelivery,
+      note: order.trackingNote,
+    }).catch((error) => {
+      console.error("Failed to send order status email:", error.message);
+    });
+  }
 
   return order;
 };
@@ -305,7 +373,7 @@ const cancelOrder = async (id, currentUser, reason = "") => {
     throw new ApiError(400, "Order is already cancelled");
   }
 
-  if (!isAdmin && (order.status === "SHIPPED" || order.status === "PAID")) {
+  if (!isAdmin && ["SHIPPED", "DELIVERED", "PAID"].includes(order.status)) {
     throw new ApiError(
       400,
       "Orders that have already been shipped or paid cannot be cancelled online. Please contact support."

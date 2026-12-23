@@ -46,7 +46,19 @@ const userHasOrder = async (userId, orderId) => {
 };
 
 const findAll = () => Order.find({}).populate("items.product user").sort({ createdAt: -1 });
-const updateStatus = (id, status) => Order.findByIdAndUpdate(id, { status }, { new: true });
+
+const TRACKING_STEPS = ["CONFIRMED", "SHIPPED", "DELIVERED"];
+/** Dates the new step and clears later ones, so moving an order back also moves its timeline back. */
+const updateStatus = (id, status, details = {}) => {
+  const update = { $set: { ...details, status }, $unset: {} };
+  const step = TRACKING_STEPS.indexOf(status);
+  if (step >= 0) update.$set[`statusDates.${status}`] = new Date();
+  if (step >= 0 || status === "PENDING") {
+    for (const later of TRACKING_STEPS.slice(step + 1)) update.$unset[`statusDates.${later}`] = 1;
+  }
+  return Order.findByIdAndUpdate(id, update, { new: true });
+};
+const updateDetails = (id, details) => Order.findByIdAndUpdate(id, { $set: details }, { new: true });
 
 module.exports = {
   createOrder,
@@ -55,4 +67,5 @@ module.exports = {
   userHasOrder,
   findAll,
   updateStatus,
+  updateDetails,
 };

@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 import { CloseIcon } from '../icons'
-import type { AdminOrder, AdminOrderItem, AdminProduct } from '../../services/adminApi'
+import type { AdminOrder, AdminOrderItem, AdminProduct, OrderTrackingInput } from '../../services/adminApi'
 
 type Props = {
   orders: AdminOrder[]
   products?: AdminProduct[]
-  onStatusChange: (id: string, status: AdminOrder['status']) => Promise<void>
+  onStatusChange: (id: string, status: AdminOrder['status'], tracking?: OrderTrackingInput) => Promise<boolean>
   busy: boolean
   onRefresh?: () => Promise<void>
 }
@@ -131,11 +131,91 @@ const statusBadgeStyles: Record<AdminOrder['status'], { badge: string; dot: stri
     dot: 'bg-emerald-600',
     label: 'Shipped',
   },
+  DELIVERED: {
+    badge: 'border-teal-500/30 bg-teal-500/10 text-teal-800 font-semibold',
+    dot: 'bg-teal-600',
+    label: 'Delivered',
+  },
   CANCELLED: {
     badge: 'border-rose-500/30 bg-rose-500/10 text-rose-800 font-semibold',
     dot: 'bg-rose-600',
     label: 'Cancelled',
   },
+}
+
+const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED'] as const
+
+const emailsCustomer = (status: AdminOrder['status']) => status === 'SHIPPED' || status === 'DELIVERED'
+
+function TrackingForm({ order, busy, onSave }: { order: AdminOrder; busy: boolean; onSave: Props['onStatusChange'] }) {
+  const [status, setStatus] = useState(order.status)
+  const [expectedDelivery, setExpectedDelivery] = useState(order.expectedDelivery?.slice(0, 10) ?? '')
+  const [trackingNote, setTrackingNote] = useState(order.trackingNote ?? '')
+  const [result, setResult] = useState<'saved' | 'failed' | null>(null)
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setResult(null)
+    const saved = await onSave(order._id, status, { expectedDelivery, trackingNote })
+    setResult(saved ? 'saved' : 'failed')
+  }
+
+  const fieldClass =
+    'mt-1 w-full rounded-xl border border-scnt-border/80 bg-scnt-bg px-3 py-2 text-xs text-scnt-text outline-none focus:border-scnt-text/50 disabled:cursor-not-allowed disabled:opacity-50'
+
+  return (
+    <form
+      onSubmit={submit}
+      className="space-y-3 rounded-xl border border-scnt-border/70 bg-scnt-bg-elevated/30 p-3 sm:p-4 text-xs text-scnt-text-muted"
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label>
+          Order status
+          <select
+            className={fieldClass}
+            value={status}
+            onChange={(e) => setStatus(e.target.value as AdminOrder['status'])}
+            disabled={busy}
+          >
+            {ORDER_STATUSES.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Expected delivery
+          <input
+            type="date"
+            className={fieldClass}
+            value={expectedDelivery}
+            onChange={(e) => setExpectedDelivery(e.target.value)}
+            disabled={busy}
+          />
+        </label>
+      </div>
+      <label className="block">
+        Note to client (visible to them)
+        <textarea
+          rows={2}
+          maxLength={500}
+          className={fieldClass}
+          value={trackingNote}
+          onChange={(e) => setTrackingNote(e.target.value)}
+          disabled={busy}
+        />
+      </label>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <span role="status" className={result === 'failed' ? 'text-red-700' : 'text-emerald-700'}>
+          {result === 'saved' ? 'Saved' : result === 'failed' ? 'Not saved. Please try again.' : ''}
+        </span>
+        <Button type="submit" disabled={busy} className="text-xs py-2 px-4">
+          {status !== order.status && emailsCustomer(status) ? 'Save and email client' : 'Save tracking'}
+        </Button>
+      </div>
+    </form>
+  )
 }
 
 export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefresh }: Props) {
@@ -221,6 +301,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
       CONFIRMED: orders.filter((o) => o.status === 'CONFIRMED').length,
       PAID: orders.filter((o) => o.status === 'PAID').length,
       SHIPPED: orders.filter((o) => o.status === 'SHIPPED').length,
+      DELIVERED: orders.filter((o) => o.status === 'DELIVERED').length,
       CANCELLED: orders.filter((o) => o.status === 'CANCELLED').length,
     }
   }, [orders])
@@ -245,7 +326,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
       <Card asMotion={false} className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            {(['ALL', 'PENDING', 'CONFIRMED', 'PAID', 'SHIPPED', 'CANCELLED'] as const).map((st) => {
+            {(['ALL', ...ORDER_STATUSES] as const).map((st) => {
               const active = statusFilter === st
               return (
                 <button
@@ -489,19 +570,23 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                         aria-label={`Change status for order ${orderRef(order._id)}`}
                         className="rounded-xl border border-scnt-border/80 bg-scnt-bg px-3 py-2 text-xs font-medium text-scnt-text outline-none transition-colors focus:border-scnt-text/40 disabled:cursor-not-allowed disabled:opacity-50"
                         value={order.status}
-                        onChange={(e) =>
-                          void onStatusChange(
-                            order._id,
-                            e.target.value as AdminOrder['status']
-                          )
-                        }
+                        onChange={(e) => {
+                          const next = e.target.value as AdminOrder['status']
+                          if (
+                            emailsCustomer(next) &&
+                            !window.confirm(`Mark ${orderRef(order._id)} as ${next} and email the client?`)
+                          ) {
+                            return
+                          }
+                          void onStatusChange(order._id, next)
+                        }}
                         disabled={busy}
                       >
-                        <option value="PENDING">PENDING</option>
-                        <option value="CONFIRMED">CONFIRMED</option>
-                        <option value="PAID">PAID</option>
-                        <option value="SHIPPED">SHIPPED</option>
-                        <option value="CANCELLED">CANCELLED</option>
+                        {ORDER_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
                       </select>
 
                       <Button
@@ -579,33 +664,13 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
 
             {/* Modal Body: Scrollable Content */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
-              {/* Quick Status Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-scnt-border/70 bg-scnt-bg-elevated/30 p-3 sm:p-4">
-                <div className="text-xs">
-                  <span className="text-scnt-text-muted">Current Order Status: </span>
-                  <strong className="text-scnt-text">{selectedOrder.status}</strong>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-scnt-text-muted">Update Status:</span>
-                  <select
-                    className="rounded-xl border border-scnt-border/80 bg-scnt-bg px-3 py-1.5 text-xs font-semibold text-scnt-text outline-none focus:border-scnt-text/50 disabled:cursor-not-allowed disabled:opacity-50"
-                    value={selectedOrder.status}
-                    onChange={(e) =>
-                      void onStatusChange(
-                        selectedOrder._id,
-                        e.target.value as AdminOrder['status']
-                      )
-                    }
-                    disabled={busy}
-                  >
-                    <option value="PENDING">PENDING</option>
-                    <option value="CONFIRMED">CONFIRMED</option>
-                    <option value="PAID">PAID</option>
-                    <option value="SHIPPED">SHIPPED</option>
-                    <option value="CANCELLED">CANCELLED</option>
-                  </select>
-                </div>
-              </div>
+              {/* Client tracking: remounts on status change so a stale draft cannot undo it */}
+              <TrackingForm
+                key={`${selectedOrder._id}-${selectedOrder.status}`}
+                order={selectedOrder}
+                busy={busy}
+                onSave={onStatusChange}
+              />
 
               {selectedOrder.status === 'CANCELLED' ? (
                 <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300 flex items-center gap-2.5">

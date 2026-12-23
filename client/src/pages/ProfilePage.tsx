@@ -43,13 +43,14 @@ function inferGovernorate(profile: AuthUser): string {
   return ''
 }
 
-function formatOrderDate(iso: string, locale: Locale, dash: string): string {
+function formatOrderDate(iso: string, locale: Locale, dash: string, timeZone?: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return dash
   return d.toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-EG', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone,
   })
 }
 
@@ -106,12 +107,73 @@ function orderStatusClass(status: UserOrder['status']): string {
     case 'PAID':
       return 'bg-scnt-bg-muted/60 text-scnt-text'
     case 'SHIPPED':
+    case 'DELIVERED':
       return 'bg-scnt-bg-muted/75 text-scnt-text ring-1 ring-scnt-text/12'
     case 'CANCELLED':
       return 'bg-red-500/10 text-red-700 ring-1 ring-red-500/30 font-medium'
     default:
       return 'bg-scnt-bg-muted/70 text-scnt-text'
   }
+}
+
+const TRACKING_STEPS = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED'] as const
+
+function currentStep({ status, statusDates }: UserOrder): number {
+  if (status !== 'PAID') return TRACKING_STEPS.indexOf(status as (typeof TRACKING_STEPS)[number])
+  // Cash on delivery can be marked paid before shipping or after delivery, so go by the furthest dated step.
+  return statusDates?.DELIVERED ? 3 : statusDates?.SHIPPED ? 2 : 1
+}
+
+function OrderTracking({ order }: { order: UserOrder }) {
+  const { t, locale } = useI18n()
+  if (order.status === 'CANCELLED') return null
+  const current = currentStep(order)
+
+  return (
+    <div className="mt-4 border-t border-scnt-border/50 pt-4">
+      <ol className="grid grid-cols-4" aria-label={t('profile.track.title')}>
+        {TRACKING_STEPS.map((step, i) => {
+          const done = i <= current
+          const date = step === 'PENDING' ? order.createdAt : order.statusDates?.[step]
+          return (
+            <li key={step} aria-current={i === current ? 'step' : undefined} className="relative px-1 text-center text-xs">
+              {i > 0 ? (
+                <span
+                  aria-hidden
+                  className={`absolute end-1/2 top-[5px] h-0.5 w-full ${done ? 'bg-scnt-text' : 'bg-scnt-border'}`}
+                />
+              ) : null}
+              <span
+                aria-hidden
+                className={`relative mx-auto block h-3 w-3 rounded-full border-2 ${
+                  done ? 'border-scnt-text bg-scnt-text' : 'border-scnt-border bg-scnt-bg'
+                }`}
+              />
+              <span className={`mt-2 block ${done ? 'font-medium text-scnt-text' : 'text-scnt-text-muted'}`}>
+                {step === 'PENDING' ? t('profile.track.placed') : t(`profile.status.${step}`)}
+              </span>
+              {done && date ? (
+                <span className="mt-0.5 block text-[11px] text-scnt-text-muted">
+                  {formatOrderDate(date, locale, t('profile.dash'))}
+                </span>
+              ) : null}
+            </li>
+          )
+        })}
+      </ol>
+      {order.expectedDelivery && current < 3 ? (
+        <p className="mt-3 text-sm text-scnt-text-muted">
+          <span className="text-scnt-text">{t('profile.track.expected')}:</span>{' '}
+          {formatOrderDate(order.expectedDelivery, locale, t('profile.dash'), 'UTC')}
+        </p>
+      ) : null}
+      {order.trackingNote ? (
+        <p dir="auto" className="mt-2 whitespace-pre-line break-words text-sm text-scnt-text">
+          {order.trackingNote}
+        </p>
+      ) : null}
+    </div>
+  )
 }
 
 export function ProfilePage() {
@@ -523,6 +585,7 @@ export function ProfilePage() {
                     <p className="mt-2 text-sm text-scnt-text-muted">
                       {orderItemsSummary(order, t('profile.noLines'), t('profile.item'))}
                     </p>
+                    <OrderTracking order={order} />
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                       <p className="text-sm font-medium text-scnt-text">{formatEgp(order.total, locale)}</p>
                       <div className="flex items-center gap-2">

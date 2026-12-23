@@ -33,6 +33,7 @@ import {
   type AdminProduct,
   type AdminPromo,
   type AdminUser,
+  type OrderTrackingInput,
   type PromotionalMailResult,
 } from '../services/adminApi'
 import { AnalyticsTab } from '../components/admin/AnalyticsTab'
@@ -550,15 +551,18 @@ export function AdminPage() {
     }
   }
 
-  const changeOrderStatus = async (id: string, status: AdminOrder['status']) => {
+  /** Resolves to whether the update was saved. */
+  const changeOrderStatus = async (id: string, status: AdminOrder['status'], tracking?: OrderTrackingInput) => {
     setBusy(true)
     setError(null)
     try {
-      await updateAdminOrderStatus(id, status)
+      await updateAdminOrderStatus(id, status, tracking)
       await loadAll()
+      return true
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Order update failed')
       setBusy(false)
+      return false
     }
   }
 
@@ -1371,7 +1375,7 @@ export function AdminPage() {
               {users.map((item) => (
                 <li key={item._id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-scnt-border/60 px-3 py-2">
                   <div><p className="text-sm">{item.full_name}</p><p className="text-xs text-scnt-text-muted">{item.email}</p></div>
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2">
                     <select className="rounded-lg border border-scnt-border/80 bg-scnt-bg px-3 py-2 text-sm" value={item.role} onChange={(e) => void changeUserRole(item._id, e.target.value as 'user' | 'admin')} disabled={busy}>
                       <option value="user">user</option>
                       <option value="admin">admin</option>

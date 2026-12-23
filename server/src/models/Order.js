@@ -37,10 +37,17 @@ const orderSchema = new mongoose.Schema(
     total: { type: Number, required: true, min: 0 },
     status: {
       type: String,
-      enum: ["PENDING", "CONFIRMED", "PAID", "SHIPPED", "CANCELLED"],
+      enum: ["PENDING", "CONFIRMED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"],
       default: "PENDING",
       index: true,
     },
+    statusDates: {
+      CONFIRMED: Date,
+      SHIPPED: Date,
+      DELIVERED: Date,
+    },
+    expectedDelivery: { type: Date, default: null },
+    trackingNote: { type: String, default: "", trim: true, maxlength: 500 },
     address: { type: addressSchema, required: true },
   },
   { timestamps: true }

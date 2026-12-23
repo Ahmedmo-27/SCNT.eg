@@ -9,6 +9,7 @@ const Collection = require("../models/Collection");
 const Order = require("../models/Order");
 const OfflineSale = require("../models/OfflineSale");
 const userRepository = require("../repositories/userRepository");
+const env = require("../config/env");
 const { sendPromotionalEmail } = require("../services/emailService");
 const { getCache, setCache, deleteCache, invalidatePattern } = require("../utils/cache");
 const { recordAuditAction } = require("../utils/auditLogger");
@@ -55,7 +56,11 @@ const getAllOrders = asyncHandler(async (req, res) => {
 });
 
 const updateOrderStatus = asyncHandler(async (req, res) => {
-  const order = await orderService.updateOrderStatus(req.params.id, req.body.status);
+  const { status, expectedDelivery, trackingNote } = req.body;
+  const order = await orderService.updateOrderStatus(req.params.id, status, {
+    expectedDelivery,
+    trackingNote,
+  });
   
   // Invalidate related caches
   await deleteCache("admin:orders:all");
@@ -65,7 +70,7 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
     action: "ORDER_STATUS_UPDATE",
     targetType: "Order",
     targetId: req.params.id,
-    details: { status: req.body?.status },
+    details: { status, expectedDelivery, trackingNote },
   });
   
   res.status(200).json(successResponse(order, "Order status updated"));
@@ -475,7 +480,15 @@ const sendPromotionalBroadcast = asyncHandler(async (req, res) => {
       continue;
     }
     seenEmails.add(normalizedEmail);
-    recipients.push(normalizedEmail);
+    recipients.push({ email: normalizedEmail, userId: user._id });
+  }
+
+  // shortcut: sends inside one request, move to a background job when the list outgrows MARKETING_MAX_RECIPIENTS.
+  if (recipients.length > env.marketingMaxRecipients) {
+    throw new ApiError(
+      400,
+      `This would email ${recipients.length} people, above the limit of ${env.marketingMaxRecipients} per send. Nothing was sent.`
+    );
   }
 
   let sentCount = 0;
@@ -485,10 +498,11 @@ const sendPromotionalBroadcast = asyncHandler(async (req, res) => {
   const skippedReasons = {};
 
   await Promise.all(
-    recipients.map(async (email) => {
+    recipients.map(async ({ email, userId }) => {
       try {
         const result = await sendPromotionalEmail({
           to: email,
+          userId,
           subject,
           preheader,
           contentHtml,

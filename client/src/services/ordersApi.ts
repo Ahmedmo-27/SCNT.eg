@@ -1,6 +1,6 @@
 import { apiGetDataAuthed, apiPostDataAuthed, apiPostOrderData } from './api'
 
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PAID' | 'SHIPPED' | 'CANCELLED'
+export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED'
 
 export type OrderLineProduct = {
   _id: string
@@ -20,6 +20,9 @@ export type UserOrder = {
   _id: string
   total: number
   status: OrderStatus
+  statusDates?: Partial<Record<'CONFIRMED' | 'SHIPPED' | 'DELIVERED', string>>
+  expectedDelivery?: string | null
+  trackingNote?: string
   createdAt: string
   items: OrderLine[]
   address?: {

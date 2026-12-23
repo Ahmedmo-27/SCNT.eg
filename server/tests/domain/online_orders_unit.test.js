@@ -83,7 +83,7 @@ describe("Online Orders Account Enforcement & Details Unit Tests", () => {
     });
 
     it("validates all allowed order status values including CANCELLED", async () => {
-      const allowedStatuses = ["PENDING", "CONFIRMED", "PAID", "SHIPPED", "CANCELLED"];
+      const allowedStatuses = ["PENDING", "CONFIRMED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"];
 
       for (const status of allowedStatuses) {
         // Invalid status rejection test

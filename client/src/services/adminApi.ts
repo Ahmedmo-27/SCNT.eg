@@ -56,7 +56,9 @@ export type AdminOrder = {
   subtotal?: number
   shipping?: number
   discount?: number
-  status: 'PENDING' | 'CONFIRMED' | 'PAID' | 'SHIPPED' | 'CANCELLED'
+  status: 'PENDING' | 'CONFIRMED' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED'
+  expectedDelivery?: string | null
+  trackingNote?: string
   promoCode?: string
   isGuest?: boolean
   visitorId?: string
@@ -198,8 +200,15 @@ export function fetchAdminOrders(): Promise<AdminOrder[]> {
   return apiGetDataAuthed<AdminOrder[]>('/admin/orders')
 }
 
-export function updateAdminOrderStatus(orderId: string, status: AdminOrder['status']): Promise<AdminOrder> {
-  return apiPutDataAuthed<AdminOrder>(`/admin/orders/${orderId}/status`, { status })
+/** Omitted tracking fields are left unchanged; empty strings clear them. */
+export type OrderTrackingInput = { expectedDelivery: string; trackingNote: string }
+
+export function updateAdminOrderStatus(
+  orderId: string,
+  status: AdminOrder['status'],
+  tracking?: OrderTrackingInput,
+): Promise<AdminOrder> {
+  return apiPutDataAuthed<AdminOrder>(`/admin/orders/${orderId}/status`, { status, ...tracking })
 }
 
 export function cancelAdminOrder(orderId: string, reason?: string): Promise<AdminOrder> {

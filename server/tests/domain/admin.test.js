@@ -108,6 +108,67 @@ describe("Admin Domain Test Suite", () => {
       const dbOrder = await Order.findById(testOrder._id);
       expect(dbOrder.status).toBe("SHIPPED");
     });
+
+    it("tracks step dates, delivery date and note, emailing only on shipped and delivered", async () => {
+      const { sendOrderStatusEmail } = require("../../src/services/emailService");
+      const update = async (body) => {
+        const res = await testClient.put(`/api/admin/orders/${testOrder._id}/status`, body, adminAuth.headers);
+        return { code: res.status, order: res.body.data };
+      };
+      await update({ status: "PENDING" });
+      sendOrderStatusEmail.mockClear();
+
+      const shipped = await update({
+        status: "SHIPPED",
+        expectedDelivery: "2030-01-15",
+        trackingNote: "  Courier will call  ",
+      });
+      expect(shipped.order.statusDates.SHIPPED).toBeTruthy();
+      expect(sendOrderStatusEmail).toHaveBeenCalledTimes(1);
+      expect(sendOrderStatusEmail.mock.calls[0][0]).toMatchObject({
+        to: testUserAuth.user.email,
+        status: "SHIPPED",
+        note: "Courier will call",
+      });
+
+      const noteOnly = await update({ status: "SHIPPED", trackingNote: "Arriving today" });
+      expect(noteOnly.order.trackingNote).toBe("Arriving today");
+      expect(noteOnly.order.statusDates.SHIPPED).toBe(shipped.order.statusDates.SHIPPED);
+      expect(sendOrderStatusEmail).toHaveBeenCalledTimes(1);
+
+      const delivered = await update({ status: "DELIVERED" });
+      expect(delivered.order).toMatchObject({
+        trackingNote: "Arriving today",
+        expectedDelivery: "2030-01-15T00:00:00.000Z",
+      });
+      expect(sendOrderStatusEmail).toHaveBeenCalledTimes(2);
+
+      const paid = await update({ status: "PAID" });
+      expect(paid.order.statusDates.DELIVERED).toBeTruthy();
+
+      const movedBack = await update({ status: "CONFIRMED", expectedDelivery: "", trackingNote: "" });
+      expect(movedBack.order.statusDates.CONFIRMED).toBeTruthy();
+      expect(movedBack.order.statusDates.SHIPPED).toBeUndefined();
+      expect(movedBack.order.statusDates.DELIVERED).toBeUndefined();
+      expect(movedBack.order).toMatchObject({ expectedDelivery: null, trackingNote: "" });
+
+      expect((await update({ status: "SHIPPED", expectedDelivery: "soon" })).code).toBe(400);
+      expect((await update({ status: "SHIPPED", trackingNote: "x".repeat(501) })).code).toBe(400);
+      expect((await Order.findById(testOrder._id)).status).toBe("CONFIRMED");
+    });
+
+    it("keeps the shipped step when an order shipped before step dates existed is paid", async () => {
+      await Order.collection.updateOne(
+        { _id: testOrder._id },
+        { $set: { status: "SHIPPED" }, $unset: { statusDates: 1 } }
+      );
+      const res = await testClient.put(
+        `/api/admin/orders/${testOrder._id}/status`,
+        { status: "PAID" },
+        adminAuth.headers
+      );
+      expect(res.body.data.statusDates.SHIPPED).toBeTruthy();
+    });
   });
 
   describe("User Role Management (PATCH /api/admin/users/:id/role)", () => {
