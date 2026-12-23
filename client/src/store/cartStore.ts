@@ -5,6 +5,7 @@ import {
   clearServerCart,
   removePromoCode,
   removeFromServerCart,
+  replaceServerCart,
   type CartPromo,
   type ServerCart,
 } from '../services/cartApi'
@@ -73,10 +74,25 @@ type CartState = {
   applyPromo: (code: string) => Promise<void>
   removePromo: () => Promise<void>
   removeItem: (productId: string, size?: string, metadata?: CartLineMetadata) => Promise<void>
+  /** Rejects, with the last saved quantities restored, when the server can't be reached. */
+  setQuantity: (line: CartLine, quantity: number) => Promise<void>
   clear: () => void
 }
 
-export const useCartStore = create<CartState>((set) => ({
+/** The save in progress, if any. Quantity saves run one at a time so they can't arrive out of order. */
+let quantitySync: Promise<void> | null = null
+
+/** The server keys lines on product and size only, so lines that differ by metadata are summed. */
+function toServerLines(items: CartLine[]) {
+  const lines = new Map<string, { productId: string; size: string; quantity: number }>()
+  for (const { productId, size = '100ml', quantity } of items) {
+    const key = `${productId}-${size}`
+    lines.set(key, { productId, size, quantity: (lines.get(key)?.quantity ?? 0) + quantity })
+  }
+  return [...lines.values()]
+}
+
+export const useCartStore = create<CartState>((set, get) => ({
   items: loadSavedCart(),
   promo: null,
   summary: null,
@@ -110,6 +126,8 @@ export const useCartStore = create<CartState>((set) => ({
       price: itemWithDefaults.price,
     })
 
+    if (quantitySync) return // the running save sends the whole cart, so adding here would count it twice
+
     // Always sync with server (supports both authenticated users and guests)
     void addToServerCart(
       itemWithDefaults.productId,
@@ -120,6 +138,7 @@ export const useCartStore = create<CartState>((set) => ({
     })
   },
   hydrateFromServer: ({ items, promo, summary }) => {
+    if (quantitySync) return // a page-load response is older than the change being saved
     set((s) => {
       const existingMeta = new Map<string, CartLineMetadata>()
       s.items.forEach((item) => {
@@ -137,11 +156,13 @@ export const useCartStore = create<CartState>((set) => ({
     })
   },
   applyPromo: async (code) => {
+    await quantitySync?.catch(() => {})
     const cart = await applyPromoCode(code)
     set({ promo: cart.appliedPromo, summary: cart.summary })
     trackFunnelAction('apply_coupon', 'cart_view', { code })
   },
   removePromo: async () => {
+    await quantitySync?.catch(() => {})
     try {
       const cart = await removePromoCode()
       set({ promo: cart.appliedPromo, summary: cart.summary })
@@ -162,8 +183,10 @@ export const useCartStore = create<CartState>((set) => ({
       return { items: nextItems, summary: null }
     })
 
+    await quantitySync?.catch(() => {})
     try {
       const cart = await removeFromServerCart(productId, size)
+      if (quantitySync) return // a newer quantity is being saved; don't overwrite it
       const mapped =
         cart.lines?.map((line) => ({
           productId: line.productId,
@@ -191,6 +214,40 @@ export const useCartStore = create<CartState>((set) => ({
     } catch {
       // Keep optimistic local update
     }
+  },
+  setQuantity: (line, quantity) => {
+    let saved = get().items
+    const update = (items: CartLine[]) => {
+      persistCart(items)
+      set({ items, summary: null })
+    }
+    update(saved.map((i) => (isSameCartLine(i, line) ? { ...i, quantity: Math.max(1, quantity) } : i)))
+    if (quantitySync) return quantitySync // the running save picks up this change
+
+    quantitySync = (async () => {
+      try {
+        for (;;) {
+          const sent = get().items
+          const cart = await replaceServerCart(toServerLines(sent))
+          saved = sent
+          if (get().items === sent) {
+            set({ promo: cart.appliedPromo, summary: cart.summary })
+            return
+          }
+        }
+      } catch (err) {
+        update(
+          get().items.map((i) => ({
+            ...i,
+            quantity: saved.find((s) => isSameCartLine(s, i))?.quantity ?? i.quantity,
+          })),
+        )
+        throw err
+      } finally {
+        quantitySync = null
+      }
+    })()
+    return quantitySync
   },
   clear: () => {
     persistCart([])

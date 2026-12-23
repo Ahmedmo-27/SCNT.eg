@@ -86,7 +86,7 @@ export const enSite: Record<string, string> = {
 
   'home.hiw.step1': 'Order',
   'home.hiw.step1b':
-    'Place your order and enjoy free shipping on any order over 1,500 EGP within Cairo only.',
+    'Place your order and enjoy free shipping on orders of 1,500 EGP or more within Cairo only.',
   'home.hiw.step2': 'Try the decants',
   'home.hiw.step2b':
     'Every package includes a thank-you card with 2 complimentary 3ml decants attached directly to it: one matching your purchased scent to wear on skin while keeping the full bottle sealed, plus a discovery decant of a different fragrance to explore.',
@@ -148,6 +148,9 @@ export const enSite: Record<string, string> = {
   'shop.searching': 'Searching',
   'shop.noFor': 'No products found for “{{q}}”.',
   'shop.emptyLine': 'Nothing in this line yet.',
+  'shop.clearFilters': 'Clear filters',
+  'shop.loadFail': 'We couldn’t load the fragrances. Check your connection and try again.',
+  'shop.retry': 'Try again',
   'shop.prefer': 'Prefer to choose by temperament?',
   'shop.browseCol': 'Browse collections',
 
@@ -188,6 +191,9 @@ export const enSite: Record<string, string> = {
   'pc.added': 'Added',
   'pc.prevImg': 'Previous image for {{name}}',
   'pc.nextImg': 'Next image for {{name}}',
+  'pc.photos': '{{name}} photos',
+  'pc.photoN': 'Photo {{n}} of {{total}}',
+  'pc.noImage': 'Image unavailable',
   'pc.rmWishlist': 'Remove {{name}} from wishlist',
   'pc.addWishlist': 'Add {{name}} to wishlist',
   'pc.rmCart': 'Remove {{name}} from cart',
@@ -205,6 +211,9 @@ export const enSite: Record<string, string> = {
   'cart.linesMany': '{{n}} lines',
   'cart.each': '{{price}} each',
   'cart.qty': 'Quantity',
+  'cart.qtyLess': 'Decrease quantity of {{name}}',
+  'cart.qtyMore': 'Increase quantity of {{name}}',
+  'cart.qtyFail': 'We couldn’t save the new quantity. Check your connection and try again.',
   'cart.summary': 'Order summary',
   'cart.promo': 'Promo code',
   'cart.pctOff': '{{n}}% discount',
@@ -218,7 +227,7 @@ export const enSite: Record<string, string> = {
   'cart.oldTotal': 'Old total',
   'cart.total': 'Total',
   'cart.newTotal': 'New total',
-  'cart.shipNote': 'Shipping is calculated as a flat fee and finalized at checkout.',
+  'cart.shipNote': 'Shipping is a flat fee, and free in Cairo on orders of EGP 1,500 or more. It is finalized at checkout.',
   'cart.checkout': 'Proceed to checkout',
   'cart.continue': 'Continue shopping',
   'cart.clear': 'Clear cart',
@@ -240,6 +249,7 @@ export const enSite: Record<string, string> = {
     'Thank you for your order. Our team will contact you soon to confirm delivery details.',
   'checkout.ref': 'Reference',
   'checkout.charged': 'Total charged',
+  'checkout.freeShip': 'Free',
   'checkout.incShip': '(includes shipping)',
   'checkout.viewOrders': 'View your orders',
   'checkout.continue': 'Continue shopping',
@@ -501,11 +511,8 @@ export const enSite: Record<string, string> = {
   'faq.q7': 'How can I contact SCNT?',
   'faq.a7':
     'Visit our contact page for Instagram and email — we reply as soon as we can for orders, sizing questions, and general inquiries.',
-  'faq.q8': 'Is SCNT.eg affiliated with SCNT Perfume Oils (scntperfumeoils.com) or other brands?',
+  'faq.q8': 'How does SCNT Circle work?',
   'faq.a8':
-    'No. SCNT.eg (House of SCNT) is an independent Egyptian luxury fragrance house based in Cairo, Egypt (official store: scnt-eg.me, Instagram: @scnt.eg). We craft original Eau de Parfum spray collections (The Executive, The Explorer, The Charmer, The Icon). We are entirely unaffiliated with SCNT Perfume Oils (scntperfumeoils.com, roll-on oils) or scent.eg.',
-  'faq.q9': 'How does SCNT Circle work?',
-  'faq.a9':
     'Every account is a member. Each EGP 1 you spend on fragrance, after discounts and excluding shipping, earns 1 point once your order ships. Your profile shows your points and rewards, and you choose a reward at checkout: a discovery set of three 3ml scents for 400 points, or a 50ml bottle for 3,000. One reward applies per order and cannot be combined with a promo code. If an order is cancelled or returned, its points are removed and any points you used are returned. Bought from us in person? Give us your account email and we will add the points.',
 
   'about.title': 'Beyond the Bottle: Engineering the Essence',

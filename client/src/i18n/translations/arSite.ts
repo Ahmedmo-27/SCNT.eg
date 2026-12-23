@@ -86,7 +86,7 @@ export const arSite: Record<string, string> = {
 
   'home.hiw.step1': 'اطلب',
   'home.hiw.step1b':
-    'قدّم طلبك واستمتع بشحن مجاني للطلبات فوق ١٥٠٠ جنيه داخل القاهرة فقط.',
+    'قدّم طلبك واستمتع بشحن مجاني للطلبات بقيمة ١٥٠٠ جنيه أو أكثر داخل القاهرة فقط.',
   'home.hiw.step2': 'جرّب العينات',
   'home.hiw.step2b':
     'تتضمن كل عبوة بطاقة شكر مثبت بها مباشرة عينتان سعة ٣ مل: عينة للعطر الذي اخترته لتجربته على بشرتك مع إبقاء الزجاجة الأصلية مغلقة ومحكمة، بالإضافة إلى عينة استكشافية لعطر آخر مختلف لتكتشف إبداعات الدار.',
@@ -145,6 +145,9 @@ export const arSite: Record<string, string> = {
   'shop.searching': 'بحث',
   'shop.noFor': 'لا منتجات لـ «{{q}}».',
   'shop.emptyLine': 'لا شيء في هذا الخط بعد.',
+  'shop.clearFilters': 'مسح التصفية',
+  'shop.loadFail': 'تعذّر تحميل العطور. تحقق من اتصالك وحاول مرة أخرى.',
+  'shop.retry': 'حاول مرة أخرى',
   'shop.prefer': 'تفضّل الاختيار بالمزاج؟',
   'shop.browseCol': 'تصفح المجموعات',
 
@@ -185,6 +188,9 @@ export const arSite: Record<string, string> = {
   'pc.added': 'أُضيف',
   'pc.prevImg': 'الصورة السابقة لـ {{name}}',
   'pc.nextImg': 'الصورة التالية لـ {{name}}',
+  'pc.photos': 'صور {{name}}',
+  'pc.photoN': 'الصورة {{n}} من {{total}}',
+  'pc.noImage': 'الصورة غير متاحة',
   'pc.rmWishlist': 'إزالة {{name}} من المفضلة',
   'pc.addWishlist': 'إضافة {{name}} للمفضلة',
   'pc.rmCart': 'إزالة {{name}} من السلة',
@@ -201,6 +207,9 @@ export const arSite: Record<string, string> = {
   'cart.linesMany': '{{n}} بنود',
   'cart.each': '{{price}} للواحد',
   'cart.qty': 'الكمية',
+  'cart.qtyLess': 'تقليل كمية {{name}}',
+  'cart.qtyMore': 'زيادة كمية {{name}}',
+  'cart.qtyFail': 'تعذّر حفظ الكمية الجديدة. تحقق من اتصالك وحاول مرة أخرى.',
   'cart.summary': 'ملخص الطلب',
   'cart.promo': 'رمز خصم',
   'cart.pctOff': 'خصم {{n}}٪',
@@ -214,7 +223,7 @@ export const arSite: Record<string, string> = {
   'cart.oldTotal': 'الإجمالي السابق',
   'cart.total': 'الإجمالي',
   'cart.newTotal': 'الإجمالي الجديد',
-  'cart.shipNote': 'الشحن رسوم ثابتة ويُحدَّد عند الدفع.',
+  'cart.shipNote': 'الشحن رسوم ثابتة، ومجاني داخل القاهرة للطلبات بقيمة ١٥٠٠ جنيه أو أكثر. تُحدَّد التكلفة النهائية عند الدفع.',
   'cart.checkout': 'متابعة الدفع',
   'cart.continue': 'متابعة التسوق',
   'cart.clear': 'إفراغ السلة',
@@ -235,6 +244,7 @@ export const arSite: Record<string, string> = {
   'checkout.thanks': 'شكراً لطلبك. سيتواصل فريقنا قريباً لتأكيد التوصيل.',
   'checkout.ref': 'المرجع',
   'checkout.charged': 'المبلغ المستحق',
+  'checkout.freeShip': 'مجاني',
   'checkout.incShip': '(يشمل الشحن)',
   'checkout.viewOrders': 'عرض طلباتك',
   'checkout.continue': 'متابعة التسوق',
@@ -496,11 +506,8 @@ export const arSite: Record<string, string> = {
   'faq.q7': 'كيف أتواصل مع SCNT؟',
   'faq.a7':
     'زر صفحة التواصل لإنستغرام والبريد — نرد بأسرع ما يمكن للطلبات والأسئلة العامة.',
-  'faq.q8': 'هل دار SCNT.eg مرتبطة بـ SCNT Perfume Oils أو أي علامة أخرى؟',
+  'faq.q8': 'كيف يعمل SCNT Circle؟',
   'faq.a8':
-    'لا. دار SCNT.eg (House of SCNT) هي دار عطور مصرية فاخرة ومستقلة مقرها القاهرة (المتجر الرسمي: scnt-eg.me، إنستغرام: @scnt.eg). نصنع مجموعات عطور أو دو بارفام بخاخ فاخرة وأصلية (The Executive, The Explorer, The Charmer, The Icon). لا توجد أي علاقة بيننا وبين SCNT Perfume Oils (scntperfumeoils.com) أو scent.eg.',
-  'faq.q9': 'كيف يعمل SCNT Circle؟',
-  'faq.a9':
     'كل حساب هو عضو تلقائياً. كل جنيه تنفقه على العطور بعد الخصومات ودون الشحن يمنحك نقطة واحدة عند شحن طلبك. تجد نقاطك ومكافآتك في ملفك الشخصي، وتختار المكافأة عند إتمام الطلب: مجموعة اكتشاف من ثلاثة عطور ٣ مل مقابل ٤٠٠ نقطة، أو زجاجة ٥٠ مل مقابل ٣٠٠٠ نقطة. تُستخدم مكافأة واحدة لكل طلب ولا تُجمع مع كود خصم. عند إلغاء الطلب أو إرجاعه تُحذف نقاطه وتعود إليك النقاط التي استخدمتها. اشتريت منا مباشرة؟ أعطنا بريد حسابك وسنضيف النقاط.',
 
   'about.title': 'ما وراء الزجاجة: هندسة الجوهر',

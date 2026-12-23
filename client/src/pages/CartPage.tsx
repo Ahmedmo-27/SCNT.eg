@@ -8,7 +8,8 @@ import { ExitIntentModal } from '../components/cart/ExitIntentModal'
 import { useI18n } from '../i18n/I18nContext'
 import { formatEgp } from '../lib/formatEgp'
 import { fetchServerCart, restoreServerCart } from '../services/cartApi'
-import { useCartStore } from '../store/cartStore'
+import { useCartStore, type CartLine } from '../store/cartStore'
+import { webpSrc } from '../lib/webpSrc'
 
 export function CartPage() {
   const { t, locale } = useI18n()
@@ -22,7 +23,9 @@ export function CartPage() {
   const applyPromo = useCartStore((s) => s.applyPromo)
   const removePromo = useCartStore((s) => s.removePromo)
   const removeItem = useCartStore((s) => s.removeItem)
+  const setQuantity = useCartStore((s) => s.setQuantity)
   const clear = useCartStore((s) => s.clear)
+  const [quantityError, setQuantityError] = useState(false)
   const [promoInput, setPromoInput] = useState('')
   const [promoError, setPromoError] = useState<string | null>(null)
   const [promoMessage, setPromoMessage] = useState<string | null>(null)
@@ -115,7 +118,6 @@ export function CartPage() {
     return Math.min(subtotal, Math.max(0, promo.discountValue))
   }, [promo, subtotal, summary])
   const shipping = items.length > 0 ? 80 : 0
-  const discountPerProduct = items.length > 0 ? discount / items.length : 0
   const total =
     summary && Math.abs(Number(summary.subtotal || 0) - subtotal) < 0.001
       ? Math.max(0, Number(summary.total || 0))
@@ -157,6 +159,11 @@ export function CartPage() {
     }
   }
 
+  const onQuantity = (line: CartLine, quantity: number) => {
+    setQuantityError(false)
+    setQuantity(line, quantity).catch(() => setQuantityError(true))
+  }
+
   const linesLabel = items.length === 1 ? t('cart.lineOne') : t('cart.linesMany', { n: String(items.length) })
 
   return (
@@ -195,7 +202,7 @@ export function CartPage() {
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex min-w-0 items-center gap-3.5">
                         <picture>
-                          <source srcSet={i.image} type="image/png" />
+                          <source srcSet={webpSrc(i.image)} type="image/webp" />
                           <img
                             src={i.image}
                             alt={i.name}
@@ -204,7 +211,7 @@ export function CartPage() {
                           />
                         </picture>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-scnt-text sm:text-base">
+                          <p className="text-sm font-medium text-scnt-text sm:text-base">
                             {i.name}
                           </p>
                           <p className="mt-0.5 text-xs text-scnt-text-muted">
@@ -212,41 +219,15 @@ export function CartPage() {
                               ? (i.size === '50ml' ? '50 مل' : '100 مل')
                               : (i.size || '100ml')}
                           </p>
-                          {discount > 0 ? (
-                            <div className="mt-1 text-xs">
-                              <p className="text-scnt-text-muted line-through">
-                                {t('cart.each', { price: formatEgp(i.price, locale) })}
-                              </p>
-                              <p className="font-medium text-green-700">
-                                {t('cart.each', {
-                                  price: formatEgp(Math.max(0, i.price - discountPerProduct), locale),
-                                })}
-                              </p>
-                            </div>
-                          ) : (
-                            <p className="mt-1 text-xs text-scnt-text-muted">
-                              {t('cart.each', { price: formatEgp(i.price, locale) })}
-                            </p>
-                          )}
+                          <p className="mt-1 text-xs text-scnt-text-muted">
+                            {t('cart.each', { price: formatEgp(i.price, locale) })}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-start gap-3">
-                        <div className="text-end">
-                          {discount > 0 ? (
-                            <>
-                              <p className="text-xs text-scnt-text-muted line-through">
-                                {formatEgp(i.price * i.quantity, locale)}
-                              </p>
-                              <p className="text-sm font-medium text-green-700 sm:text-base">
-                                {formatEgp(Math.max(0, i.price - discountPerProduct) * i.quantity, locale)}
-                              </p>
-                            </>
-                          ) : (
-                            <p className="text-sm font-medium text-scnt-text sm:text-base">
-                              {formatEgp(i.price * i.quantity, locale)}
-                            </p>
-                          )}
-                        </div>
+                        <p className="text-end text-sm font-medium tabular-nums text-scnt-text sm:text-base">
+                          {formatEgp(i.price * i.quantity, locale)}
+                        </p>
                         <button
                           type="button"
                           onClick={() => void removeItem(i.productId, i.size, i.metadata)}
@@ -283,13 +264,37 @@ export function CartPage() {
 
                     <div className="mt-4 flex items-center justify-between border-t border-scnt-border/70 pt-3">
                       <p className="text-xs uppercase tracking-[0.14em] text-scnt-text-muted">{t('cart.qty')}</p>
-                      <span className="rounded-full border border-scnt-border/80 bg-scnt-bg-elevated/65 px-3 py-1 text-xs font-medium text-scnt-text">
-                        × {i.quantity}
-                      </span>
+                      <div className="flex items-center rounded-full border border-scnt-border/80 bg-scnt-bg-elevated/65 text-scnt-text">
+                        <button
+                          type="button"
+                          onClick={() => onQuantity(i, i.quantity - 1)}
+                          disabled={i.quantity <= 1}
+                          className="inline-flex size-11 items-center justify-center rounded-full text-lg transition-colors hover:bg-scnt-border/40 disabled:opacity-35"
+                          aria-label={t('cart.qtyLess', { name: i.name })}
+                        >
+                          −
+                        </button>
+                        <span className="min-w-7 text-center text-sm font-medium tabular-nums" aria-live="polite">
+                          {i.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onQuantity(i, i.quantity + 1)}
+                          className="inline-flex size-11 items-center justify-center rounded-full text-lg transition-colors hover:bg-scnt-border/40"
+                          aria-label={t('cart.qtyMore', { name: i.name })}
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                   </li>
                 ))}
               </ul>
+              {quantityError ? (
+                <p role="alert" className="mt-4 text-sm text-red-700">
+                  {t('cart.qtyFail')}
+                </p>
+              ) : null}
             </section>
 
             <aside className="h-fit rounded-2xl border border-scnt-border bg-scnt-bg-elevated/55 p-6 sm:p-7 lg:sticky lg:top-[calc(var(--scnt-header-h,5.5rem)+1.25rem)]">
@@ -328,6 +333,7 @@ export function CartPage() {
                 ) : (
                   <div className="mt-2 flex gap-2">
                     <input
+                      aria-label={t('cart.promo')}
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                       placeholder={t('cart.enterCode')}
@@ -344,8 +350,10 @@ export function CartPage() {
                     </Button>
                   </div>
                 )}
-                {promoError ? <p className="mt-2 text-xs text-red-700">{promoError}</p> : null}
-                {promoMessage ? <p className="mt-2 text-xs text-green-700">{promoMessage}</p> : null}
+                <div role="status">
+                  {promoError ? <p className="mt-2 text-xs text-red-700">{promoError}</p> : null}
+                  {promoMessage ? <p className="mt-2 text-xs text-green-700">{promoMessage}</p> : null}
+                </div>
               </div>
               <dl className="mt-6 space-y-3 text-sm">
                 <div className="flex items-center justify-between text-scnt-text-muted">

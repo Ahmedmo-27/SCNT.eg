@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../ui/Button'
 import { CloseIcon, PerfumeBottleIcon } from '../icons'
 import { useCartStore } from '../../store/cartStore'
 import { useI18n } from '../../i18n/I18nContext'
 import { formatEgp } from '../../lib/formatEgp'
+import { webpSrc } from '../../lib/webpSrc'
 
 export function ExitIntentModal() {
   const { locale } = useI18n()
   const navigate = useNavigate()
   const items = useCartStore((s) => s.items)
   const [isOpen, setIsOpen] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     if (items.length === 0) return
@@ -30,9 +32,15 @@ export function ExitIntentModal() {
     return () => document.removeEventListener('mouseleave', handleMouseLeave)
   }, [items.length])
 
-  if (!isOpen || items.length === 0) return null
+  const showDialog = isOpen && items.length > 0
+  useEffect(() => {
+    if (showDialog) dialogRef.current?.showModal()
+  }, [showDialog])
 
-  const handleDismiss = () => setIsOpen(false)
+  if (!showDialog) return null
+
+  // Closing the native dialog hands focus back to where it was.
+  const handleDismiss = () => dialogRef.current?.close()
 
   const handleCompleteOrder = () => {
     setIsOpen(false)
@@ -43,10 +51,11 @@ export function ExitIntentModal() {
   const isAr = locale === 'ar'
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="exit-modal-title"
+      onClose={() => setIsOpen(false)}
+      className="fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-black/60 p-4 backdrop-blur-sm backdrop:bg-transparent"
     >
       <div className="relative w-full max-w-lg max-h-[90svh] overflow-y-auto rounded-2xl border border-scnt-border bg-scnt-bg p-6 sm:p-8 shadow-2xl space-y-6">
         <button
@@ -62,7 +71,7 @@ export function ExitIntentModal() {
           <p className="text-[11px] uppercase tracking-[0.2em] text-scnt-text-muted font-medium">
             {isAr ? 'حقيبة التسوق' : 'Reserved Selection'}
           </p>
-          <h3 className="font-serif text-2xl sm:text-3xl text-scnt-text">
+          <h3 id="exit-modal-title" className="font-serif text-2xl sm:text-3xl text-scnt-text">
             {isAr ? 'عطرك المفضل في انتظارك' : 'Your Fragrance Is Waiting'}
           </h3>
           <p className="text-xs sm:text-sm text-scnt-text-muted leading-relaxed">
@@ -82,7 +91,7 @@ export function ExitIntentModal() {
               <div className="flex items-center gap-3 min-w-0">
                 {item.image ? (
                   <img
-                    src={item.image}
+                    src={webpSrc(item.image) ?? item.image}
                     alt={item.name}
                     className="h-10 w-10 rounded-md object-cover border border-scnt-border/60"
                   />
@@ -126,6 +135,6 @@ export function ExitIntentModal() {
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

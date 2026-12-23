@@ -29,7 +29,7 @@ export function FaqPage() {
 
   const faqs = useMemo(
     () =>
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({
+      [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
         question: t(`faq.q${n}`),
         answer: t(`faq.a${n}`),
       })),
@@ -39,8 +39,8 @@ export function FaqPage() {
   const faqSchema = useMemo(() => buildFaqSchema(faqs), [faqs])
   const seoDescription =
     locale === 'ar'
-      ? 'الأسئلة الشائعة حول عطور دار SCNT.eg، الشحن في مصر، سياسة الاسترجاع، والأصالة، والتفريق عن العلامات التجارية الأخرى.'
-      : 'Frequently asked questions about House of SCNT (SCNT.eg) fragrances, shipping in Egypt, return policy, authenticity, and brand identity.'
+      ? 'الأسئلة الشائعة حول عطور دار SCNT.eg، الشحن في مصر، سياسة الاسترجاع، والأصالة.'
+      : 'Frequently asked questions about House of SCNT (SCNT.eg) fragrances, shipping in Egypt, return policy, and authenticity.'
 
   return (
     <Layout>

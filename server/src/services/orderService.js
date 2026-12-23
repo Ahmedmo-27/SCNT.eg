@@ -19,9 +19,7 @@ const {
   hasUsedPromo,
   calculateDiscount,
 } = require("../utils/promoHelper");
-
-/** Flat COD shipping fee (EGP), aligned with checkout UI. */
-const SHIPPING_FEE_EGP = 80;
+const { getShippingFee } = require("../utils/shipping");
 
 const requiredAddressFields = ["fullName", "phone", "city", "addressLine1", "postalCode"];
 
@@ -160,7 +158,9 @@ const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPick
   const discount = reward
     ? reward.value
     : calculateDiscount(promo, subtotal, cart.items, productMap);
-  const total = Math.max(0, subtotal + SHIPPING_FEE_EGP - discount);
+  // Checkout sends the governorate as addressLine2.
+  const shipping = getShippingFee(subtotal, address.addressLine2);
+  const total = Math.max(0, subtotal + shipping - discount);
 
   const orderPayload = {
     user: owner.userId,
@@ -170,7 +170,7 @@ const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPick
     customerPhone: address.phone,
     items: orderItems,
     subtotal,
-    shipping: SHIPPING_FEE_EGP,
+    shipping,
     discount,
     promoCode: promo?.code || "",
     pointsEarned: loyaltyService.calculatePoints({ subtotal, discount }),

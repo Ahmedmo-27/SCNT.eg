@@ -1,11 +1,14 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Layout } from '../components/layout/Layout'
 import { Button } from '../components/ui/Button'
 import { StarDivider } from '../components/ui/StarDivider'
+import { useCatalog } from '../context/CatalogContext'
 import { useI18n } from '../i18n/I18nContext'
 import { formatEgp } from '../lib/formatEgp'
 import { useCartStore } from '../store/cartStore'
-import { useWishlistStore } from '../store/wishlistStore'
+import { useWishlistStore, type WishlistItem } from '../store/wishlistStore'
+import { webpSrc } from '../lib/webpSrc'
 
 export function WishlistPage() {
   const { t, locale } = useI18n()
@@ -13,6 +16,18 @@ export function WishlistPage() {
   const removeItem = useWishlistStore((s) => s.removeItem)
   const clear = useWishlistStore((s) => s.clear)
   const addToCart = useCartStore((s) => s.addItem)
+  const { products } = useCatalog()
+  const [addedId, setAddedId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!addedId) return
+    const timer = window.setTimeout(() => setAddedId(null), 1800)
+    return () => window.clearTimeout(timer)
+  }, [addedId])
+
+  // Saved items can be weeks old, so show today's price when the catalogue has it.
+  const priceOf = (item: WishlistItem) =>
+    products.find((p) => p.apiId === item.productId)?.sizes?.find((s) => s.size === item.size)?.price ?? item.price
 
   const itemsLabel =
     items.length === 1 ? t('wish.itemsOne') : t('wish.itemsMany', { n: items.length })
@@ -53,7 +68,7 @@ export function WishlistPage() {
                 >
                   <Link to={`/product/${item.slug}`} className="block">
                     <picture>
-                      <source srcSet={item.image} type="image/png" />
+                      <source srcSet={webpSrc(item.image)} type="image/webp" />
                       <img
                         src={item.image}
                         alt={item.name}
@@ -69,24 +84,26 @@ export function WishlistPage() {
                       <p className="mt-1 line-clamp-1 text-xs text-scnt-text-muted">
                         {t('wish.inspired', { name: item.inspiredBy })}
                       </p>
-                      <p className="mt-2 text-sm text-scnt-text-muted">{formatEgp(item.price, locale)}</p>
+                      <p className="mt-2 text-sm text-scnt-text-muted">{locale === 'ar' ? (item.size === '50ml' ? '50 مل' : '100 مل') : item.size} · {formatEgp(priceOf(item), locale)}</p>
                     </div>
                   </Link>
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-scnt-border/75 pt-4">
                     <Button
                       type="button"
                       className="px-4 py-2 text-xs"
-                      onClick={() =>
+                      onClick={() => {
                         addToCart({
                           productId: item.productId,
                           name: item.name,
-                          price: item.price,
+                          size: item.size,
+                          price: priceOf(item),
                           quantity: 1,
                           image: item.image,
                         })
-                      }
+                        setAddedId(item.productId)
+                      }}
                     >
-                      {t('wish.addCart')}
+                      <span aria-live="polite">{addedId === item.productId ? t('pc.added') : t('wish.addCart')}</span>
                     </Button>
                     <button
                       type="button"

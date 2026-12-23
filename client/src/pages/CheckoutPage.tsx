@@ -5,6 +5,7 @@ import { Layout } from '../components/layout/Layout'
 import { Button } from '../components/ui/Button'
 import { EightPointStar } from '../components/ui/EightPointStar'
 import { EGYPT_GOVERNORATES, getCitiesForGovernorate } from '../data/egyptLocations'
+import { shippingFee } from '../lib/shipping'
 import { getStoredAuthToken } from '../lib/authStorage'
 import { fetchProfile, type AuthUser } from '../services/authApi'
 import { fetchServerCart, replaceServerCart, updateCartContact } from '../services/cartApi'
@@ -18,6 +19,7 @@ import { useCatalog } from '../context/CatalogContext'
 import { useI18n } from '../i18n/I18nContext'
 import { formatEgp } from '../lib/formatEgp'
 import type { ProductSummary } from '../types/catalog'
+import { webpSrc } from '../lib/webpSrc'
 
 type CheckoutFormState = {
   fullName: string
@@ -225,11 +227,7 @@ export function CheckoutPage() {
     }
     return Math.min(subtotal, Math.max(0, promo.discountValue))
   }, [promo, subtotal, summary])
-  const shipping = items.length > 0 ? 80 : 0
-  const promoTotal =
-    summary && Math.abs(Number(summary.subtotal || 0) - subtotal) < 0.001
-      ? Math.max(0, Number(summary.total || 0))
-      : Math.max(0, subtotal + shipping - promoDiscount)
+  const shipping = items.length > 0 ? shippingFee(subtotal, form.governorate) : 0
   const affordableRewards = loyalty?.rewards.filter((r) => loyalty.balance >= r.points) ?? []
   const formatCount = (n: number) => n.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-EG')
   const isUsable = (r: LoyaltyReward) => !r.size || rewardValue(r, items) > 0
@@ -237,7 +235,7 @@ export function CheckoutPage() {
   const picksNeeded = selectedReward?.picks ?? 0
   const rewardDiscount = selectedReward ? rewardValue(selectedReward, items) : 0
   const discount = promoDiscount + rewardDiscount
-  const total = Math.max(0, promoTotal - rewardDiscount)
+  const total = Math.max(0, subtotal + shipping - discount)
   const giftSet = loyalty?.rewards.find((r) => r.picks)
   const pointsAfter = loyalty
     ? loyalty.balance +
@@ -334,7 +332,7 @@ export function CheckoutPage() {
         {items.map((i) => (
           <li key={`${i.productId}-${i.size || '100ml'}`} className="flex items-center gap-3">
             <picture>
-              <source srcSet={i.image} type="image/png" />
+              <source srcSet={webpSrc(i.image)} type="image/webp" />
               <img
                 src={i.image}
                 alt={i.name}
@@ -359,7 +357,7 @@ export function CheckoutPage() {
         </div>
         <div className="flex items-center justify-between text-scnt-text-muted">
           <dt>{t('cart.shipping')}</dt>
-          <dd>{formatEgp(shipping, locale)}</dd>
+          <dd>{items.length > 0 && shipping === 0 ? t('checkout.freeShip') : formatEgp(shipping, locale)}</dd>
         </div>
         {picksNeeded > 0 ? (
           <div className="flex items-center justify-between text-green-700">

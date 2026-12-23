@@ -38,7 +38,7 @@ describe("new order notification email", () => {
     const mail = sentMail(0);
     expect(fetchMock.mock.calls[0][1].headers["api-key"]).toBe("x");
     expect(mail.to).toEqual([{ email: "owner@example.com" }]);
-    expect(mail.sender).toEqual({ name: "SCNT.eg", email: "store@example.com" });
+    expect(mail.sender).toEqual({ name: "SCNT.eg Orders", email: "store@example.com" });
     expect(mail.replyTo).toEqual({ email: "support@example.com" });
     expect(mail.subject).toMatch(/SCNT-12345678.*530/);
     expect(mail.textContent).toContain("Oud (100ml) x1");

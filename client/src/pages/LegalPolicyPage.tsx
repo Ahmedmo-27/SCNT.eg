@@ -185,11 +185,11 @@ const refundSections: PolicySection[] = [
     heading: { en: 'Unopened and Unused Items', ar: 'العناصر غير المفتوحة وغير المستخدمة' },
     body: {
       en: [
-        'For unopened, unused items in their original condition, we may accept a return within 7 days from the date you receive the package, subject to review and to the condition of the item.',
+        'For unopened, unused items in their original condition, we may accept a return within 14 days from the date you receive the package, subject to review and to the condition of the item.',
         'Please note that fragrance products are personal care items, so hygiene and product integrity are important. We may decline returns that show signs of use, opening, or damage beyond normal shipping wear.',
       ],
       ar: [
-        'بالنسبة للعناصر غير المفتوحة وغير المستخدمة وبحالتها الأصلية، فقد نقبل الإرجاع خلال 7 أيام من تاريخ استلام الطرد، مع مراعاة المراجعة وحالة المنتج.',
+        'بالنسبة للعناصر غير المفتوحة وغير المستخدمة وبحالتها الأصلية، فقد نقبل الإرجاع خلال 14 يومًا من تاريخ استلام الطرد، مع مراعاة المراجعة وحالة المنتج.',
         'يرجى ملاحظة أن منتجات العطور هي منتجات للعناية الشخصية، لذلك فإن النظافة وسلامة المنتج مهمة. قد نرفض الاسترداد إذا ظهرت علامات استخدام أو فتح أو تلف خارج الاستخدام العادي أثناء الشحن.',
       ],
     },
@@ -233,8 +233,8 @@ export function RefundPolicyPage() {
       }}
       sections={refundSections}
       updated={{
-        en: 'Last updated: October 2026',
-        ar: 'آخر تحديث: أكتوبر 2026',
+        en: 'Last updated: December 2026',
+        ar: 'آخر تحديث: ديسمبر 2026',
       }}
     />
   )

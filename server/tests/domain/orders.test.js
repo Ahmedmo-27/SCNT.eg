@@ -86,6 +86,44 @@ describe("Orders Domain Test Suite", () => {
     });
   });
 
+  describe("Free Cairo shipping", () => {
+    // Priced at EGP 600 for 50ml and EGP 900 for 100ml.
+    const placeOrder = async (lines, governorate) => {
+      const { headers } = await getUserAuth({ email: `order.ship.${Date.now()}@scnt.eg` });
+      const product = await seedTestProduct({
+        name: `Shipping Fragrance ${Date.now()}`,
+        price: 900,
+        stock: 20,
+        sizes: [
+          { size: "50ml", price: 600, stock: 20 },
+          { size: "100ml", price: 900, stock: 20 },
+        ],
+      });
+      for (const size of lines) {
+        await testClient.post("/api/cart/add", { productId: product._id.toString(), quantity: 1, size }, headers);
+      }
+      const address = {
+        fullName: "Cairo Customer",
+        phone: "01012345678",
+        city: "Maadi",
+        addressLine1: "1 Road 9",
+        addressLine2: governorate,
+        postalCode: "11728",
+      };
+      return (await testClient.post("/api/orders", { address }, headers)).body.data;
+    };
+
+    it("is free in Cairo from exactly EGP 1,500", async () => {
+      const order = await placeOrder(["50ml", "100ml"], "Cairo");
+      expect(order).toMatchObject({ subtotal: 1500, shipping: 0, total: 1500 });
+    });
+
+    it("is charged below EGP 1,500 and outside Cairo", async () => {
+      expect(await placeOrder(["100ml"], "Cairo")).toMatchObject({ shipping: 80, total: 980 });
+      expect(await placeOrder(["50ml", "100ml"], "Giza")).toMatchObject({ shipping: 80, total: 1580 });
+    });
+  });
+
   describe("Inventory Stock Decrement Verification", () => {
     it("verifies product stock was accurately decremented by the purchased quantity", async () => {
       const updatedProduct = await Product.findById(testProduct._id);

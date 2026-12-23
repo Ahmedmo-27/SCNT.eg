@@ -14,8 +14,7 @@ const {
   hasUsedPromo,
   calculateDiscount,
 } = require("../utils/promoHelper");
-
-const SHIPPING_FEE_EGP = 80;
+const { getShippingFee } = require("../utils/shipping");
 
 const normalizeOwner = (ownerArg) => {
   if (typeof ownerArg === "string") {
@@ -68,7 +67,8 @@ const buildCartResponse = async (owner, items, promoCode) => {
   // Catches codes added before signing in or carried over by a restored cart.
   if (promo && (await hasUsedPromo(promo.code, normOwner))) promo = null;
   const discount = calculateDiscount(promo, subtotal, items, productMap);
-  const shipping = items.length > 0 ? SHIPPING_FEE_EGP : 0;
+  // The destination is only known at checkout, so the cart quotes the standard fee.
+  const shipping = items.length > 0 ? getShippingFee(subtotal) : 0;
   const total = Math.max(0, subtotal + shipping - discount);
 
   const lines = items.map((item) => {
@@ -398,7 +398,7 @@ const sendCartRecoveryEmail = async (cartId) => {
   });
 
   const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-  const total = subtotal + SHIPPING_FEE_EGP;
+  const total = subtotal + getShippingFee(subtotal, cart.contact?.governorate);
 
   const clientBase = (env.clientBaseUrl || "https://www.scnt-eg.me").replace(/\/+$/, "");
   const recoveryUrl = `${clientBase}/cart?restore=${cart._id}`;
