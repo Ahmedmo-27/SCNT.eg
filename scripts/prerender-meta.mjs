@@ -40,6 +40,11 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;')
 }
 
+// Same cut as truncateText in client/src/seo/site.ts, so crawlers see one description.
+function truncate(value, limit) {
+  return value.length <= limit ? value : `${value.slice(0, limit - 1).trimEnd()}…`
+}
+
 function ensureAbsolute(urlPath) {
   if (!urlPath) return DEFAULT_IMAGE
   if (/^https?:\/\//i.test(urlPath)) return encodeURI(urlPath)
@@ -56,6 +61,7 @@ function replaceOrInsertMeta(html, {
   imageHeight = DEFAULT_IMAGE_HEIGHT,
   imageAlt = DEFAULT_IMAGE_ALT,
   type = 'website',
+  noindex = false,
 }) {
   let updated = html
 
@@ -73,6 +79,13 @@ function replaceOrInsertMeta(html, {
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="description" content="${escapeHtml(description)}" />`
   )
+
+  if (noindex) {
+    updated = updated.replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      '<meta name="robots" content="noindex, nofollow" />'
+    )
+  }
 
   // 4. og:type
   updated = updated.replace(
@@ -142,6 +155,11 @@ function replaceOrInsertMeta(html, {
     )
   }
 
+  // The known size is the monogram's; a wrong size is worse than none.
+  if (image !== DEFAULT_IMAGE) {
+    updated = updated.replace(/\s*<meta\s+property="og:image:(?:width|height)"[^>]*>/gi, '')
+  }
+
   // 12. og:image:alt
   if (updated.includes('property="og:image:alt"')) {
     updated = updated.replace(
@@ -196,7 +214,7 @@ const routes = [
   },
   {
     path: '/shop',
-    title: 'Shop Fragrances Online | House of SCNT',
+    title: 'Shop Perfumes Online Egypt | House of SCNT',
     description: 'Explore SCNT.eg perfumes by collection, notes, and style. Find long-lasting fragrances crafted for modern Egyptian lifestyles.',
   },
   {
@@ -216,15 +234,15 @@ const routes = [
   },
   {
     path: '/faqs',
-    title: 'Fragrance FAQs | House of SCNT',
-    description: 'Read common SCNT.eg perfume FAQs about scent longevity, notes, shipping, and choosing fragrances for your identity and routine.',
+    title: 'Frequently asked questions | House of SCNT',
+    description: 'Frequently asked questions about House of SCNT (SCNT.eg) fragrances, shipping in Egypt, return policy, and authenticity.',
   },
 
   // Legal & policy pages
   {
     path: '/terms-of-service',
     title: 'Terms of Service | House of SCNT',
-    description: 'Read the SCNT.eg terms of service covering orders, payments, account use, and customer rights and responsibilities.',
+    description: 'Read the SCNT.eg terms of service covering orders, payments, account use, and the rights and responsibilities of customers.',
   },
   {
     path: '/refund-policy',
@@ -242,16 +260,19 @@ const routes = [
     path: '/cart',
     title: 'Shopping Cart | House of SCNT',
     description: 'Review your selected SCNT.eg fragrances before checkout.',
+    noindex: true,
   },
   {
     path: '/wishlist',
     title: 'Your Wishlist | House of SCNT',
     description: 'Save your favorite SCNT.eg fragrances for later.',
+    noindex: true,
   },
   {
     path: '/review',
     title: 'Customer Reviews | House of SCNT',
     description: 'Share your thoughts about SCNT.eg fragrances and rate the products you love.',
+    noindex: true,
   },
 ]
 
@@ -272,11 +293,10 @@ for (const c of collections) {
 for (const p of products) {
   const slug = p.slug || p._id
   const mainImage = (p.images && p.images[0]) || '/SCNT.eg_Monogram.png'
-  const inspiration = p.inspired_from ? `Inspired by ${p.inspired_from}. ` : ''
   routes.push({
     path: `/product/${slug}`,
-    title: `${p.name} Perfume | House of SCNT`,
-    description: `${p.name} by SCNT.eg. ${inspiration}${p.description || 'Eau de Parfum crafted in Egypt.'}`,
+    title: `${p.name} Perfume in Egypt | House of SCNT`,
+    description: `${p.name} by SCNT.eg. Inspired by ${p.inspired_from}. Top notes: ${p.topNotes.join(', ')}. Heart notes: ${p.heartNotes.join(', ')}. Base notes: ${p.baseNotes.join(', ')}.`,
     image: ensureAbsolute(mainImage),
     imageAlt: `${p.name} - House of SCNT Fragrances`,
     type: 'product',
@@ -289,13 +309,14 @@ for (const route of routes) {
   const canonicalUrl = `${BASE_URL}${route.path === '/' ? '' : route.path}`
   const renderedHtml = replaceOrInsertMeta(templateHtml, {
     title: route.title,
-    description: route.description,
+    description: truncate(route.description, 160),
     canonicalUrl,
     image: route.image || DEFAULT_IMAGE,
     imageWidth: route.imageWidth || DEFAULT_IMAGE_WIDTH,
     imageHeight: route.imageHeight || DEFAULT_IMAGE_HEIGHT,
     imageAlt: route.imageAlt || DEFAULT_IMAGE_ALT,
     type: route.type || 'website',
+    noindex: route.noindex,
   })
 
   if (route.path === '/') {

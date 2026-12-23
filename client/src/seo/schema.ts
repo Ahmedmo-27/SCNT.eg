@@ -113,14 +113,6 @@ export function buildProductSchema(args: {
       : [image || '/SCNT.eg_Monogram.png']
   const absoluteImages = rawImages.map((img) => absoluteUrl(img))
 
-  // Calculate price bounds from sizes or fallback product price
-  const sizes = product.sizes && product.sizes.length > 0 ? product.sizes : []
-  const prices = sizes
-    .map((s) => Number(s.price))
-    .filter((p) => !Number.isNaN(p) && p > 0)
-  const lowPrice = prices.length > 0 ? Math.min(...prices) : Number(product.price || 500)
-  const highPrice = prices.length > 0 ? Math.max(...prices) : Number(product.price || 750)
-
   const fullProductUrl = absoluteUrl(path)
 
   return {
@@ -130,7 +122,6 @@ export function buildProductSchema(args: {
     description,
     image: absoluteImages,
     sku: product.apiId || product.id,
-    mpn: product.id,
     brand: {
       '@type': 'Brand',
       '@id': `${origin}/#brand`,
@@ -139,20 +130,20 @@ export function buildProductSchema(args: {
       url: origin,
     },
     category: `Fragrance > ${collectionName}`,
-    offers: {
-      '@type': 'AggregateOffer',
+    // One Offer per size: Google's merchant listings do not accept AggregateOffer.
+    offers: product.sizes.map(({ size, price }) => ({
+      '@type': 'Offer',
+      name: `${product.name} ${size}`,
       url: fullProductUrl,
       priceCurrency: currency,
-      lowPrice,
-      highPrice,
-      offerCount: Math.max(sizes.length, 1),
+      price,
       priceValidUntil: '2027-12-31',
-      availability: 'https://schema.org/InStock',
+      availability: `https://schema.org/${product.stock === 0 ? 'OutOfStock' : 'InStock'}`,
       itemCondition: 'https://schema.org/NewCondition',
       hasMerchantReturnPolicy: {
         '@type': 'MerchantReturnPolicy',
         applicableCountry: 'EG',
-        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnPeriod',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
         merchantReturnDays: 14,
         returnMethod: 'https://schema.org/ReturnByMail',
         returnFees: 'https://schema.org/FreeReturn',
@@ -185,7 +176,7 @@ export function buildProductSchema(args: {
           },
         },
       },
-    },
+    })),
     additionalProperty: [
       {
         '@type': 'PropertyValue',

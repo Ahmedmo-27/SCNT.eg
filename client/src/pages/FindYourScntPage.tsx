@@ -12,6 +12,7 @@ import { EXPRESS_QUESTION_IDS, FIND_YOUR_SCNT_BLUEPRINT } from '../data/findYour
 import { useI18n } from '../i18n/I18nContext'
 import { formatEgp } from '../lib/formatEgp'
 import type { CollectionId, CollectionSummary, ProductSummary } from '../types/catalog'
+import { webpSrc } from '../lib/webpSrc'
 
 type QuizMode = 'express' | 'full'
 
@@ -1335,7 +1336,7 @@ export function FindYourScntPage() {
                           >
                             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                               <img
-                                src="/matcher/vibes/lumiere.webp"
+                                src="/matcher/vibes/lumiere-sm.webp"
                                 alt=""
                                 loading="lazy"
                                 decoding="async"
@@ -1612,18 +1613,7 @@ export function FindYourScntPage() {
                           {(result.collection.mainImage || result.collection.coverImage) ? (
                             <div className="w-full sm:w-1/3 shrink-0">
                               <img 
-                                src={
-                                  result.collection.mainImage ||
-                                  `/collections/covers/The ${
-                                    result.collection.id === 'icon'
-                                      ? 'Icon'
-                                      : result.collection.id === 'charmer'
-                                        ? 'Charmer'
-                                        : result.collection.id === 'explorer'
-                                          ? 'Explorer'
-                                          : 'Executive'
-                                  }.png`
-                                } 
+                                src={webpSrc(result.collection.mainImage || result.collection.coverImage) ?? (result.collection.mainImage || result.collection.coverImage)} 
                                 alt={result.collection.name} 
                                 className="w-full aspect-[4/3] sm:aspect-square object-cover rounded-xl border border-scnt-border/60 shadow-sm" 
                               />
@@ -1661,7 +1651,7 @@ export function FindYourScntPage() {
                           {(result.fragrance.clearBackground_Image || result.fragrance.coverImage || result.fragrance.galleryImages?.[0]) ? (
                             <div className="w-full sm:w-1/3 shrink-0 flex items-center justify-center bg-scnt-bg/50 rounded-xl border border-scnt-border/60 aspect-[4/3] sm:aspect-square p-4">
                               <img 
-                                src={result.fragrance.clearBackground_Image || result.fragrance.coverImage || result.fragrance.galleryImages[0]} 
+                                src={webpSrc(result.fragrance.clearBackground_Image || result.fragrance.coverImage || result.fragrance.galleryImages[0]) ?? (result.fragrance.clearBackground_Image || result.fragrance.coverImage || result.fragrance.galleryImages[0])} 
                                 alt={result.fragrance.name} 
                                 className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.22)]" 
                               />

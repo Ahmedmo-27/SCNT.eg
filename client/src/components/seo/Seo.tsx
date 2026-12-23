@@ -76,6 +76,7 @@ export function Seo({
     const canonical = absoluteUrl(normalizedPath)
     const ogImage = image ? absoluteUrl(image) : absoluteUrl(DEFAULT_OG_IMAGE)
     const cleanTitle = truncateText(titleWithBrand(title), 65)
+    const ogImageAlt = image ? cleanTitle : `${HOUSE_NAME} Monogram`
     const cleanDescription = truncateText(description, 160)
     const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
     const localeOg = locale === 'ar' ? 'ar_EG' : 'en_US'
@@ -96,17 +97,24 @@ export function Seo({
     upsertMeta('property', 'og:url', canonical)
     upsertMeta('property', 'og:image', ogImage)
     upsertMeta('property', 'og:image:secure_url', ogImage)
-    upsertMeta('property', 'og:image:type', 'image/png')
-    upsertMeta('property', 'og:image:width', '858')
-    upsertMeta('property', 'og:image:height', '684')
-    upsertMeta('property', 'og:image:alt', `${HOUSE_NAME} Monogram`)
+    if (image) {
+      // These describe the default monogram only.
+      document.head
+        .querySelectorAll('meta[property="og:image:type"], meta[property="og:image:width"], meta[property="og:image:height"]')
+        .forEach((el) => el.remove())
+    } else {
+      upsertMeta('property', 'og:image:type', 'image/png')
+      upsertMeta('property', 'og:image:width', '858')
+      upsertMeta('property', 'og:image:height', '684')
+    }
+    upsertMeta('property', 'og:image:alt', ogImageAlt)
     upsertMeta('name', 'twitter:card', 'summary_large_image')
     upsertMeta('name', 'twitter:title', cleanTitle)
     upsertMeta('name', 'twitter:description', cleanDescription)
     upsertMeta('name', 'twitter:image', ogImage)
-    upsertMeta('name', 'twitter:image:alt', `${HOUSE_NAME} Monogram`)
-    upsertLink('icon', absoluteUrl('/SCNT.eg_Monogram.png'))
-    upsertLink('apple-touch-icon', absoluteUrl('/SCNT.eg_Monogram.png'))
+    upsertMeta('name', 'twitter:image:alt', ogImageAlt)
+    upsertLink('icon', absoluteUrl('/favicon-96.png'))
+    upsertLink('apple-touch-icon', absoluteUrl('/apple-touch-icon.png'))
 
     if (import.meta.env.VITE_GSC_VERIFICATION) {
       upsertMeta('name', 'google-site-verification', import.meta.env.VITE_GSC_VERIFICATION)

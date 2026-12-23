@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 import { getStoredAuthToken } from '../lib/authStorage'
 import {
   addToServerWishlist,
@@ -10,6 +11,7 @@ export type WishlistItem = {
   productId: string
   slug: string
   name: string
+  size: string
   price: number
   image: string
   inspiredBy: string
@@ -25,7 +27,7 @@ type WishlistState = {
   clear: () => void
 }
 
-export const useWishlistStore = create<WishlistState>((set, get) => ({
+export const useWishlistStore = create<WishlistState>()(persist((set, get) => ({
   items: [],
   addItem: (item) =>
     set((s) => {
@@ -63,4 +65,4 @@ export const useWishlistStore = create<WishlistState>((set, get) => ({
     get().addItem(item)
   },
   hasItem: (productId) => get().items.some((i) => i.productId === productId),
-}))
+}), { name: 'scnt_wishlist_v1' }))

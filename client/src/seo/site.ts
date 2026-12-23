@@ -26,7 +26,8 @@ function normalizeOrigin(value: string): string {
 export function getSiteOrigin(): string {
   const fromEnv = import.meta.env.VITE_SITE_URL
   if (fromEnv) return normalizeOrigin(fromEnv)
-  if (typeof window !== 'undefined' && window.location.origin) {
+  // Never the visited host in production: http:// or another domain would become its own canonical.
+  if (!import.meta.env.PROD && typeof window !== 'undefined' && window.location.origin) {
     return normalizeOrigin(window.location.origin)
   }
   return 'https://www.scnt-eg.me'

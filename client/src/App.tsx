@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
+import { MotionConfig } from 'framer-motion'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { StarLoader } from './components/ui/StarLoader'
 import { BrandIntroTransition } from './components/transition/BrandIntroTransition'
 import { Seo } from './components/seo/Seo'
 import { buildOrganizationSchema, buildWebsiteSchema } from './seo/schema'
+import { normalizeRoutePath } from './seo/site'
 import { useI18n } from './i18n/I18nContext'
 import { VisitTracker } from './components/analytics/VisitTracker'
 import { PromotionalModal } from './components/promotions/PromotionalModal'
@@ -49,14 +51,16 @@ const PrivacyPolicyPage = lazy(() =>
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 
 function RouteSeo() {
-  const { pathname } = useLocation()
+  const location = useLocation()
   const { locale } = useI18n()
+  // Older links and cached redirects still land on /shop/, so match without the trailing slash.
+  const pathname = normalizeRoutePath(location.pathname)
 
   if (pathname.startsWith('/product/') || pathname.startsWith('/collections/')) return null
 
   const defaults: Record<string, { title: { en: string; ar: string }; description: { en: string; ar: string }; noindex?: boolean }> = {
     '/': {
-      title: { en: 'SCNT.eg Fragrances', ar: 'عطور SCNT.eg' },
+      title: { en: 'House of SCNT | SCNT.eg Fragrances', ar: 'عطور SCNT.eg' },
       description: {
         en: 'Shop premium fragrances in Egypt from SCNT.eg. Discover signature scent collections, notes, and identity-led perfume stories.',
         ar: 'تسوق عطور SCNT.eg في مصر. اكتشف مجموعات عطرية مميزة ونفحات مصممة لهوية شخصية واضحة.',
@@ -240,42 +244,44 @@ function RouteScrollLock() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <VisitTracker />
-      <RouteScrollLock />
-      <RouteSeo />
-      <BrandIntroTransition />
-      <PromotionalModal />
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollToTop />
+        <VisitTracker />
+        <RouteScrollLock />
+        <RouteSeo />
+        <BrandIntroTransition />
+        <PromotionalModal />
 
-      <Suspense fallback={<StarLoader className="py-24" label="Loading page" />}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/shop" element={<ShopAllPage />} />
-          <Route path="/collections" element={<CollectionsPage />} />
-          <Route path="/collections/:id" element={<CollectionDetailPage />} />
-          <Route path="/product/:id" element={<ProductPage />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/wishlist" element={<WishlistPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/faqs" element={<FaqPage />} />
-          <Route path="/find-your-scnt" element={<FindYourScntPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="/review" element={<ReviewPage />} />
-          <Route path="/terms-of-service" element={<TermsPage />} />
-          <Route path="/refund-policy" element={<RefundPolicyPage />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+        <Suspense fallback={<StarLoader className="py-24" label="Loading page" />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/shop" element={<ShopAllPage />} />
+            <Route path="/collections" element={<CollectionsPage />} />
+            <Route path="/collections/:id" element={<CollectionDetailPage />} />
+            <Route path="/product/:id" element={<ProductPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/faqs" element={<FaqPage />} />
+            <Route path="/find-your-scnt" element={<FindYourScntPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/review" element={<ReviewPage />} />
+            <Route path="/terms-of-service" element={<TermsPage />} />
+            <Route path="/refund-policy" element={<RefundPolicyPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </MotionConfig>
   )
 }

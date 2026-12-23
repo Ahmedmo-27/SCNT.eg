@@ -13,6 +13,7 @@ import { fetchProfile } from '../services/authApi'
 import { getStoredAuthToken } from '../lib/authStorage'
 import { InstagramIcon, StarIcon, CloseIcon } from '../components/icons'
 import { openInstagramProfile, INSTAGRAM_HANDLE } from '../utils/socialDeepLinks'
+import { webpSrc } from '../lib/webpSrc'
 
 export function ReviewPage() {
   const { t, locale } = useI18n()
@@ -122,6 +123,7 @@ export function ReviewPage() {
         title={t('review.title')}
         description={t('review.description')}
         path="/review"
+        noindex
       />
 
       <div className="mx-auto max-w-2xl px-4 py-16">
@@ -224,7 +226,7 @@ export function ReviewPage() {
                   <div className="flex items-center gap-4">
                     {selectedProduct.galleryImages[0] ? (
                       <img
-                        src={selectedProduct.galleryImages[0]}
+                        src={webpSrc(selectedProduct.galleryImages[0]) ?? selectedProduct.galleryImages[0]}
                         alt={selectedProduct.name}
                         className="h-20 w-20 flex-shrink-0 rounded-xl object-cover ring-1 ring-scnt-border/80 shadow-md"
                       />
@@ -282,7 +284,7 @@ export function ReviewPage() {
                         <div className="flex items-center gap-3">
                           {product.galleryImages[0] && (
                             <img
-                              src={product.galleryImages[0]}
+                              src={webpSrc(product.galleryImages[0]) ?? product.galleryImages[0]}
                               alt={product.name}
                               className="h-12 w-12 flex-shrink-0 rounded-lg object-cover ring-1 ring-scnt-border/60"
                             />
