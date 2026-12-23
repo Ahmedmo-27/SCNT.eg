@@ -231,12 +231,14 @@ export function PromotionalModal({
       return
     }
 
-    // Suppress modal on admin, checkout or email verification screens
+    // Suppress modal on admin, checkout, email verification or password reset screens
     const currentPath = location.pathname.toLowerCase()
     if (
       currentPath.startsWith('/admin') ||
       currentPath.startsWith('/checkout') ||
-      currentPath.startsWith('/verify-email')
+      currentPath.startsWith('/verify-email') ||
+      currentPath.startsWith('/forgot-password') ||
+      currentPath.startsWith('/reset-password')
     ) {
       setIsOpen(false)
       return

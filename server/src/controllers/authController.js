@@ -35,6 +35,18 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
   res.status(200).json(successResponse(result, "Verification email sent"));
 });
 
+const forgotPassword = asyncHandler(async (req, res) => {
+  const result = await authService.forgotPassword(req.body);
+  res
+    .status(200)
+    .json(successResponse(result, "If an account exists for this email, a reset link is on its way"));
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+  const result = await authService.resetPassword(req.body);
+  res.status(200).json(successResponse(result, "Password reset successfully"));
+});
+
 module.exports = {
   register,
   login,
@@ -42,4 +54,6 @@ module.exports = {
   updateMe,
   verifyEmail,
   resendVerificationEmail,
+  forgotPassword,
+  resetPassword,
 };

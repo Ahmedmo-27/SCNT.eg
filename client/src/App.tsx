@@ -30,6 +30,12 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ de
 const VerifyEmailPage = lazy(
   () => import('./pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })),
 )
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/PasswordResetPages').then((m) => ({ default: m.ForgotPasswordPage })),
+)
+const ResetPasswordPage = lazy(() =>
+  import('./pages/PasswordResetPages').then((m) => ({ default: m.ResetPasswordPage })),
+)
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })))
 const ReviewPage = lazy(() => import('./pages/ReviewPage').then((m) => ({ default: m.ReviewPage })))
@@ -149,6 +155,16 @@ function RouteSeo() {
       description: { en: 'Verify your email to secure your SCNT.eg account.', ar: 'أكّد بريدك لحماية حسابك.' },
       noindex: true,
     },
+    '/forgot-password': {
+      title: { en: 'Forgot Password', ar: 'نسيت كلمة المرور' },
+      description: { en: 'Get a link to reset your SCNT.eg password.', ar: 'احصل على رابط لإعادة تعيين كلمة المرور.' },
+      noindex: true,
+    },
+    '/reset-password': {
+      title: { en: 'Reset Password', ar: 'إعادة تعيين كلمة المرور' },
+      description: { en: 'Choose a new password for your SCNT.eg account.', ar: 'اختر كلمة مرور جديدة لحسابك.' },
+      noindex: true,
+    },
     '/profile': {
       title: { en: 'My Profile', ar: 'حسابي' },
       description: { en: 'Manage your SCNT.eg account profile and preferences.', ar: 'أدر بيانات حسابك وتفضيلاتك.' },
@@ -249,6 +265,8 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/review" element={<ReviewPage />} />

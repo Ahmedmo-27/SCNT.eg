@@ -78,6 +78,14 @@ export function login(payload: LoginPayload): Promise<AuthSuccess> {
   return apiPostVisitorData<AuthSuccess>('/auth/login', payload)
 }
 
+export function requestPasswordReset(email: string): Promise<unknown> {
+  return apiPostData('/auth/forgot-password', { email })
+}
+
+export function resetPassword(token: string, password: string): Promise<unknown> {
+  return apiPostData('/auth/reset-password', { token, password })
+}
+
 export function fetchProfile(): Promise<AuthUser> {
   return apiGetDataAuthed<AuthUser>('/auth/me')
 }

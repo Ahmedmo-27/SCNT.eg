@@ -87,6 +87,15 @@ export function LoginPage() {
                   className="w-full rounded-xl border border-scnt-border/70 bg-scnt-bg px-4 py-3 text-scnt-text outline-none transition-colors focus:border-scnt-text/60 disabled:opacity-60"
                   placeholder={t('login.phPass')}
                 />
+                <p className="mt-2 text-end text-sm">
+                  <Link
+                    to="/forgot-password"
+                    state={location.state}
+                    className="text-scnt-text-muted underline-offset-4 hover:text-scnt-text hover:underline"
+                  >
+                    {t('login.forgot')}
+                  </Link>
+                </p>
               </div>
 
               <Button type="submit" className="w-full" disabled={loading}>

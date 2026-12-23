@@ -2,6 +2,7 @@ const crypto = require("node:crypto");
 const testClient = require("../helpers/testClient");
 const { getUserAuth } = require("../helpers/authHelper");
 const User = require("../../src/models/User");
+const { sendPasswordResetEmail } = require("../../src/services/emailService");
 
 describe("Auth Domain Test Suite", () => {
   const timestamp = Date.now();
@@ -165,6 +166,77 @@ describe("Auth Domain Test Suite", () => {
       expect(res.body.success).toBe(true);
       expect(res.body.message).toBe("Verification email sent");
       expect(res.body.data.sent).toBe(true);
+    });
+  });
+
+  describe("Password Reset (POST /api/auth/forgot-password, /reset-password)", () => {
+    const newPassword = "BrandNewPassword456!";
+    const forgot = (email) => testClient.post("/api/auth/forgot-password", { email });
+    const reset = (token, password) => testClient.post("/api/auth/reset-password", { token, password });
+    const login = (password) =>
+      testClient.post("/api/auth/login", { email: testUserEmail, password });
+    const lastToken = () => sendPasswordResetEmail.mock.lastCall[0].token;
+
+    beforeEach(() => sendPasswordResetEmail.mockClear());
+
+    it("answers the same for unknown emails, and sends nothing", async () => {
+      const unknown = await forgot(`auth.test.nobody.${timestamp}@scnt.eg`);
+      expect(unknown.status).toBe(200);
+      expect(sendPasswordResetEmail).not.toHaveBeenCalled();
+
+      const known = await forgot(` ${testUserEmail.toUpperCase()} `);
+      expect(known.status).toBe(200);
+      expect(known.body).toEqual(unknown.body);
+      expect(sendPasswordResetEmail).toHaveBeenCalledTimes(1);
+      expect(sendPasswordResetEmail.mock.lastCall[0].to).toBe(testUserEmail);
+    });
+
+    it("does not email the same account again during the cooldown", async () => {
+      expect((await forgot(testUserEmail)).status).toBe(200);
+      expect(sendPasswordResetEmail).not.toHaveBeenCalled();
+    });
+
+    it("lets the customer retry at once when the email could not be sent", async () => {
+      await User.updateOne({ _id: registeredUserId }, { passwordResetExpiresAt: null });
+      sendPasswordResetEmail.mockResolvedValueOnce({ sent: false, reason: "SMTP down" });
+      await forgot(testUserEmail);
+      for (let i = 0; i < 50; i++) {
+        if (!(await User.findById(registeredUserId)).passwordResetExpiresAt) break;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      await forgot(testUserEmail);
+      expect(sendPasswordResetEmail).toHaveBeenCalledTimes(2);
+    });
+
+    it("rejects bad input and expired links without changing the password", async () => {
+      expect((await forgot({ $gt: "" })).status).toBe(400);
+      expect((await reset({ $ne: null }, newPassword)).status).toBe(400);
+
+      await User.updateOne({ _id: registeredUserId }, { passwordResetExpiresAt: null });
+      await forgot(testUserEmail);
+      expect((await reset(lastToken(), "short")).status).toBe(400);
+
+      await User.updateOne({ _id: registeredUserId }, { passwordResetExpiresAt: new Date(Date.now() - 1000) });
+      expect((await reset(lastToken(), newPassword)).status).toBe(400);
+      expect((await login(testPassword)).status).toBe(200);
+    });
+
+    it("changes the password once and signs out older sessions", async () => {
+      const oldSession = { Authorization: `Bearer ${authToken}` };
+      await forgot(testUserEmail);
+      const token = lastToken();
+      expect((await User.findById(registeredUserId)).passwordResetToken).not.toBe(token);
+
+      expect((await reset(token, newPassword)).status).toBe(200);
+      expect((await reset(token, "AnotherPassword789!")).status).toBe(400);
+
+      expect((await login(testPassword)).status).toBe(401);
+      const fresh = await login(newPassword);
+      expect(fresh.status).toBe(200);
+      expect((await testClient.get("/api/auth/me", oldSession)).status).toBe(401);
+      expect(
+        (await testClient.get("/api/auth/me", { Authorization: `Bearer ${fresh.body.data.token}` })).status
+      ).toBe(200);
     });
   });
 });

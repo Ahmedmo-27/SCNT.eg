@@ -33,6 +33,10 @@ const userSchema = new mongoose.Schema(
     isEmailVerified: { type: Boolean, default: false },
     emailVerificationToken: { type: String, default: null },
     emailVerificationExpiresAt: { type: Date, default: null },
+    passwordResetToken: { type: String, default: null },
+    passwordResetExpiresAt: { type: Date, default: null },
+    passwordChangedAt: { type: Date, default: null },
+    marketingOptOut: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

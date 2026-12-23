@@ -6,6 +6,8 @@ const router = express.Router();
 
 router.post("/register", authController.register);
 router.post("/login", authController.login);
+router.post("/forgot-password", authController.forgotPassword);
+router.post("/reset-password", authController.resetPassword);
 router.post("/verify-email", authController.verifyEmail);
 router.post("/resend-verification-email", authMiddleware, authController.resendVerificationEmail);
 router.get("/me", authMiddleware, authController.me);

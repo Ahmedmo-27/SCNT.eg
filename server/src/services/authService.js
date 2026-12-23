@@ -6,8 +6,14 @@ const Visit = require("../models/Visit");
 const ApiError = require("../utils/ApiError");
 const { signToken } = require("../utils/jwt");
 const env = require("../config/env");
-const { sendVerificationEmail } = require("./emailService");
+const { sendVerificationEmail, sendPasswordResetEmail } = require("./emailService");
 const { deleteCache } = require("../utils/cache");
+const logger = require("../utils/logger");
+
+const PASSWORD_RESET_TTL_MINUTES = 60;
+// shortcut: limits emails per account only, add per-IP rate limiting if the endpoint gets abused
+const PASSWORD_RESET_COOLDOWN_MS = 5 * 60 * 1000;
+const MIN_PASSWORD_LENGTH = 8;
 
 const sanitizeUser = (user) => ({
   id: user._id,
@@ -245,6 +251,65 @@ const resendVerificationEmail = async (userId) => {
   };
 };
 
+/** Never reveals whether the email has an account. */
+const forgotPassword = async ({ email }) => {
+  const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (!cleanEmail) throw new ApiError(400, "email is required");
+
+  const token = crypto.randomBytes(32).toString("hex");
+  const user = await userRepository.startPasswordReset(cleanEmail, {
+    tokenHash: crypto.createHash("sha256").update(token).digest("hex"),
+    expiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MINUTES * 60 * 1000),
+    cooldownMs: PASSWORD_RESET_COOLDOWN_MS,
+  });
+
+  if (user) {
+    sendPasswordResetEmail({
+      to: user.email,
+      fullName: user.full_name,
+      token,
+      expiresInMinutes: PASSWORD_RESET_TTL_MINUTES,
+    })
+      .then((result) => {
+        if (!result.sent) throw new Error(result.reason);
+      })
+      .catch((error) => {
+        logger.error(`Failed to send password reset email: ${error.message}`, {
+          context: "auth",
+          userId: user._id,
+        });
+        // Nothing arrived, so let the customer retry without waiting out the cooldown
+        return userRepository.updateById(user._id, {
+          passwordResetToken: null,
+          passwordResetExpiresAt: null,
+        });
+      })
+      .catch(() => {});
+  }
+
+  return { queued: true };
+};
+
+const resetPassword = async ({ token, password }) => {
+  const cleanToken = typeof token === "string" ? token.trim() : "";
+  if (!cleanToken) throw new ApiError(400, "Reset token is required");
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    throw new ApiError(400, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+  }
+
+  const user = await userRepository.finishPasswordReset(
+    crypto.createHash("sha256").update(cleanToken).digest("hex"),
+    {
+      password: await bcrypt.hash(password, 10),
+      // Whole seconds, to match the JWT "iat" it is compared with
+      passwordChangedAt: new Date(Math.floor(Date.now() / 1000) * 1000),
+    }
+  );
+  if (!user) throw new ApiError(400, "Invalid or expired reset link");
+
+  return { reset: true };
+};
+
 module.exports = {
   register,
   login,
@@ -252,4 +317,6 @@ module.exports = {
   updateMe,
   verifyEmail,
   resendVerificationEmail,
+  forgotPassword,
+  resetPassword,
 };
