@@ -12,6 +12,7 @@ import { EGYPT_GOVERNORATES, getCitiesForGovernorate } from '../data/egyptLocati
 import { useI18n } from '../i18n/I18nContext'
 import type { Locale } from '../i18n/types'
 import { formatEgp } from '../lib/formatEgp'
+import { webpSrc } from '../lib/webpSrc'
 
 const fieldClass =
   'w-full rounded-xl border border-scnt-border/70 bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none transition-colors focus:border-scnt-text/60'
@@ -628,7 +629,7 @@ export function ProfilePage() {
                               <div className="flex min-w-0 items-center gap-3">
                                 {lineProductImage(line) ? (
                                   <picture>
-                                    <source srcSet={lineProductImage(line) ?? ''} type="image/png" />
+                                    <source srcSet={webpSrc(lineProductImage(line))} type="image/webp" />
                                     <img
                                       src={lineProductImage(line) ?? ''}
                                       alt={lineProductName(line, t('profile.item'))}

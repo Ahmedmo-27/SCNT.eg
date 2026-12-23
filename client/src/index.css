@@ -12,6 +12,10 @@
   --color-scnt-text-muted: #6b635a;
   --color-scnt-border: rgba(42, 38, 34, 0.08);
   --color-scnt-shadow: rgba(42, 38, 34, 0.06);
+  --color-scnt-bg-base: #ebe4d9;
+  /* 4.8:1 or better on every beige surface above */
+  --color-scnt-accent: #735924;
+  --color-scnt-accent-primary: #735924;
 
   /* Collection accents (used on themed pages + cards) */
   --color-collection-executive: #7a8fa3;
@@ -140,10 +144,6 @@
     opacity: 0;
   }
 
-  .header-primary-nav--transparent .header-link-star:hover::before {
-    color: #fff;
-  }
-
   /* Product mockups ship at 1182×752 — frame cards and PDP gallery to match */
   .aspect-scnt-product {
     aspect-ratio: 1182 / 752;
@@ -172,4 +172,10 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+}
+
+/* Unlayered so it wins over the outline-none utility on form fields. */
+:is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea):focus-visible {
+  outline: 2px solid var(--color-scnt-text);
+  outline-offset: 1px;
 }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { productImageFrameFull } from './productImageFrame'
-
-const SLIDE_LABELS = ['Bottle front', 'Bottle back', 'Box'] as const
+import { webpSrc } from '../../lib/webpSrc'
+import { useI18n } from '../../i18n/I18nContext'
 
 const easeScnt = [0.22, 1, 0.36, 1] as const
 
@@ -64,6 +64,7 @@ export function ProductImageCarousel({
   gradient,
   accent,
 }: ProductImageCarouselProps) {
+  const { t, locale } = useI18n()
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(0)
   const touchStartX = useRef<number | null>(null)
@@ -71,7 +72,9 @@ export function ProductImageCarousel({
 
   const count = images.length
   const hasImages = count > 0
-  const getSlideLabel = (i: number) => SLIDE_LABELS[i] ?? `Image ${i + 1}`
+  const getSlideLabel = (i: number) => t('pc.photoN', { n: String(i + 1), total: String(count) })
+  // In Arabic the next photo sits to the left.
+  const forward = locale === 'ar' ? -1 : 1
 
   useEffect(() => {
     setIndex(0)
@@ -102,7 +105,7 @@ export function ProductImageCarousel({
       className="w-full max-w-none"
       role="region"
       aria-roledescription="carousel"
-      aria-label={`${productName} photos`}
+      aria-label={t('pc.photos', { name: productName })}
     >
       <div
         className={`relative aspect-scnt-product w-full overflow-hidden ring-1 ring-scnt-border/90 outline-none focus-visible:ring-2 focus-visible:ring-scnt-text/20 ${productImageFrameFull}`}
@@ -114,11 +117,11 @@ export function ProductImageCarousel({
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft') {
             e.preventDefault()
-            go(-1)
+            go(-forward)
           }
           if (e.key === 'ArrowRight') {
             e.preventDefault()
-            go(1)
+            go(forward)
           }
         }}
         onTouchStart={(e) => {
@@ -138,7 +141,7 @@ export function ProductImageCarousel({
           if (Math.abs(deltaX) < swipeThresholdPx) return
           if (Math.abs(deltaX) <= Math.abs(deltaY)) return
 
-          go(deltaX < 0 ? 1 : -1)
+          go(deltaX < 0 ? forward : -forward)
         }}
       >
         <div
@@ -150,10 +153,10 @@ export function ProductImageCarousel({
         />
 
         {hasImages ? (
-          <AnimatePresence initial={false} custom={direction}>
+          <AnimatePresence initial={false} custom={direction * forward}>
             <motion.div
               key={`${productId}-${index}`}
-              custom={direction}
+              custom={direction * forward}
               variants={slideVariants}
               initial="enter"
               animate="center"
@@ -162,7 +165,7 @@ export function ProductImageCarousel({
               className={`absolute inset-0 z-[1] overflow-hidden ${productImageFrameFull}`}
             >
               <picture>
-                <source srcSet={activeImage} type="image/png" />
+                <source srcSet={webpSrc(activeImage)} type="image/webp" />
                 <img
                   src={activeImage}
                   alt={`${productName} — ${getSlideLabel(index)}`}
@@ -178,9 +181,9 @@ export function ProductImageCarousel({
         ) : (
           <div
             className={`absolute inset-0 z-[1] grid place-items-center ${productImageFrameFull}`}
-            aria-label={`${productName} image unavailable`}
+            aria-label={`${productName}: ${t('pc.noImage')}`}
           >
-            <span className="text-sm text-scnt-text-muted">Image unavailable</span>
+            <span className="text-sm text-scnt-text-muted">{t('pc.noImage')}</span>
           </div>
         )}
 
@@ -189,19 +192,19 @@ export function ProductImageCarousel({
             type="button"
             onClick={() => go(-1)}
             className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-scnt-bg-elevated/90 text-scnt-text shadow-sm ring-1 ring-scnt-border/90 backdrop-blur-sm transition-[background-color,transform] duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] hover:bg-scnt-bg-elevated active:scale-95 lg:h-10 lg:w-10"
-            aria-label="Previous image"
+            aria-label={t('pc.prevImg', { name: productName })}
             disabled={count <= 1}
           >
-            <ChevronLeft className="opacity-80" />
+            <ChevronLeft className="opacity-80 rtl:-scale-x-100" />
           </button>
           <button
             type="button"
             onClick={() => go(1)}
             className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-scnt-bg-elevated/90 text-scnt-text shadow-sm ring-1 ring-scnt-border/90 backdrop-blur-sm transition-[background-color,transform] duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] hover:bg-scnt-bg-elevated active:scale-95 lg:h-10 lg:w-10"
-            aria-label="Next image"
+            aria-label={t('pc.nextImg', { name: productName })}
             disabled={count <= 1}
           >
-            <ChevronRight className="opacity-80" />
+            <ChevronRight className="opacity-80 rtl:-scale-x-100" />
           </button>
         </div>
       </div>
@@ -209,7 +212,7 @@ export function ProductImageCarousel({
       <div
         className="mt-4 flex flex-wrap items-center justify-center gap-2"
         role="group"
-        aria-label="Product photo"
+        aria-label={t('pc.photos', { name: productName })}
       >
         {images.map((_, i) => {
           const selected = i === index
@@ -218,12 +221,12 @@ export function ProductImageCarousel({
               key={i}
               type="button"
               onClick={() => goTo(i)}
-              className={`rounded-full transition-[width,background-color] duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] ${
+              className={`relative rounded-full before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] transition-[width,background-color] duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] ${
                 selected
                   ? 'h-2 w-8 bg-scnt-text/70'
                   : 'h-2 w-2 bg-scnt-text/20 hover:bg-scnt-text/35'
               }`}
-              aria-label={`Show ${getSlideLabel(i)}`}
+              aria-label={getSlideLabel(i)}
               aria-current={selected ? 'true' : undefined}
             />
           )

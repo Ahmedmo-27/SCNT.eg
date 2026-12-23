@@ -142,6 +142,7 @@ export type ProductSummary = {
   format: string
   volume: string
   sizes: ProductSizeOption[]
+  stock?: number
   concentrationHint: string
   galleryImages: readonly string[]
   coverImage?: string

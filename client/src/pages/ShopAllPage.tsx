@@ -8,6 +8,7 @@ import { mapApiProductToSummary } from '../lib/catalogMappers'
 import { parseCollectionIdParam, type ApiProductListResponse, type CollectionId, type ProductSummary } from '../types/catalog'
 import { apiGetData } from '../services/api'
 import { ProductCard } from '../components/product/ProductCard'
+import { Button } from '../components/ui/Button'
 import { EightPointStar } from '../components/ui/EightPointStar'
 import { StarDivider } from '../components/ui/StarDivider'
 import { StarLoader } from '../components/ui/StarLoader'
@@ -41,7 +42,7 @@ function genderFilter(v: string | null): ProductSummary['gender'] | null {
 
 export function ShopAllPage() {
   const { t, locale } = useI18n()
-  const { collections, products, loading } = useCatalog()
+  const { collections, products, loading, error, reload } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
   const filterRaw = searchParams.get('collection')
   const filter = collectionFilter(filterRaw)
@@ -52,6 +53,8 @@ export function ShopAllPage() {
 
   const [shopQueryResults, setShopQueryResults] = useState<ProductSummary[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
+  const [searchFailed, setSearchFailed] = useState(false)
+  const [searchAttempt, setSearchAttempt] = useState(0)
 
   useEffect(() => {
     if (!qParam) {
@@ -61,6 +64,7 @@ export function ShopAllPage() {
     }
     let cancelled = false
     setSearchLoading(true)
+    setSearchFailed(false)
     const params = new URLSearchParams({
       q: qParam,
       limit: '48',
@@ -72,7 +76,9 @@ export function ShopAllPage() {
         if (!cancelled) setShopQueryResults(data.items.map((item) => mapApiProductToSummary(item, locale)))
       })
       .catch(() => {
-        if (!cancelled) setShopQueryResults([])
+        if (cancelled) return
+        setShopQueryResults([])
+        setSearchFailed(true)
       })
       .finally(() => {
         if (!cancelled) setSearchLoading(false)
@@ -80,7 +86,7 @@ export function ShopAllPage() {
     return () => {
       cancelled = true
     }
-  }, [qParam, gender, locale])
+  }, [qParam, gender, locale, searchAttempt])
 
   const catalogueList = qParam ? shopQueryResults : products
 
@@ -89,6 +95,7 @@ export function ShopAllPage() {
     return filter ? gendered.filter((p) => p.collection === filter) : gendered
   }, [filter, gender, catalogueList])
 
+  const loadFailed = qParam ? searchFailed : Boolean(error)
   const gridLoading = loading || (qParam !== '' && searchLoading)
 
   const setFilter = (next: CollectionId | null) => {
@@ -139,7 +146,7 @@ export function ShopAllPage() {
           </p>
           <h1 className="font-serif text-4xl text-scnt-text sm:text-5xl">{t('shop.title')}</h1>
           <p className="mt-4 text-lg text-scnt-text-muted">{t('shop.sub')}</p>
-          <p className="mt-2 text-sm text-scnt-text/60">{statusLine}</p>
+          {loadFailed && !gridLoading ? null : <p className="mt-2 text-sm text-scnt-text-muted">{statusLine}</p>}
         </header>
 
         <StarDivider className="py-8 sm:py-10" />
@@ -232,10 +239,22 @@ export function ShopAllPage() {
 
         {gridLoading ? (
           <StarLoader className="py-20" label={qParam ? t('shop.searching') : t('shop.loadingShop')} />
+        ) : loadFailed ? (
+          <div role="alert" className="space-y-5">
+            <p className="text-sm text-scnt-text-muted">{t('shop.loadFail')}</p>
+            <Button type="button" onClick={() => (qParam ? setSearchAttempt((n) => n + 1) : void reload())}>
+              {t('shop.retry')}
+            </Button>
+          </div>
         ) : visible.length === 0 ? (
-          <p className="text-sm text-scnt-text-muted">
-            {qParam ? t('shop.noFor', { q: qParam }) : t('shop.emptyLine')}
-          </p>
+          <div className="space-y-5">
+            <p className="text-sm text-scnt-text-muted">
+              {qParam ? t('shop.noFor', { q: qParam }) : t('shop.emptyLine')}
+            </p>
+            <Button type="button" variant="outline" onClick={() => setSearchParams({})}>
+              {t('shop.clearFilters')}
+            </Button>
+          </div>
         ) : (
           <motion.div
             key={`${filter ?? 'all'}-${gender ?? 'all'}`}

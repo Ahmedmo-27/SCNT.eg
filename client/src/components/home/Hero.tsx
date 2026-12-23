@@ -73,10 +73,11 @@ export function Hero() {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 2.5, ease: 'easeOut' }}
       >
-        <source srcSet="/Hero%20Section%20Image.png" type="image/png" />
+        <source srcSet="/Hero%20Section%20Image.webp" type="image/webp" />
         <img
           src="/Hero%20Section%20Image.png"
           alt=""
+          fetchPriority="high"
           className="h-full w-full object-cover object-center"
           aria-hidden="true"
         />
@@ -112,7 +113,7 @@ export function Hero() {
         <EightPointStar size={10} />
       </motion.div>
 
-      <div className="relative z-10 mx-auto flex min-h-[min(52vh,540px)] max-w-3xl flex-col justify-center rounded-2xl px-6 py-8 text-center sm:px-8 sm:py-10 bg-scnt-bg/30 backdrop-blur-[2px]">
+      <div className="relative z-10 mx-auto flex min-h-[min(52vh,540px)] max-w-3xl flex-col justify-center rounded-2xl px-6 py-8 text-center sm:px-8 sm:py-10 bg-scnt-bg/75 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

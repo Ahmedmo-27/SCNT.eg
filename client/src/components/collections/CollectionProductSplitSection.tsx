@@ -7,6 +7,7 @@ import { useCartStore } from '../../store/cartStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 import { useI18n } from '../../i18n/I18nContext'
 import { formatEgp } from '../../lib/formatEgp'
+import { webpSrc } from '../../lib/webpSrc'
 
 type Props = {
   product: ProductSummary
@@ -55,6 +56,7 @@ export function CollectionProductSplitSection({ product, collection }: Props) {
       productId: product.apiId,
       slug: product.id,
       name: product.name,
+      size: activeOption.size,
       price: activeOption.price,
       image: product.galleryImages[0],
       inspiredBy: product.inspiredBy,
@@ -177,7 +179,7 @@ export function CollectionProductSplitSection({ product, collection }: Props) {
           <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-[clamp(12rem,30svh,18rem)] items-center justify-center lg:pointer-events-auto lg:relative lg:order-2 lg:h-auto lg:items-center lg:border-x lg:border-scnt-border/40 lg:bg-scnt-bg/28 lg:px-6 lg:py-10 lg:overflow-visible">
             {bottleSrc ? (
               <picture>
-                <source srcSet={bottleSrc} type="image/png" />
+                <source srcSet={webpSrc(bottleSrc)} type="image/webp" />
                 <img
                   src={bottleSrc}
                   alt=""
@@ -201,7 +203,7 @@ export function CollectionProductSplitSection({ product, collection }: Props) {
           <div className="relative z-10 order-1 h-[clamp(9rem,22svh,16rem)] w-full overflow-hidden border-b border-scnt-border/40 lg:order-3 lg:-ml-24 lg:block lg:h-auto lg:w-[calc(100%+6rem)] lg:border-b-0 lg:border-s">
             {coverSrc ? (
               <picture>
-                <source srcSet={coverSrc} type="image/png" />
+                <source srcSet={webpSrc(coverSrc)} type="image/webp" />
                 <img
                   src={coverSrc}
                   alt=""

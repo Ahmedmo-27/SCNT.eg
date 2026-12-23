@@ -179,9 +179,9 @@ export function BrandIntroTransition() {
               transition={{ delay: 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col items-center"
             >
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl tracking-[0.14em] text-scnt-text uppercase">
+              <p className="font-serif text-3xl sm:text-4xl lg:text-5xl tracking-[0.14em] text-scnt-text uppercase">
                 SCNT<span className="text-scnt-text-muted/70">.</span>eg
-              </h1>
+              </p>
               <span className="mt-2.5 text-[0.62rem] sm:text-xs font-light tracking-[0.55em] uppercase text-scnt-text/80 ps-1">
                 FRAGRANCES
               </span>

@@ -7,6 +7,7 @@ import { hexToRgba, tintedBeigeGlass } from '../../lib/colorUtils'
 import { EightPointStar } from '../ui/EightPointStar'
 import { StarDivider } from '../ui/StarDivider'
 import { StarLoader } from '../ui/StarLoader'
+import { webpSrc } from '../../lib/webpSrc'
 
 const container = {
   hidden: {},
@@ -74,7 +75,7 @@ export function FeaturedCollections() {
                   <div className="relative w-full shrink-0 bg-scnt-bg-muted/35 sm:w-[min(42%,300px)]">
                     <div className="aspect-[16/10] w-full sm:aspect-auto sm:h-full sm:min-h-[232px]">
                       <picture>
-                        <source srcSet={c.mainImage || c.coverImage} type="image/png" />
+                        <source srcSet={webpSrc(c.mainImage || c.coverImage)} type="image/webp" />
                         <img
                           src={c.mainImage || c.coverImage}
                           alt=""

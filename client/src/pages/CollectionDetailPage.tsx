@@ -63,7 +63,7 @@ export function CollectionDetailPage() {
     <Layout collection={c.id} hideFooter>
       <Seo
         title={`${c.name} Fragrance Collection`}
-        description={`${c.name} by SCNT.eg. ${c.tagline}. Explore signature perfumes, scent notes, and identity-led fragrance stories in Egypt.`}
+        description={`${c.name} by SCNT.eg. ${c.tagline} Explore signature perfumes, scent notes, and identity-led fragrance stories in Egypt.`}
         path={path}
         image={c.coverImage || c.mainImage}
         jsonLd={[
@@ -85,6 +85,7 @@ export function CollectionDetailPage() {
               ariaLabel: 'Hero',
               node: (
                 <CollectionSplitSection
+                  headingLevel="h1"
                   kicker={c.code}
                   title={c.name}
                   body={`${collectionPersonaLine(c, t)}\n\n${headlineBody.head}\n${headlineBody.body}`.trim()}

@@ -1,4 +1,4 @@
-import { motion, MotionConfig } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
@@ -7,25 +7,24 @@ import { useCatalog } from '../../context/CatalogContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { fetchLoyalty, type LoyaltyReward, type LoyaltySummary } from '../../services/loyaltyApi'
 import { DiscoveryCard } from './DiscoveryCard'
+import { webpSrc } from '../../lib/webpSrc'
 
 /** A bottle that fills up as the points grow. */
 function FillingBottle({ src, level }: { src: string; level: number }) {
   // Keep a visible trace of perfume once there are any points at all.
   const hidden = level > 0 ? Math.min(94, (1 - level) * 100) : 100
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative h-44 w-28">
-        <img src={src} alt="" className="h-full w-full object-contain opacity-20 grayscale" />
-        <motion.img
-          src={src}
-          alt=""
-          className="absolute inset-0 h-full w-full object-contain"
-          initial={{ clipPath: 'inset(100% 0 0 0)' }}
-          animate={{ clipPath: `inset(${hidden}% 0 0 0)` }}
-          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
-        />
-      </div>
-    </MotionConfig>
+    <div className="relative h-44 w-28">
+      <img src={src} alt="" className="h-full w-full object-contain opacity-20 grayscale" />
+      <motion.img
+        src={src}
+        alt=""
+        className="absolute inset-0 h-full w-full object-contain"
+        initial={{ clipPath: 'inset(100% 0 0 0)' }}
+        animate={{ clipPath: `inset(${hidden}% 0 0 0)` }}
+        transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
+      />
+    </div>
   )
 }
 
@@ -53,7 +52,8 @@ export function CircleCard({ refreshKey }: { refreshKey?: unknown }) {
   }, [refreshKey])
 
   const n = (value: number) => value.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-EG')
-  const bottleSrc = products.find((p) => p.clearBackground_Image)?.clearBackground_Image
+  const bottlePng = products.find((p) => p.clearBackground_Image)?.clearBackground_Image
+  const bottleSrc = webpSrc(bottlePng) ?? bottlePng
 
   const title = (
     <p className="inline-flex items-center gap-2 text-sm font-medium text-scnt-text-muted">

@@ -1,5 +1,6 @@
 import { Button } from '../ui/Button'
 import { EightPointStar } from '../ui/EightPointStar'
+import { webpSrc } from '../../lib/webpSrc'
 
 type Props = {
   kicker?: string
@@ -13,6 +14,7 @@ type Props = {
   imageAlt?: string
   /** When true, flips image/text sides on large screens. */
   flip?: boolean
+  headingLevel?: 'h1' | 'h2'
 }
 
 export function CollectionSplitSection({
@@ -26,6 +28,7 @@ export function CollectionSplitSection({
   productImageSrc,
   imageAlt = '',
   flip = false,
+  headingLevel: Heading = 'h2',
 }: Props) {
   const gradient = accent
     ? `radial-gradient(ellipse 70% 55% at 10% 0%, ${accent}22 0%, transparent 58%), radial-gradient(ellipse 65% 55% at 95% 80%, ${accent}14 0%, transparent 60%)`
@@ -48,9 +51,9 @@ export function CollectionSplitSection({
               </p>
             ) : null}
 
-            <h2 className="max-w-2xl font-serif text-4xl text-scnt-text sm:text-5xl md:text-[3.15rem]">
+            <Heading className="max-w-2xl font-serif text-4xl text-scnt-text sm:text-5xl md:text-[3.15rem]">
               {title}
-            </h2>
+            </Heading>
 
             {body ? (
               <p className="mt-6 max-w-xl whitespace-pre-line text-sm leading-relaxed text-scnt-text-muted sm:text-[0.98rem]">
@@ -73,7 +76,7 @@ export function CollectionSplitSection({
                 <div className="relative h-full w-full overflow-hidden md:overflow-visible">
                   {imageSrc ? (
                     <picture>
-                      <source srcSet={imageSrc} type="image/png" />
+                      <source srcSet={webpSrc(imageSrc)} type="image/webp" />
                       <img
                         src={imageSrc}
                         alt={imageAlt}
@@ -107,7 +110,7 @@ export function CollectionSplitSection({
                 {productImageSrc ? (
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex w-full items-center justify-center p-4 md:w-auto md:items-start md:justify-start md:ps-5 md:pt-6 lg:ps-7 lg:pt-8">
                     <picture>
-                      <source srcSet={productImageSrc} type="image/png" />
+                      <source srcSet={webpSrc(productImageSrc)} type="image/webp" />
                       <img
                         src={productImageSrc}
                         alt=""

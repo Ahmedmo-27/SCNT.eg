@@ -6,6 +6,7 @@ import { formatEgp } from '../../lib/formatEgp'
 import type { ProductSummary } from '../../types/catalog'
 import { productImageFrameFull, productImageFrameTop } from './productImageFrame'
 import { EightPointStar } from '../ui/EightPointStar'
+import { webpSrc } from '../../lib/webpSrc'
 
 type Props = {
   items: ProductSummary[]
@@ -87,7 +88,7 @@ export function ProductRecommendations({
                     className={`pointer-events-none absolute inset-0 z-[1] overflow-hidden ${productImageFrameTop}`}
                   >
                     <picture>
-                      <source srcSet={bottleFront} type="image/png" />
+                      <source srcSet={webpSrc(bottleFront)} type="image/webp" />
                       <img
                         src={bottleFront}
                         alt=""
@@ -103,7 +104,7 @@ export function ProductRecommendations({
                     {col?.name}
                   </p>
                   <h3 className="font-serif text-lg text-scnt-text">{p.name}</h3>
-                  <p className="text-[0.6rem] uppercase tracking-[0.16em] text-scnt-text/45">
+                  <p className="text-[0.6rem] uppercase tracking-[0.16em] text-scnt-text-muted">
                     {t('pc.inspiredBy')} {p.inspiredBy}
                   </p>
                   <p className="line-clamp-2 text-xs italic text-scnt-text-muted/95">

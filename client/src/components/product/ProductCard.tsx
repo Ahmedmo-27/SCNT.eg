@@ -13,6 +13,7 @@ import { Button } from '../ui/Button'
 import { useI18n } from '../../i18n/I18nContext'
 import { formatEgp } from '../../lib/formatEgp'
 import { useWishlistStore } from '../../store/wishlistStore'
+import { webpSrc } from '../../lib/webpSrc'
 
 type ProductCardProps = {
   product: ProductSummary
@@ -102,6 +103,7 @@ export function ProductCard({ product, entrance = true, carousel = false, compac
       productId: product.apiId,
       slug: product.id,
       name: product.name,
+      size: currentOption.size,
       price: currentPrice,
       image: product.galleryImages[0],
       inspiredBy: product.inspiredBy,
@@ -218,7 +220,7 @@ export function ProductCard({ product, entrance = true, carousel = false, compac
               className={`pointer-events-none absolute inset-0 z-[1] overflow-hidden ${productImageFrameTop}`}
             >
               <picture>
-                <source srcSet={product.galleryImages[imageIndex]} type="image/png" />
+                <source srcSet={webpSrc(product.galleryImages[imageIndex])} type="image/webp" />
                 <img
                   src={product.galleryImages[imageIndex]}
                   alt=""
@@ -291,9 +293,9 @@ export function ProductCard({ product, entrance = true, carousel = false, compac
                   e.preventDefault()
                   handleAddToCart()
                 }}
-                className="pointer-events-auto flex w-[90%] translate-y-6 items-center justify-center rounded-full border border-white/10 bg-black/30 px-6 py-3.5 text-[0.65rem] tracking-[0.2em] font-medium uppercase text-white opacity-0 shadow-lg backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-y-0 group-hover/card:opacity-100 hover:bg-black/50 hover:scale-[1.02]"
+                className="pointer-events-auto flex w-[90%] translate-y-6 items-center justify-center rounded-full border border-white/10 bg-black/30 px-6 py-3.5 text-[0.65rem] tracking-[0.2em] font-medium uppercase text-white opacity-0 shadow-lg backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [@media(hover:none)]:translate-y-0 [@media(hover:none)]:bg-black/50 [@media(hover:none)]:opacity-100 hover:bg-black/50 hover:scale-[1.02]"
               >
-                {t('pc.addToCart')}
+                <span aria-live="polite">{justAdded ? t('pc.added') : t('pc.addToCart')}</span>
               </button>
             </div>
           </div>
@@ -313,7 +315,7 @@ export function ProductCard({ product, entrance = true, carousel = false, compac
             </p>
             <h3 className={`font-serif text-scnt-text ${compact ? 'text-[0.92rem] leading-tight' : 'text-xl'}`}>{product.name}</h3>
             <p
-              className={`text-[0.65rem] uppercase text-scnt-text/45 ${
+              className={`text-[0.65rem] uppercase text-scnt-text-muted ${
                 isCharmer
                   ? 'tracking-[0.16em]'
                   : isExplorer
@@ -333,12 +335,13 @@ export function ProductCard({ product, entrance = true, carousel = false, compac
                   <button
                     key={opt.size}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={(e) => {
                       e.preventDefault()
                       e.stopPropagation()
                       setSelectedSize(opt.size)
                     }}
-                    className={`rounded-lg px-2 py-0.5 text-[0.7rem] font-semibold transition-all ${
+                    className={`min-h-9 rounded-lg px-3 text-[0.75rem] font-semibold transition-all ${
                       isSelected
                         ? 'border border-scnt-text bg-scnt-text text-scnt-bg shadow-sm'
                         : 'border border-scnt-border/80 bg-scnt-bg/60 text-scnt-text/80 hover:border-scnt-text/40'

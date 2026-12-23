@@ -33,6 +33,7 @@ export function CollectionsPage() {
         </div>
       ) : (
         <SectionScrollProvider activeSectionIndex={activeSectionIndex}>
+          <h1 className="sr-only">{t('collections.title')}</h1>
           <FullPageScroller
             stepperLabel={t('collections.title')}
             sections={collections.map((c, idx) => {

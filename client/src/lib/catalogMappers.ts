@@ -174,6 +174,7 @@ export function mapApiProductToSummary(p: ApiProduct, locale: Locale = 'en'): Pr
     inspiredBy,
     gender: p.gender === 'female' ? 'female' : 'male',
     price: p.price,
+    stock: p.stock,
     rating: p.rating ?? 0,
     reviews: p.reviews ?? [],
     placeholderGradient: placeholderPairFromAccent(accent),

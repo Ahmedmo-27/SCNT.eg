@@ -12,6 +12,7 @@ import { useWishlistStore } from '../../store/wishlistStore'
 import { useCartStore } from '../../store/cartStore'
 import { useI18n } from '../../i18n/I18nContext'
 import { formatEgp } from '../../lib/formatEgp'
+import { webpSrc } from '../../lib/webpSrc'
 
 const MEGA_LEAVE_MS = 160
 const SEARCH_DEBOUNCE_MS = 320
@@ -89,7 +90,7 @@ export function Header() {
   const { collections, previewImageByCollectionId } = useCatalog()
   const { activeSectionIndex } = useSectionScroll()
   const wishlistCount = useWishlistStore((s) => s.items.length)
-  const cartCount = useCartStore((s) => s.items.length)
+  const cartCount = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0))
   const navCollections = useMemo(() => sortCollectionsForDisplay(collections), [collections])
   const location = useLocation()
   const navigate = useNavigate()
@@ -365,7 +366,7 @@ export function Header() {
               tone="default"
               className={`transition-[font-size,letter-spacing,color,text-shadow,transform] duration-[900ms] ease-[cubic-bezier(0.2,0.95,0.28,1)] will-change-transform max-lg:duration-[280ms] max-lg:ease-out max-lg:will-change-auto max-lg:transition-[font-size,letter-spacing,color] ${
                 topTransparent
-                  ? 'text-[2.6rem] tracking-[0.11em] sm:text-[3.2rem]'
+                  ? 'text-[2rem] tracking-[0.11em] sm:text-[3.2rem]'
                   : 'text-[2rem] tracking-[0.12em] sm:text-[2.4rem]'
               }`}
             />
@@ -504,21 +505,19 @@ export function Header() {
             searchOpen ? 'lg:hidden' : 'lg:block'
           } ${
             topTransparent
-              ? 'border-t border-white/20 py-3 text-white/95'
+              ? 'border-t border-transparent py-3'
               : 'border-t border-scnt-border/50 py-2.5'
           }`}
         >
           <nav
-            className={`header-primary-nav flex flex-wrap items-center justify-center gap-x-8 gap-y-2 ${
-              topTransparent ? 'header-primary-nav--transparent' : ''
-            }`}
+            className="header-primary-nav flex flex-wrap items-center justify-center gap-x-8 gap-y-2"
             aria-label={t('header.primaryNav')}
             onMouseLeave={scheduleMegaClose}
           >
             <NavLink
               to="/"
               className={({ isActive }) =>
-                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? (topTransparent ? 'border-white text-white' : 'border-scnt-text text-scnt-text') : `${navTone} ${topTransparent ? 'hover:border-white/55' : 'hover:border-scnt-text/30'}`}`
+                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? 'border-scnt-text text-scnt-text' : `${navTone} hover:border-scnt-text/30`}`
               }
             >
               {t('nav.home')}
@@ -526,20 +525,21 @@ export function Header() {
             <NavLink
               to="/shop"
               className={({ isActive }) =>
-                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? (topTransparent ? 'border-white text-white' : 'border-scnt-text text-scnt-text') : `${navTone} ${topTransparent ? 'hover:border-white/55' : 'hover:border-scnt-text/30'}`}`
+                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? 'border-scnt-text text-scnt-text' : `${navTone} hover:border-scnt-text/30`}`
               }
             >
               {t('nav.shopAll')}
             </NavLink>
             <button
               type="button"
-              className={`${navLinkBase} cursor-pointer border-b-2 border-transparent pb-2 ${navTone} ${topTransparent ? 'hover:border-white/55' : 'hover:border-scnt-text/30'} ${megaOpen ? (topTransparent ? 'border-white text-white' : 'border-scnt-text text-scnt-text') : ''}`}
+              className={`${navLinkBase} cursor-pointer border-b-2 border-transparent pb-2 ${navTone} hover:border-scnt-text/30 ${megaOpen ? 'border-scnt-text text-scnt-text' : ''}`}
               aria-expanded={megaOpen}
               onMouseEnter={() => {
                 overTrigger.current = true
                 if (megaTimer.current) clearTimeout(megaTimer.current)
                 setMegaOpen(true)
               }}
+              onClick={() => setMegaOpen(true)}
               onMouseLeave={() => {
                 overTrigger.current = false
                 scheduleMegaClose()
@@ -550,7 +550,7 @@ export function Header() {
             <NavLink
               to="/find-your-scnt"
               className={({ isActive }) =>
-                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? (topTransparent ? 'border-white text-white' : 'border-scnt-text text-scnt-text') : `${navTone} ${topTransparent ? 'hover:border-white/55' : 'hover:border-scnt-text/30'}`}`
+                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? 'border-scnt-text text-scnt-text' : `${navTone} hover:border-scnt-text/30`}`
               }
             >
               {t('nav.findScnt')}
@@ -558,7 +558,7 @@ export function Header() {
             <NavLink
               to="/about"
               className={({ isActive }) =>
-                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? (topTransparent ? 'border-white text-white' : 'border-scnt-text text-scnt-text') : `${navTone} ${topTransparent ? 'hover:border-white/55' : 'hover:border-scnt-text/30'}`}`
+                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? 'border-scnt-text text-scnt-text' : `${navTone} hover:border-scnt-text/30`}`
               }
             >
               {t('nav.about')}
@@ -566,7 +566,7 @@ export function Header() {
             <NavLink
               to="/faqs"
               className={({ isActive }) =>
-                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? (topTransparent ? 'border-white text-white' : 'border-scnt-text text-scnt-text') : `${navTone} ${topTransparent ? 'hover:border-white/55' : 'hover:border-scnt-text/30'}`}`
+                `${navLinkBase} border-b-2 border-transparent pb-2 transition-[border-color] duration-200 ${isActive ? 'border-scnt-text text-scnt-text' : `${navTone} hover:border-scnt-text/30`}`
               }
             >
               {t('nav.faqs')}
@@ -620,7 +620,7 @@ export function Header() {
                     <div className="aspect-[3/4] w-full overflow-hidden bg-scnt-bg-muted/50">
                       {previewImageByCollectionId[c.id] ? (
                         <picture>
-                          <source srcSet={previewImageByCollectionId[c.id]} type="image/png" />
+                          <source srcSet={webpSrc(previewImageByCollectionId[c.id])} type="image/webp" />
                           <img
                             src={previewImageByCollectionId[c.id]}
                             alt=""
@@ -701,7 +701,7 @@ export function Header() {
                               <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-scnt-bg-muted/60 ring-1 ring-scnt-border/50">
                                 {p.images?.[0] ? (
                                   <picture>
-                                    <source srcSet={p.images[0]} type="image/png" />
+                                    <source srcSet={webpSrc(p.images[0])} type="image/webp" />
                                     <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
                                   </picture>
                                 ) : null}
@@ -763,7 +763,6 @@ export function Header() {
               type="button"
               className="mt-2 rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 text-start leading-6 text-scnt-text hover:bg-scnt-border/30"
               aria-expanded={mobileCollectionsOpen}
-              onMouseEnter={() => setMobileCollectionsOpen(true)}
               onClick={(e) => {
                 e.stopPropagation()
                 setMobileCollectionsOpen((prev) => !prev)

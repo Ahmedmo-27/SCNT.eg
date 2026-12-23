@@ -4,6 +4,7 @@ import { perfumeTint } from '../../data/collectionThemes'
 import { useI18n } from '../../i18n/I18nContext'
 import type { LoyaltyReward } from '../../services/loyaltyApi'
 import { DiscoveryCard } from './DiscoveryCard'
+import { webpSrc } from '../../lib/webpSrc'
 
 type RewardPickerProps = {
   rewards: LoyaltyReward[]
@@ -102,7 +103,7 @@ export function RewardPicker({
                     onChange={() => onPick(picked ? picks.filter((id) => id !== p.apiId) : [...picks, p.apiId])}
                   />
                   {p.clearBackground_Image ? (
-                    <img src={p.clearBackground_Image} alt="" loading="lazy" className="h-20 w-auto object-contain" />
+                    <img src={webpSrc(p.clearBackground_Image) ?? p.clearBackground_Image} alt="" loading="lazy" className="h-20 w-auto object-contain" />
                   ) : null}
                   <span className="mt-2 text-sm font-medium leading-tight text-scnt-text">{p.name}</span>
                   <span className="mt-1 text-xs leading-snug text-scnt-text-muted">

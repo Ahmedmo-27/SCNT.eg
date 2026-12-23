@@ -19,6 +19,7 @@ import { useCatalog } from '../../context/CatalogContext'
 import { useCartStore } from '../../store/cartStore'
 import { useI18n } from '../../i18n/I18nContext'
 import { formatEgp } from '../../lib/formatEgp'
+import { webpSrc } from '../../lib/webpSrc'
 
 function scrollElementToTop(element: HTMLElement | null, offset = 84) {
   if (!element || typeof window === 'undefined') return
@@ -268,7 +269,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
     setTimeout(() => setAddedSuccess(false), 5000)
   }
 
-  // Bundle CTA: Both 100ml Bottles (EGP 1,500 + Free Shipping)
+  // Bundle CTA: Both 100ml Bottles (EGP 1,500 + free Cairo shipping)
   function handleAddBundleToCart() {
     const primaryId = primaryCatalogProduct?.apiId || primaryFragranceKey
     const runnerId = runnerUpCatalogProduct?.apiId || runnerUpFragranceKey
@@ -882,7 +883,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                       {/* High-Fidelity Fragrance Vibe Hero Header */}
                       <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-scnt-bg/50">
                         <img
-                          src={`/matcher/vibes/${effectiveOptionA.fragranceId}.webp`}
+                          src={`/matcher/vibes/${effectiveOptionA.fragranceId}-sm.webp`}
                           alt={effectiveOptionA.vibeTag}
                           loading="lazy"
                           decoding="async"
@@ -961,7 +962,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                       {/* High-Fidelity Fragrance Vibe Hero Header */}
                       <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-scnt-bg/50">
                         <img
-                          src={`/matcher/vibes/${effectiveOptionB.fragranceId}.webp`}
+                          src={`/matcher/vibes/${effectiveOptionB.fragranceId}-sm.webp`}
                           alt={effectiveOptionB.vibeTag}
                           loading="lazy"
                           decoding="async"
@@ -1043,8 +1044,8 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                   <div className="relative mx-auto flex h-52 w-40 flex-shrink-0 items-center justify-center rounded-2xl border border-scnt-border/60 bg-white/40 p-2 shadow-inner">
                     <picture>
                       <source
-                        srcSet={primaryCatalogProduct?.galleryImages?.[0] || primaryFragrance.bottleClearMockup}
-                        type="image/png"
+                        srcSet={webpSrc(primaryCatalogProduct?.galleryImages?.[0] || primaryFragrance.bottleClearMockup)}
+                        type="image/webp"
                       />
                       <img
                         src={primaryFragrance.bottleClearMockup || primaryFragrance.bottleMockup}
@@ -1181,7 +1182,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                 <div className="mt-6 rounded-2xl border border-[#DECDBE] bg-gradient-to-r from-[#F6EDE4] to-[#EFE2D4] p-4 text-center sm:p-5">
                   <div className="inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#8A7338]">
                     <EightPointStar size={9} />
-                    <span>{isAr ? 'عرض الحجم الكامل المزدوج الشامل للشحن' : 'Free Shipping Bundle Upsell'}</span>
+                    <span>{isAr ? 'عرض الزجاجتين مع شحن مجاني داخل القاهرة' : 'Free Cairo Shipping Bundle'}</span>
                   </div>
                   <h4 className="mt-1 font-serif text-lg sm:text-xl font-medium text-scnt-text">
                     {isAr
@@ -1190,8 +1191,8 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                   </h4>
                   <p className="mt-1 text-xs text-scnt-text-muted">
                     {isAr
-                      ? '١,٥٠٠ ج.م فقط مع شحن مجاني لكافة محافظات مصر وتجربة العينات المسبقة.'
-                      : 'EGP 1,500 total · Qualifies for Free Shipping across all governorates.'}
+                      ? '١,٥٠٠ ج.م فقط مع شحن مجاني داخل القاهرة وتجربة العينات المسبقة.'
+                      : 'EGP 1,500 total · Qualifies for free shipping within Cairo.'}
                   </p>
 
                   <div className="mt-4">
@@ -1201,8 +1202,8 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                       className="w-full bg-white/80 py-3 text-xs sm:text-sm font-semibold hover:bg-white"
                     >
                       {isAr
-                        ? `طلب الزجاجتين ١٠٠ مل معاً — ١,٥٠٠ ج.م + شحن مجاني`
-                        : `Own Both 100ml Bottles (${primaryFragrance.name} + ${runnerUpFragrance.name}) — EGP 1,500 + Free Shipping`}
+                        ? `طلب الزجاجتين ١٠٠ مل معاً — ١,٥٠٠ ج.م + شحن مجاني داخل القاهرة`
+                        : `Own Both 100ml Bottles (${primaryFragrance.name} + ${runnerUpFragrance.name}) — EGP 1,500 + Free Cairo Shipping`}
                     </Button>
 
                     {bundleAddedSuccess && (
@@ -1212,7 +1213,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                         className="mt-2.5 flex items-center justify-between rounded-xl bg-green-900/10 border border-green-800/30 px-4 py-2 text-xs text-green-950 font-medium"
                       >
                         <span>
-                          <span className="inline-flex items-center gap-1.5"><CheckIcon size={14} className="shrink-0 text-emerald-700" /><span>{isAr ? 'تمت إضافة الباقة المزدوجة والشحن مجاني!' : 'Dual bottle bundle added with Free Shipping!'}</span></span>
+                          <span className="inline-flex items-center gap-1.5"><CheckIcon size={14} className="shrink-0 text-emerald-700" /><span>{isAr ? 'تمت إضافة الباقة المزدوجة! الشحن مجاني داخل القاهرة.' : 'Dual bottle bundle added. Shipping is free within Cairo.'}</span></span>
                         </span>
                         <Link to="/cart" className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-black font-semibold">
                           <span>{isAr ? 'إتمام الشراء' : 'Checkout'}</span>
