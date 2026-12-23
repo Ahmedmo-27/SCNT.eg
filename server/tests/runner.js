@@ -99,7 +99,7 @@ function generateTestReportMarkdown(jestData, totalDurationSeconds) {
   - Direct import of Express \`app\` via \`server/tests/helpers/testClient.js\`, eliminating child process spinup overhead and TCP port contention.
 - **Teardown Safeguards**:
   - In-memory cache timer clearance via \`flushCache()\` in \`server/src/utils/cache.js\` to eliminate 1-hour \`setTimeout\` handles.
-  - SMTP transport stubbed via resolved promise mocks in \`setup.js\` to prevent background network dispatch and open sockets.
+  - Email sending stubbed via resolved promise mocks in \`setup.js\` to prevent background network dispatch and open sockets.
   - Sockets explicitly destroyed on response completion, ensuring clean exit code 0 without hanging handles.
 
 ---

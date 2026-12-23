@@ -25,7 +25,7 @@ const SENSITIVE_KEYS = new Set([
   "cardnumber",
   "cvv",
   "refreshtoken",
-  "smtp_pass",
+  "brevo_api_key",
 ]);
 
 function sanitize(data, depth = 0) {

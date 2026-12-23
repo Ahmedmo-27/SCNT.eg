@@ -7,6 +7,8 @@ const PromoCode = require("../models/PromoCode");
 const PromotionCampaign = require("../models/PromotionCampaign");
 const PromotionLead = require("../models/PromotionLead");
 const { sendPromotionDiscountEmail } = require("../services/emailService");
+const userRepository = require("../repositories/userRepository");
+const { isValidUnsubscribeToken } = require("../utils/unsubscribe");
 
 const ACTIVE_PROMO_CACHE_KEY = "promotions:active";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -175,6 +177,41 @@ const claimPromotion = asyncHandler(async (req, res) => {
         ? "تم إرسال كود الخصم إلى بريدك الإلكتروني بنجاح!"
         : "Discount code sent to your email successfully!"
     )
+  );
+});
+
+const unsubscribePage = (en, ar, form = "") => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>SCNT.eg email preferences</title></head>
+<body style="margin:0;padding:48px 20px;background:#f6f3ef;color:#171412;font-family:Arial,sans-serif;text-align:center">
+<h1 style="font-family:Georgia,serif">SCNT.eg</h1><p>${en}</p><p lang="ar" dir="rtl">${ar}</p>${form}</body></html>`;
+
+const invalidUnsubscribePage = unsubscribePage(
+  "This unsubscribe link is not valid. Please use the link in your latest email.",
+  "رابط إلغاء الاشتراك غير صالح. يرجى استخدام الرابط الموجود في آخر رسالة وصلتك."
+);
+
+/** Public: confirmation only, because mail scanners open links. */
+const showUnsubscribePage = (req, res) => {
+  if (!isValidUnsubscribeToken(req.query.u, req.query.t)) {
+    return res.status(400).send(invalidUnsubscribePage);
+  }
+  return res.send(
+    unsubscribePage(
+      "Stop receiving offers and news from SCNT.eg? You will still get emails about your orders.",
+      "هل تريد إيقاف رسائل العروض والأخبار من SCNT.eg؟ ستظل تصلك رسائل طلباتك.",
+      `<form method="post"><button style="padding:14px 28px;border:0;border-radius:10px;background:#171412;color:#fff;font-size:16px;cursor:pointer">Unsubscribe / إلغاء الاشتراك</button></form>`
+    )
+  );
+};
+
+const unsubscribe = asyncHandler(async (req, res) => {
+  if (!isValidUnsubscribeToken(req.query.u, req.query.t)) {
+    return res.status(400).send(invalidUnsubscribePage);
+  }
+  await userRepository.updateById(req.query.u, { marketingOptOut: true });
+  return res.send(
+    unsubscribePage("You have been unsubscribed from offers and news.", "تم إلغاء اشتراكك في رسائل العروض والأخبار.")
   );
 });
 
@@ -361,6 +398,8 @@ const adminGetCampaignLeads = asyncHandler(async (req, res) => {
 module.exports = {
   getActivePromotion,
   claimPromotion,
+  showUnsubscribePage,
+  unsubscribe,
   adminListCampaigns,
   adminCreateCampaign,
   adminUpdateCampaign,

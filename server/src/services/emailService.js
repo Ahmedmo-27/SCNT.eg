@@ -1,25 +1,5 @@
-const nodemailer = require("nodemailer");
 const env = require("../config/env");
-
-const SMTP_PORT = Number(env.smtpPort || 587);
-const SMTP_HOST = env.smtpHost || "smtp.gmail.com";
-
-const isMailerConfigured =
-  Boolean(env.smtpUser) &&
-  Boolean(env.smtpPass) &&
-  Boolean(env.smtpFrom);
-
-const transporter = isMailerConfigured
-  ? nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: SMTP_PORT,
-      secure: SMTP_PORT === 465,
-      auth: {
-        user: env.smtpUser,
-        pass: env.smtpPass,
-      },
-    })
-  : null;
+const { buildUnsubscribeUrl } = require("../utils/unsubscribe");
 
 const BRAND = {
   name: "SCNT.eg",
@@ -31,6 +11,9 @@ const BRAND = {
   accent: "#2a2622",
   border: "#e7dfd7",
 };
+
+const ORDERS_SENDER = { name: BRAND.name, email: env.ordersEmail };
+const MARKETING_SENDER = { name: BRAND.tagline, email: env.marketingEmail };
 
 const currencyFormatter = new Intl.NumberFormat("en-EG", {
   style: "currency",
@@ -58,23 +41,34 @@ const getVerificationUrl = (token) => {
   return `${baseUrl}/verify-email?token=${encodeURIComponent(token)}`;
 };
 
-const sendEmail = async ({ to, subject, text, html }) => {
-  if (!isMailerConfigured || !transporter) {
-    return { sent: false, reason: "SMTP not configured" };
+const sendEmail = async ({ to, subject, text, html, sender = ORDERS_SENDER }) => {
+  if (!env.brevoApiKey || !sender.email) {
+    console.warn("Email not sent: BREVO_API_KEY or the sender address is not set.");
+    return { sent: false, reason: "Brevo not configured" };
   }
+  if (!to) return { sent: false, reason: "No recipient" };
 
-  await transporter.sendMail({
-    from: env.smtpFrom,
-    to,
-    subject,
-    text,
-    html,
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": env.brevoApiKey, "content-type": "application/json" },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to }],
+      replyTo: env.supportEmail ? { email: env.supportEmail } : undefined,
+      subject,
+      textContent: text,
+      htmlContent: html,
+    }),
+    signal: AbortSignal.timeout(15000),
   });
+  if (!response.ok) {
+    throw new Error(`Brevo rejected the email (${response.status}): ${await response.text()}`);
+  }
 
   return { sent: true };
 };
 
-const wrapEmailLayout = ({ eyebrow, title, intro, bodyHtml, ctaHtml, footerNote }) => `
+const wrapEmailLayout = ({ eyebrow, title, intro, bodyHtml, ctaHtml, footerNote, unsubscribeUrl }) => `
   <div style="margin:0;padding:32px 14px;background:${BRAND.bg};color:${BRAND.ink};font-family:'DM Sans',Arial,'Helvetica Neue',Helvetica,sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:640px;margin:0 auto;background:${BRAND.panel};border:1px solid ${BRAND.border};border-radius:16px;overflow:hidden;">
       <tr>
@@ -109,6 +103,11 @@ const wrapEmailLayout = ({ eyebrow, title, intro, bodyHtml, ctaHtml, footerNote 
           <p style="margin:6px 0 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted};">
             Curated fragrances. Four identities, one house.
           </p>
+          ${
+            unsubscribeUrl
+              ? `<p style="margin:6px 0 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted};"><a href="${escapeHtml(unsubscribeUrl)}" style="color:${BRAND.muted};">Unsubscribe / إلغاء الاشتراك</a></p>`
+              : ""
+          }
         </td>
       </tr>
     </table>
@@ -249,13 +248,40 @@ const sendVerificationEmail = async ({ to, fullName, token }) => {
   return sendEmail({ to, subject, text, html });
 };
 
-const sendPromotionalEmail = async ({ to, subject, preheader, contentHtml }) => {
+const sendPasswordResetEmail = async ({ to, fullName, token, expiresInMinutes }) => {
+  const baseUrl = (env.clientBaseUrl || "https://www.scnt-eg.me").replace(/\/+$/, "");
+  // In the #fragment, which browsers never send, so the token stays out of access logs and visit tracking
+  const resetUrl = `${baseUrl}/reset-password#token=${token}`;
+  const recipient = fullName || "there";
+  const instructions = `Choose a new password with the link below. It works once and expires in ${expiresInMinutes} minutes.`;
+  const footerNote =
+    "If you did not ask for this, you can ignore this email. Your password stays the same.";
+
+  const html = wrapEmailLayout({
+    eyebrow: "Account security",
+    title: "Reset your password",
+    intro: `Hi ${recipient}, we received a request to reset your SCNT.eg password.`,
+    bodyHtml: `<p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:${BRAND.ink};">${instructions}</p>`,
+    ctaHtml: `<p style="margin:18px 0 0 0;">
+         <a href="${resetUrl}" style="display:inline-block;background:${BRAND.accent};color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:700;">
+           Choose a new password
+         </a>
+       </p>`,
+    footerNote,
+  });
+  const text = [`Hi ${recipient},`, "", instructions, resetUrl, "", footerNote].join("\n");
+
+  return sendEmail({ to, subject: "Reset your SCNT.eg password", text, html });
+};
+
+const sendPromotionalEmail = async ({ to, userId, subject, preheader, contentHtml }) => {
+  const unsubscribeUrl = buildUnsubscribeUrl(userId);
   const safeSubject = String(subject || "").trim() || "New SCNT.eg Offer";
   const safePreheader = String(preheader || "").trim() || "Exclusive updates from House of SCNT.";
   const text = `${safePreheader}\n\n${(contentHtml || "")
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
-    .trim()}`;
+    .trim()}\n\nUnsubscribe: ${unsubscribeUrl}`;
   const bodyHtml = `
     <div style="margin:0 0 14px 0;padding:14px;border:1px solid ${BRAND.border};border-radius:12px;background:${BRAND.bg};">
       <p style="margin:0;font-size:14px;line-height:1.6;color:${BRAND.muted};">${escapeHtml(safePreheader)}</p>
@@ -271,9 +297,60 @@ const sendPromotionalEmail = async ({ to, subject, preheader, contentHtml }) => 
     bodyHtml,
     ctaHtml: "",
     footerNote: "If this campaign includes a promo code, apply it at checkout before expiry.",
+    unsubscribeUrl,
   });
 
-  return sendEmail({ to, subject: safeSubject, text, html });
+  return sendEmail({
+    to,
+    sender: MARKETING_SENDER,
+    subject: safeSubject,
+    text,
+    html,
+  });
+};
+
+/** Alerts the store owner about a new online order. */
+const sendNewOrderNotificationEmail = async ({ order, customerName, customerEmail, items }) => {
+  if (!env.orderNotifyEmail) {
+    console.warn("ORDER_NOTIFY_EMAIL is not set; new-order alerts are not being sent.");
+  }
+  const orderNumber = formatOrderNumber(order._id);
+  const total = formatCurrency(order.total);
+  const details = [
+    `Customer: ${customerName}`,
+    `Email: ${customerEmail || "-"}`,
+    `Phone: ${order.customerPhone}`,
+    `Subtotal: ${formatCurrency(order.subtotal)}`,
+    `Shipping: ${formatCurrency(order.shipping)}`,
+    `Discount: ${formatCurrency(order.discount)}${order.promoCode ? ` (${order.promoCode})` : ""}`,
+    `Total: ${total}`,
+  ];
+
+  return sendEmail({
+    to: env.orderNotifyEmail,
+    subject: `New order ${orderNumber} - ${total}`,
+    text: [
+      ...details,
+      "",
+      "Items:",
+      ...items.map((item) => `- ${item.name} x${item.quantity} (${formatCurrency(item.lineTotal)})`),
+      "",
+      "Shipping Address:",
+      ...formatShippingAddress(order.address),
+    ].join("\n"),
+    html: wrapEmailLayout({
+      eyebrow: "New order",
+      title: `${orderNumber} - ${total}`,
+      intro: `Placed on ${formatOrderDate(order.createdAt)}.`,
+      bodyHtml: `
+        <p style="margin:0 0 18px 0;font-size:14px;line-height:1.7;color:${BRAND.ink};">${details
+          .map(escapeHtml)
+          .join("<br>")}</p>
+        ${buildOrderItemsHtml(items)}
+        <div style="margin:18px 0 0 0;">${buildAddressHtml(order.address)}</div>
+      `,
+    }),
+  });
 };
 
 const sendOrderConfirmationEmail = async ({
@@ -408,6 +485,42 @@ const sendOrderConfirmationEmail = async ({
   return sendEmail({ to, subject: `SCNT.eg order confirmation ${safeOrderNumber}`, text, html });
 };
 
+/** Tells the customer their order shipped or was delivered. */
+const sendOrderStatusEmail = async ({ to, customerName, orderNumber, status, expectedDelivery, note }) => {
+  const delivered = status === "DELIVERED";
+  const safeOrderNumber = formatOrderNumber(orderNumber);
+  const title = delivered ? "Your order has been delivered" : "Your order is on its way";
+  const intro = `Hi ${customerName || "there"}, order ${safeOrderNumber} ${
+    delivered ? "has been delivered. We hope you enjoy your fragrance." : "has been shipped."
+  }`;
+  const details = [
+    // Stored as a plain calendar day at UTC midnight.
+    !delivered && expectedDelivery
+      ? `Expected delivery: ${new Date(expectedDelivery).toLocaleDateString("en-EG", { dateStyle: "long", timeZone: "UTC" })}`
+      : "",
+    note || "",
+  ].filter(Boolean);
+  const footerNote = "Follow your order any time under My Orders in your SCNT.eg profile.";
+
+  return sendEmail({
+    to,
+    subject: `${title} - ${safeOrderNumber}`,
+    text: [intro, ...details, footerNote].join("\n\n"),
+    html: wrapEmailLayout({
+      eyebrow: "Order update",
+      title,
+      intro,
+      bodyHtml: details
+        .map(
+          (line) =>
+            `<p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:${BRAND.ink};white-space:pre-line;">${escapeHtml(line)}</p>`
+        )
+        .join(""),
+      footerNote,
+    }),
+  });
+};
+
 const sendAbandonedCartRecoveryEmail = async ({
   to,
   customerName,
@@ -426,7 +539,7 @@ const sendAbandonedCartRecoveryEmail = async ({
     : [];
 
   const safeTotal = Number(total || 0);
-  const safeRecoveryUrl = String(recoveryUrl || "").trim() || (env.clientBaseUrl ? `${env.clientBaseUrl}/cart` : "https://scnt.eg/cart");
+  const safeRecoveryUrl = String(recoveryUrl || "").trim() || (env.clientBaseUrl ? `${env.clientBaseUrl}/cart` : "https://www.scnt-eg.me/cart");
 
   const text = [
     `Hi ${safeCustomerName},`,
@@ -488,6 +601,7 @@ const sendAbandonedCartRecoveryEmail = async ({
 
   return sendEmail({
     to,
+    sender: MARKETING_SENDER,
     subject: `Complete your SCNT.eg selection - Your cart is waiting`,
     text,
     html,
@@ -529,7 +643,7 @@ const sendPromotionDiscountEmail = async ({ to, campaign, promoCode, locale = "e
     ? `كود الخصم الخاص بك (${safeCode}) - بيت SCNT للعطور`
     : `Your House of SCNT Discount Code [${safeCode}]`;
 
-  const baseUrl = (env.clientBaseUrl || "https://scnt.eg").replace(/\/+$/, "");
+  const baseUrl = (env.clientBaseUrl || "https://www.scnt-eg.me").replace(/\/+$/, "");
   const shopUrl = `${baseUrl}/shop?promo=${encodeURIComponent(safeCode)}`;
 
   const bodyHtml = `
@@ -590,6 +704,7 @@ const sendPromotionDiscountEmail = async ({ to, campaign, promoCode, locale = "e
 
   return sendEmail({
     to,
+    sender: MARKETING_SENDER,
     subject,
     text,
     html,
@@ -597,11 +712,13 @@ const sendPromotionDiscountEmail = async ({ to, campaign, promoCode, locale = "e
 };
 
 module.exports = {
-  isMailerConfigured,
   sendEmail,
   sendVerificationEmail,
+  sendPasswordResetEmail,
   sendPromotionalEmail,
   sendPromotionDiscountEmail,
   sendOrderConfirmationEmail,
+  sendNewOrderNotificationEmail,
+  sendOrderStatusEmail,
   sendAbandonedCartRecoveryEmail,
 };

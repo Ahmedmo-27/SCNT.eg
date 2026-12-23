@@ -21,10 +21,15 @@ const testUri = baseUri.replace("/scnt-eg-db?", "/scnt-eg-test?");
 process.env.MONGODB_URI = testUri;
 env.mongoUri = testUri;
 
-// Stub SMTP / Nodemailer background operations to avoid real network calls
+// Stub email sending to avoid real network calls
 emailService.sendEmail = async () => ({ sent: true });
 emailService.sendVerificationEmail = async () => ({ sent: true });
+emailService.sendPasswordResetEmail = jest.fn(async () => ({ sent: true }));
 emailService.sendOrderConfirmationEmail = async () => ({ sent: true });
+emailService.sendNewOrderNotificationEmail = async () => ({ sent: true });
+emailService.sendOrderStatusEmail = jest.fn(async () => ({ sent: true }));
+emailService.sendPromotionDiscountEmail = async () => ({ sent: true });
+emailService.sendAbandonedCartRecoveryEmail = async () => ({ sent: true });
 if (typeof emailService.sendPromotionalEmail === "function") {
   emailService.sendPromotionalEmail = async () => ({ sent: true });
 }
