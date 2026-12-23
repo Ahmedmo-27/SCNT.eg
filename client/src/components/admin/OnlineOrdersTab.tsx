@@ -861,6 +861,13 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                 </div>
               </div>
 
+              {selectedOrder.giftScents?.length ? (
+                <p className="rounded-xl border border-scnt-border/60 bg-scnt-bg-elevated/40 p-4 text-sm text-scnt-text">
+                  <span className="font-semibold">Pack the Circle gift (3ml each):</span>{' '}
+                  {selectedOrder.giftScents.map((g) => g.name).join(', ')}
+                </p>
+              ) : null}
+
               {/* Financial Summary & Breakdown */}
               <div className="rounded-xl border border-scnt-border/60 bg-scnt-bg-elevated/20 p-4">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-scnt-text-muted mb-3">
@@ -890,10 +897,10 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                   {selectedOrder.discount && selectedOrder.discount > 0 ? (
                     <div className="flex justify-between text-purple-400">
                       <span className="flex items-center gap-1.5">
-                        <span>Coupon Discount:</span>
-                        {selectedOrder.promoCode ? (
+                        <span>{selectedOrder.reward ? 'Circle Reward:' : 'Coupon Discount:'}</span>
+                        {selectedOrder.promoCode || selectedOrder.reward ? (
                           <span className="rounded bg-purple-500/20 px-1.5 py-0.2 font-mono text-[10px] uppercase text-purple-300">
-                            {selectedOrder.promoCode}
+                            {selectedOrder.promoCode || selectedOrder.reward}
                           </span>
                         ) : null}
                       </span>

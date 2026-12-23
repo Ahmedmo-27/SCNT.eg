@@ -19,6 +19,7 @@ export type OrderLine = {
 export type UserOrder = {
   _id: string
   total: number
+  pointsEarned?: number
   status: OrderStatus
   statusDates?: Partial<Record<'CONFIRMED' | 'SHIPPED' | 'DELIVERED', string>>
   expectedDelivery?: string | null
@@ -49,8 +50,13 @@ export function fetchMyOrders(): Promise<UserOrder[]> {
 }
 
 /** Creates an order from the current server cart (requires an authenticated user account). */
-export function createOrder(address: CreateOrderAddress, customerEmail?: string): Promise<UserOrder> {
-  return apiPostOrderData<UserOrder>('/orders', { address, customerEmail })
+export function createOrder(
+  address: CreateOrderAddress,
+  customerEmail?: string,
+  reward?: string,
+  rewardPicks?: string[],
+): Promise<UserOrder> {
+  return apiPostOrderData<UserOrder>('/orders', { address, customerEmail, reward, rewardPicks })
 }
 
 /** Cancels an order owned by the authenticated user (only if not yet shipped). */

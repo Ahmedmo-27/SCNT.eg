@@ -21,6 +21,7 @@ import {
   fetchAdminProducts,
   fetchAdminPromoCodes,
   fetchAdminUsers,
+  fetchAdminLoyalty,
   sendPromotionalMail,
   updateAdminCollection,
   updateAdminOrderStatus,
@@ -34,6 +35,7 @@ import {
   type AdminPromo,
   type AdminUser,
   type OrderTrackingInput,
+  type AdminLoyaltyOverview,
   type PromotionalMailResult,
 } from '../services/adminApi'
 import { AnalyticsTab } from '../components/admin/AnalyticsTab'
@@ -244,6 +246,7 @@ export function AdminPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([])
   const [promos, setPromos] = useState<AdminPromo[]>([])
   const [users, setUsers] = useState<AdminUser[]>([])
+  const [loyalty, setLoyalty] = useState<AdminLoyaltyOverview | null>(null)
 
   const [editingProductId, setEditingProductId] = useState<string | null>(null)
   const [productForm, setProductForm] = useState<ProductForm>(emptyProductForm)
@@ -311,6 +314,10 @@ export function AdminPage() {
       cancelled = true
     }
   }, [token, loadAll])
+
+  useEffect(() => {
+    if (activeTab === 'users') fetchAdminLoyalty().then(setLoyalty).catch(() => setLoyalty(null))
+  }, [activeTab])
 
   useEffect(() => {
     if (activeTab === 'promos') {
@@ -1371,11 +1378,29 @@ export function AdminPage() {
 
         {activeTab === 'users' ? (
           <Card asMotion={false} className="p-5">
+            {loyalty ? (
+              <dl className="mb-5 grid gap-4 border-b border-scnt-border/60 pb-5 text-sm sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs uppercase text-scnt-text-muted">Repeat buyers</dt>
+                  <dd className="mt-1 text-2xl">{loyalty.repeatBuyers} of {loyalty.buyers}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase text-scnt-text-muted">Circle points owed</dt>
+                  <dd className="mt-1 text-2xl">{loyalty.outstandingPoints.toLocaleString('en-EG')}</dd>
+                  <dd className="text-xs text-scnt-text-muted">{loyalty.membersWithReward} can claim a reward now</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase text-scnt-text-muted">Circle points used</dt>
+                  <dd className="mt-1 text-2xl">{loyalty.redeemedPoints.toLocaleString('en-EG')}</dd>
+                </div>
+              </dl>
+            ) : null}
             <ul className="space-y-2">
               {users.map((item) => (
                 <li key={item._id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-scnt-border/60 px-3 py-2">
                   <div><p className="text-sm">{item.full_name}</p><p className="text-xs text-scnt-text-muted">{item.email}</p></div>
                   <div className="flex items-center gap-2">
+                    {loyalty ? <span className="text-xs text-scnt-text-muted">{(loyalty.members[item._id]?.balance ?? 0).toLocaleString('en-EG')} pts</span> : null}
                     <select className="rounded-lg border border-scnt-border/80 bg-scnt-bg px-3 py-2 text-sm" value={item.role} onChange={(e) => void changeUserRole(item._id, e.target.value as 'user' | 'admin')} disabled={busy}>
                       <option value="user">user</option>
                       <option value="admin">admin</option>

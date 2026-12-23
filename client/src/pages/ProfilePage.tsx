@@ -6,6 +6,7 @@ import { clearStoredAuthToken, getStoredAuthToken } from '../lib/authStorage'
 import { fetchProfile, updateProfile, type AuthUser } from '../services/authApi'
 import { cancelMyOrder, fetchMyOrders, type OrderLine, type UserOrder } from '../services/ordersApi'
 import { Card } from '../components/ui/Card'
+import { CircleCard } from '../components/loyalty/CircleCard'
 import { EightPointStar } from '../components/ui/EightPointStar'
 import { EGYPT_GOVERNORATES, getCitiesForGovernorate } from '../data/egyptLocations'
 import { useI18n } from '../i18n/I18nContext'
@@ -347,7 +348,9 @@ export function ProfilePage() {
           </Button>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-3">
+        <CircleCard refreshKey={orders} />
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <Card asMotion={false} className="p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-scnt-text-muted">{t('profile.details')}</p>
 

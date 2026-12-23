@@ -43,3 +43,11 @@ export type CollectionThemeId = keyof typeof collectionTheme
 export function getCollectionVivid(id: CollectionId): string {
   return collectionTheme[id].vivid
 }
+
+/** Colour of the perfume itself, taken from the bottle photos */
+export const perfumeTint: Record<CollectionId, string> = {
+  executive: '#8fb0c9',
+  explorer: '#5fbcb8',
+  charmer: '#a8520c',
+  icon: '#cf9a3a',
+}

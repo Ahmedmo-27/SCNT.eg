@@ -9,9 +9,15 @@ import { getStoredAuthToken } from '../lib/authStorage'
 import { fetchProfile, type AuthUser } from '../services/authApi'
 import { fetchServerCart, replaceServerCart, updateCartContact } from '../services/cartApi'
 import { createOrder } from '../services/ordersApi'
+import { DiscoveryCard } from '../components/loyalty/DiscoveryCard'
+import { RewardPicker } from '../components/loyalty/RewardPicker'
+import { perfumeTint } from '../data/collectionThemes'
+import { fetchLoyalty, rewardValue, type LoyaltyReward, type LoyaltySummary } from '../services/loyaltyApi'
 import { useCartStore } from '../store/cartStore'
+import { useCatalog } from '../context/CatalogContext'
 import { useI18n } from '../i18n/I18nContext'
 import { formatEgp } from '../lib/formatEgp'
+import type { ProductSummary } from '../types/catalog'
 
 type CheckoutFormState = {
   fullName: string
@@ -91,8 +97,17 @@ export function CheckoutPage() {
   const [form, setForm] = useState<CheckoutFormState>(initialForm)
   const [paymentMethod, setPaymentMethod] = useState<'cod'>('cod')
   const [error, setError] = useState<string | null>(null)
-  const [placedOrder, setPlacedOrder] = useState<{ id: string; total: number } | null>(null)
+  const [placedOrder, setPlacedOrder] = useState<{
+    id: string
+    total: number
+    points: number
+    gift: ProductSummary[]
+  } | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null)
+  const [rewardId, setRewardId] = useState('')
+  const [picks, setPicks] = useState<string[]>([])
+  const { products } = useCatalog()
 
   const authed = Boolean(getStoredAuthToken())
 
@@ -147,6 +162,12 @@ export function CheckoutPage() {
     }
   }, [authed, items.length, placedOrder])
 
+  useEffect(() => {
+    if (!authed) return
+    // Checkout still works without points if this fails.
+    fetchLoyalty().then(setLoyalty).catch(() => {})
+  }, [authed])
+
   // Early contact capture: Debounce sync to server cart so open/abandoned carts store lead info
   useEffect(() => {
     if (placedOrder) return
@@ -183,7 +204,7 @@ export function CheckoutPage() {
     () => items.reduce((acc, i) => acc + i.price * i.quantity, 0),
     [items],
   )
-  const discount = useMemo(() => {
+  const promoDiscount = useMemo(() => {
     if (
       summary &&
       Math.abs(Number(summary.subtotal || 0) - subtotal) < 0.001 &&
@@ -205,10 +226,25 @@ export function CheckoutPage() {
     return Math.min(subtotal, Math.max(0, promo.discountValue))
   }, [promo, subtotal, summary])
   const shipping = items.length > 0 ? 80 : 0
-  const total =
+  const promoTotal =
     summary && Math.abs(Number(summary.subtotal || 0) - subtotal) < 0.001
       ? Math.max(0, Number(summary.total || 0))
-      : Math.max(0, subtotal + shipping - discount)
+      : Math.max(0, subtotal + shipping - promoDiscount)
+  const affordableRewards = loyalty?.rewards.filter((r) => loyalty.balance >= r.points) ?? []
+  const formatCount = (n: number) => n.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-EG')
+  const isUsable = (r: LoyaltyReward) => !r.size || rewardValue(r, items) > 0
+  const selectedReward = promo ? undefined : affordableRewards.find((r) => r.id === rewardId && isUsable(r))
+  const picksNeeded = selectedReward?.picks ?? 0
+  const rewardDiscount = selectedReward ? rewardValue(selectedReward, items) : 0
+  const discount = promoDiscount + rewardDiscount
+  const total = Math.max(0, promoTotal - rewardDiscount)
+  const giftSet = loyalty?.rewards.find((r) => r.picks)
+  const pointsAfter = loyalty
+    ? loyalty.balance +
+      loyalty.pending -
+      (selectedReward?.points ?? 0) +
+      Math.floor(Math.max(0, subtotal - discount) * loyalty.pointsPerEgp)
+    : 0
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -232,6 +268,11 @@ export function CheckoutPage() {
       !form.address.trim()
     ) {
       setError(t('checkout.errFields'))
+      return
+    }
+
+    if (picksNeeded > 0 && picks.length !== picksNeeded) {
+      setError(t('circle.pickErr', { n: formatCount(picksNeeded) }))
       return
     }
 
@@ -267,13 +308,17 @@ export function CheckoutPage() {
           addressLine2: form.governorate.trim(),
           postalCode: form.postalCode.trim(),
         },
-        form.email.trim() || undefined
+        form.email.trim() || undefined,
+        selectedReward?.id,
+        picksNeeded > 0 ? picks : undefined,
       )
 
       clear()
       setPlacedOrder({
         id: String(order._id),
         total: order.total,
+        points: order.pointsEarned ?? 0,
+        gift: picksNeeded > 0 ? products.filter((p) => picks.includes(p.apiId)) : [],
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : t('checkout.errPlace'))
@@ -316,10 +361,20 @@ export function CheckoutPage() {
           <dt>{t('cart.shipping')}</dt>
           <dd>{formatEgp(shipping, locale)}</dd>
         </div>
+        {picksNeeded > 0 ? (
+          <div className="flex items-center justify-between text-green-700">
+            <dt>{t('circle.setName')}</dt>
+            <dd>{t('circle.onUs')}</dd>
+          </div>
+        ) : null}
         {discount > 0 ? (
           <div className="flex items-center justify-between text-green-700">
             <dt>
-              {promo ? t('checkout.discountPromo', { code: promo.code }) : t('cart.discount')}
+              {rewardDiscount > 0
+                ? t('circle.discount')
+                : promo
+                  ? t('checkout.discountPromo', { code: promo.code })
+                  : t('cart.discount')}
             </dt>
             <dd>-{formatEgp(discount, locale)}</dd>
           </div>
@@ -357,6 +412,24 @@ export function CheckoutPage() {
               <span className="font-medium">{formatEgp(placedOrder.total, locale)}</span>
               <span className="text-scnt-text-muted"> {t('checkout.incShip')}</span>
             </p>
+            {placedOrder.points > 0 ? (
+              <p className="mt-1 text-sm text-scnt-text-muted">
+                {t('circle.earned', { n: formatCount(placedOrder.points) })}
+              </p>
+            ) : null}
+            {placedOrder.gift.length > 0 ? (
+              <div className="mt-8 max-w-md">
+                <h3 className="font-serif text-2xl text-scnt-text">{t('circle.packed')}</h3>
+                <DiscoveryCard
+                  className="mt-4"
+                  slots={placedOrder.gift.map((p) => ({
+                    level: 1,
+                    color: perfumeTint[p.collection],
+                    name: p.name,
+                  }))}
+                />
+              </div>
+            ) : null}
             <div className="mt-6 flex flex-wrap gap-3">
               {authed ? (
                 <Button to="/profile">{t('checkout.viewOrders')}</Button>
@@ -566,6 +639,26 @@ export function CheckoutPage() {
                   )}
                 </label>
               </div>
+
+              {affordableRewards.length > 0 ? (
+                <RewardPicker
+                  rewards={affordableRewards}
+                  selected={selectedReward}
+                  isUsable={isUsable}
+                  hasPromo={Boolean(promo)}
+                  disabled={submitting}
+                  picks={picks}
+                  onSelect={setRewardId}
+                  onPick={setPicks}
+                />
+              ) : giftSet ? (
+                <p className="mt-8 flex items-start gap-3 rounded-xl bg-[#ecd5bf]/60 p-4 text-sm text-scnt-text">
+                  <EightPointStar size={12} className="mt-1 shrink-0" />
+                  {pointsAfter >= giftSet.points
+                    ? t('circle.nextGift')
+                    : t('circle.nextLeft', { n: formatCount(giftSet.points - pointsAfter) })}
+                </p>
+              ) : null}
 
               <div className="mt-8 rounded-xl border border-scnt-border/80 bg-scnt-bg p-4">
                 <p className="text-sm font-medium text-scnt-text">{t('checkout.pay')}</p>

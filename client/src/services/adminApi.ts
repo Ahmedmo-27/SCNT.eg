@@ -60,6 +60,8 @@ export type AdminOrder = {
   expectedDelivery?: string | null
   trackingNote?: string
   promoCode?: string
+  reward?: string
+  giftScents?: { product: string; name: string }[]
   isGuest?: boolean
   visitorId?: string
   customerEmail?: string
@@ -186,6 +188,19 @@ export function fetchAdminDashboard(): Promise<AdminDashboard> {
 
 export function fetchAdminUsers(): Promise<AdminUser[]> {
   return apiGetDataAuthed<AdminUser[]>('/admin/users')
+}
+
+export type AdminLoyaltyOverview = {
+  members: Record<string, { balance: number; pending: number; redeemed: number }>
+  outstandingPoints: number
+  membersWithReward: number
+  redeemedPoints: number
+  buyers: number
+  repeatBuyers: number
+}
+
+export function fetchAdminLoyalty(): Promise<AdminLoyaltyOverview> {
+  return apiGetDataAuthed<AdminLoyaltyOverview>('/admin/loyalty')
 }
 
 export function updateAdminUserRole(userId: string, role: 'user' | 'admin'): Promise<AdminUser> {

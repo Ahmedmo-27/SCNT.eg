@@ -1401,7 +1401,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-scnt-text-muted">Email (Optional)</label>
+                    <label className="text-xs text-scnt-text-muted">Email (match an existing account to add Circle points)</label>
                     <input
                       type="email"
                       value={customerEmail}
@@ -2419,7 +2419,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] text-scnt-text-muted">Email</label>
+                        <label className="text-[11px] text-scnt-text-muted">Email (match an existing account to add Circle points)</label>
                         <input
                           type="email"
                           value={editCustomerEmail}
