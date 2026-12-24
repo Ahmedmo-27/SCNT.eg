@@ -498,7 +498,7 @@ export const enSite: Record<string, string> = {
     'Start with our Find your SCNT flow for a guided match, or explore collections by mood and character. Notes listed on each product page describe how a scent opens and dries down — useful if you already know ingredients you love.',
   'faq.q3': 'Do you ship across Egypt?',
   'faq.a3':
-    'We ship domestically within Egypt. Delivery timelines and fees are confirmed at checkout and may vary by city. You will receive tracking or dispatch details with your order confirmation when available.',
+    'Yes. Delivery is a flat EGP 80 anywhere in Egypt, and free in Cairo on orders of EGP 1,500 or more. You pay cash on delivery. Delivery times may vary by city. You will receive tracking or dispatch details with your order confirmation when available.',
   'faq.q4': 'What is your returns or exchange policy?',
   'faq.a4':
     'Each full bottle package ships with a thank you card and 2 complimentary decants — including one matching your purchased scent so you can wear and test it first. Returns are only accepted when the full bottle is still sealed and unopened — once the main bottle is opened, it cannot be returned. Use the matching decant to decide before breaking the seal. Both decants and the thank you card are yours to keep. Eligible unopened bottles may be returned within 14 days of delivery (postmark deadline), with full refund of the purchase price and return shipping covered for accepted returns. Defective or incorrect shipments are handled separately — contact us with your order details.',

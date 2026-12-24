@@ -14,7 +14,7 @@ const appRoutes = [...read('../src/App.tsx').matchAll(/<Route path="(\/[^":]*)"/
 
 const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'scnt-pages-'))
 test.after(() => fs.rmSync(dist, { recursive: true }))
-for (const page of ['/index', '/product/amber-rush', ...prerendered]) {
+for (const page of ['/index', '/shell', '/product/amber-rush', ...prerendered]) {
   fs.mkdirSync(path.dirname(path.join(dist, page)), { recursive: true })
   fs.writeFileSync(path.join(dist, `${page}.html`), page)
 }
@@ -29,6 +29,12 @@ test('every static route in the app answers 200', async () => {
 test('a prerendered page is served from its own file', async () => {
   const { file } = await resolveClientPage(dist, '/shop', async () => false)
   assert.equal(file, path.join(dist, 'shop.html'))
+})
+
+test('only the home page gets the home page text', async () => {
+  const file = async (url) => path.basename((await resolveClientPage(dist, url, async () => true)).file)
+  assert.equal(await file('/'), 'index.html')
+  for (const url of ['/checkout', '/nope', '/product/new-scent']) assert.equal(await file(url), 'shell.html', url)
 })
 
 test('unknown and unsafe paths answer 404', async () => {

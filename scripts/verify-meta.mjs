@@ -19,6 +19,13 @@ const routesToCheck = [
 ]
 
 let failed = false
+const h1s = new Set()
+
+// App-only pages and 404s fall back to this file, so it must not carry another page's text.
+if (!fs.readFileSync(path.join(dist, 'shell.html'), 'utf8').includes('<div id="root"></div>')) {
+  console.error('FAIL: shell.html is not empty')
+  failed = true
+}
 
 for (const r of routesToCheck) {
   const file1 = path.join(dist, r, 'index.html')
@@ -39,6 +46,18 @@ for (const r of routesToCheck) {
   const ogUrlMatch = content.match(/<meta property="og:url" content="([^"]+)"/)
   const titleMatch = content.match(/<title>([^<]+)<\/title>/)
   const twImgMatch = content.match(/<meta name="twitter:image" content="([^"]+)"/)
+
+  // What a crawler without JavaScript gets: one unique heading, and the right schema.
+  const headings = content.match(/<h1>[^<]+<\/h1>/g) ?? []
+  const types = [...content.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/g)].map((m) => JSON.parse(m[1])['@type'])
+  const wanted = ['Organization', 'WebSite']
+  if (r === 'faqs' || r.startsWith('product/')) wanted.push('FAQPage')
+  if (r.startsWith('product/')) wanted.push('Product')
+  if (headings.length !== 1 || h1s.has(headings[0]) || wanted.some((w) => types.filter((x) => x === w).length !== 1)) {
+    console.error(`FAIL: Crawler content for /${r}: ${headings.length} h1, schema ${types.join(', ')}`)
+    failed = true
+  }
+  h1s.add(headings[0])
 
   console.log(`--- Route: /${r} ---`)
   console.log('Title:   ', titleMatch ? titleMatch[1] : 'NONE')

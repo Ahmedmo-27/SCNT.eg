@@ -28,6 +28,7 @@ import {
   buildProductSchema,
   buildWebsiteSchema,
 } from '../seo/schema'
+import { buildProductAnswers } from '../seo/productAnswers'
 
 const cardShell =
   'rounded-2xl bg-scnt-bg-elevated/65 p-6 ring-1 ring-scnt-border/90 backdrop-blur-md'
@@ -126,30 +127,7 @@ export function ProductPage() {
   const path = `/product/${product.id}`
   const productDescription = `${product.name} by SCNT.eg. Inspired by ${product.inspiredBy}. Top notes: ${product.topNotes.join(', ')}. Heart notes: ${product.heartNotes.join(', ')}. Base notes: ${product.baseNotes.join(', ')}.`
   const isAr = locale === 'ar'
-  const quickAnswers = [
-    {
-      question: t('product.faq.inspiredQuestion', { name: product.name }),
-      answer: t('product.faq.inspiredAnswer', { name: product.name, fragrance: product.inspiredBy }),
-    },
-    {
-      question: isAr ? `لمن يناسب عطر ${product.name}؟` : `Who is ${product.name} best for?`,
-      answer: isAr
-        ? `صُمم ${product.name} ${product.gender === 'female' ? 'للنساء' : 'للرجال'} الذين يفضلون ${product.vibeSentence}.`
-        : `${product.name} is designed for ${product.gender === 'female' ? 'women' : 'men'} who enjoy ${product.vibeSentence.toLowerCase()}.`,
-    },
-    {
-      question: isAr ? `ما هي النوتات العطرية الأساسية في ${product.name}؟` : `What are the main notes in ${product.name}?`,
-      answer: isAr
-        ? `مقدمة العطر: ${product.topNotes.join('، ')}. قلب العطر: ${product.heartNotes.join('، ')}. قاعدة العطر: ${product.baseNotes.join('، ')}.`
-        : `Top notes: ${product.topNotes.join(', ')}. Heart notes: ${product.heartNotes.join(', ')}. Base notes: ${product.baseNotes.join(', ')}.`,
-    },
-    {
-      question: isAr ? `إلى أي عائلة عطرية ينتمي ${product.name}؟` : `What fragrance family does ${product.name} belong to?`,
-      answer: isAr
-        ? `ينتمي ${product.name} إلى مجموعة ${col?.name ?? product.collection} من SCNT.eg.`
-        : `${product.name} belongs to the ${col?.name ?? product.collection} collection by SCNT.eg.`,
-    },
-  ]
+  const quickAnswers = buildProductAnswers(product, col?.name ?? product.collection, t, locale)
 
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: 'Home', path: '/' },

@@ -18,9 +18,11 @@ const CLIENT_ONLY_ROUTES = new Set([
  * `productExists` covers products added in the admin after the last build.
  */
 const resolveClientPage = async (clientDist, urlPath, productExists) => {
-  const shell = path.join(clientDist, "index.html");
+  // index.html carries the home page text, so every other fallback gets the empty shell.
+  const shell = path.join(clientDist, "shell.html");
   const page = urlPath.toLowerCase().replace(/\/+$/, "") || "/";
-  if (page === "/" || CLIENT_ONLY_ROUTES.has(page)) return { status: 200, file: shell };
+  if (page === "/") return { status: 200, file: path.join(clientDist, "index.html") };
+  if (CLIENT_ONLY_ROUTES.has(page)) return { status: 200, file: shell };
 
   // No dots or escapes allowed, so the path cannot leave clientDist.
   if (/^(\/[a-z0-9_-]+)+$/.test(page)) {

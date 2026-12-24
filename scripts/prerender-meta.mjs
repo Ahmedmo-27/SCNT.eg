@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import { loadPageContent } from './prerender-content.mjs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -21,7 +22,10 @@ if (!fs.existsSync(templatePath)) {
   process.exit(1)
 }
 
-const templateHtml = fs.readFileSync(templatePath, 'utf8')
+// npm run build runs this twice, so keep the untouched template for the second run and for app-only pages.
+const shellPath = path.join(distDir, 'shell.html')
+if (!fs.existsSync(shellPath)) fs.copyFileSync(templatePath, shellPath)
+const templateHtml = fs.readFileSync(shellPath, 'utf8')
 
 // Load collections and products
 const collectionsData = require('../server/seed/collections.data.js')
@@ -303,10 +307,13 @@ for (const p of products) {
   })
 }
 
+const pageContent = await loadPageContent({ collections, products })
+
 let generatedCount = 0
 
 for (const route of routes) {
   const canonicalUrl = `${BASE_URL}${route.path === '/' ? '' : route.path}`
+  const { head, body } = pageContent(route)
   const renderedHtml = replaceOrInsertMeta(templateHtml, {
     title: route.title,
     description: truncate(route.description, 160),
@@ -318,6 +325,8 @@ for (const route of routes) {
     type: route.type || 'website',
     noindex: route.noindex,
   })
+    .replace('</head>', () => `${head}</head>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
 
   if (route.path === '/') {
     // Update the root index.html with the enriched meta
