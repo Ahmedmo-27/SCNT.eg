@@ -24,7 +24,6 @@ export function buildOrganizationSchema(): JsonLd {
     '@type': 'Organization',
     '@id': `${origin}/#organization`,
     name: SITE_NAME,
-    legalName: `${SITE_NAME} Fragrances`,
     alternateName: [...BRAND_ALIASES],
     description: DISAMBIGUATING_DESCRIPTION,
     disambiguatingDescription: DISAMBIGUATING_DESCRIPTION,
