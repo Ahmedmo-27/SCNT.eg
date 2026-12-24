@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_SITE_URL?: string
   /** Optional Google Analytics 4 measurement ID, e.g. G-XXXXXXXXXX */
   readonly VITE_GA_MEASUREMENT_ID?: string
+  /** Optional Meta (Facebook and Instagram) pixel ID, digits only */
+  readonly VITE_META_PIXEL_ID?: string
   /** Optional Google Search Console verification token */
   readonly VITE_GSC_VERIFICATION?: string
 }

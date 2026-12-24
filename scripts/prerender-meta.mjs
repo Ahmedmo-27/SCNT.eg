@@ -205,7 +205,7 @@ const routes = [
   {
     path: '/',
     title: 'House of SCNT | SCNT.eg Fragrances',
-    description: 'Shop premium fragrances in Egypt from SCNT.eg. Discover signature scent collections, notes, and identity-led perfume stories.',
+    description: 'Perfumes inspired by scents you already love, from House of SCNT (SCNT.eg) in Cairo. Two free 3ml testers in every package.',
   },
   {
     path: '/find-your-scnt',
@@ -225,7 +225,7 @@ const routes = [
   {
     path: '/about',
     title: 'About SCNT.eg | House of SCNT',
-    description: 'Learn the story behind SCNT.eg and our fragrance philosophy, craftsmanship, and identity-first approach to perfume in Egypt.',
+    description: 'The story behind SCNT.eg: perfumes made in Egypt, inspired by well-known scents, with free testers so you can be sure.',
   },
   {
     path: '/contact',
@@ -235,7 +235,7 @@ const routes = [
   {
     path: '/faqs',
     title: 'Frequently asked questions | House of SCNT',
-    description: 'Frequently asked questions about House of SCNT (SCNT.eg) fragrances, shipping in Egypt, return policy, and authenticity.',
+    description: 'Frequently asked questions about House of SCNT (SCNT.eg) fragrances, shipping in Egypt, return policy, and what inspires each scent.',
   },
 
   // Legal & policy pages

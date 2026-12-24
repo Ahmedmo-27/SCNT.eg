@@ -915,7 +915,7 @@ export function FindYourScntPage() {
                     <p className="mx-auto mt-2 max-w-md text-xs sm:text-sm text-scnt-text-muted">
                       {isAr
                         ? 'اختر بين الاكتشاف السريع في نصف دقيقة أو التجربة الاستشارية الشاملة'
-                        : 'Choose between a 30-second rapid discovery or the full luxury consultation'}
+                        : 'Choose between a 30-second rapid discovery or the full quiz'}
                     </p>
                   </div>
 

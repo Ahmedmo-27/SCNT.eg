@@ -1,3 +1,4 @@
+import { trackSale } from '../lib/marketing'
 import { create } from 'zustand'
 import {
   addToServerCart,
@@ -125,6 +126,8 @@ export const useCartStore = create<CartState>((set, get) => ({
       quantity: itemWithDefaults.quantity,
       price: itemWithDefaults.price,
     })
+
+    trackSale('add_to_cart', [itemWithDefaults])
 
     if (quantitySync) return // the running save sends the whole cart, so adding here would count it twice
 

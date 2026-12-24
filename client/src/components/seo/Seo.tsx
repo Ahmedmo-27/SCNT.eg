@@ -132,32 +132,7 @@ export function Seo({
       script.textContent = JSON.stringify(entry)
       document.head.appendChild(script)
     })
-
-    if (import.meta.env.VITE_GA_MEASUREMENT_ID && !window.__scntGtagLoaded) {
-      const scriptSrc = document.createElement('script')
-      scriptSrc.async = true
-      scriptSrc.src = `https://www.googletagmanager.com/gtag/js?id=${import.meta.env.VITE_GA_MEASUREMENT_ID}`
-      scriptSrc.setAttribute('data-scnt-seo', 'true')
-      document.head.appendChild(scriptSrc)
-
-      const scriptInline = document.createElement('script')
-      scriptInline.setAttribute('data-scnt-seo', 'true')
-      scriptInline.textContent = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} window.gtag = window.gtag || gtag; gtag('js', new Date()); gtag('config', '${import.meta.env.VITE_GA_MEASUREMENT_ID}', { anonymize_ip: true, page_path: '${normalizedPath}' });`
-      document.head.appendChild(scriptInline)
-
-      window.__scntGtagLoaded = true
-    } else if (import.meta.env.VITE_GA_MEASUREMENT_ID && typeof window.gtag === 'function') {
-      window.gtag('config', import.meta.env.VITE_GA_MEASUREMENT_ID, { page_path: normalizedPath })
-    }
   }, [title, description, path, image, type, noindex, jsonLd, locale])
 
   return null
-}
-
-declare global {
-  interface Window {
-    __scntGtagLoaded?: boolean
-    dataLayer?: unknown[]
-    gtag?: (...args: unknown[]) => void
-  }
 }

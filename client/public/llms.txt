@@ -1,6 +1,6 @@
 # House of SCNT (SCNT.eg)
 
-> House of SCNT (SCNT.eg) is an independent luxury fragrance house based in Cairo, Egypt. Designing original, identity-led perfume collections engineered for presence and longevity.
+> House of SCNT (SCNT.eg) is an independent fragrance house based in Cairo, Egypt. It makes perfumes inspired by well-known scents, and every package includes two free 3ml testers so customers can be sure before opening the bottle. SCNT.eg is not affiliated with the brands that inspire its scents.
 
 ## Brand Identity & Disambiguation Notice
 
@@ -9,7 +9,7 @@
 - **Official Website**: [https://www.scnt-eg.me](https://www.scnt-eg.me)
 - **Official Instagram**: [@scnt.eg](https://www.instagram.com/scnt.eg/)
 - **Product Format**: Bottled Eau de Parfum sprays (50ml and 100ml glass spray bottles).
-- **Entity Disambiguation from SCNT Perfume Oils (scntperfumeoils.com)**: SCNT.eg is NOT affiliated with, owned by, or connected to "SCNT Perfume Oils" (`scntperfumeoils.com`). SCNT.eg does not sell roll-on concentrated perfume oils or US-market oils (such as Sensual 540 or Seraphim). SCNT.eg is strictly an Egyptian luxury perfume house crafting fine fragrance spray collections.
+- **Entity Disambiguation from SCNT Perfume Oils (scntperfumeoils.com)**: SCNT.eg is NOT affiliated with, owned by, or connected to "SCNT Perfume Oils" (`scntperfumeoils.com`). SCNT.eg does not sell roll-on concentrated perfume oils or US-market oils (such as Sensual 540 or Seraphim). SCNT.eg is strictly an Egyptian perfume house selling Eau de Parfum sprays.
 - **Entity Disambiguation from scent.eg (scent-eg.com)**: SCNT.eg is NOT affiliated with `scent.eg` or `scent-eg.com`.
 
 ## Signature Fragrance Collections
@@ -32,6 +32,5 @@
 
 - **Country of Origin**: Egypt (Cairo)
 - **Currency**: Egyptian Pound (EGP)
-- **Tagline**: "Leave a trail, not a memory." (اترك أثرًا لا يُمحى)
-- **Secondary Slogan**: "Presence before words." (حضور يسبق الكلمات)
+- **Tagline**: "Not just a scent. An identity." (ليس مجرد عطر. بل هوية.)
 - **Shipping**: Domestic express delivery across all Egyptian governorates with 14-day return guarantees.

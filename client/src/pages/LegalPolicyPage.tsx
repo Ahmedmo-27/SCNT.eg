@@ -186,10 +186,12 @@ const refundSections: PolicySection[] = [
     body: {
       en: [
         'For unopened, unused items in their original condition, we may accept a return within 14 days from the date you receive the package, subject to review and to the condition of the item.',
+        'For accepted returns, we refund the full purchase price and cover the cost of return shipping.',
         'Please note that fragrance products are personal care items, so hygiene and product integrity are important. We may decline returns that show signs of use, opening, or damage beyond normal shipping wear.',
       ],
       ar: [
         'بالنسبة للعناصر غير المفتوحة وغير المستخدمة وبحالتها الأصلية، فقد نقبل الإرجاع خلال 14 يومًا من تاريخ استلام الطرد، مع مراعاة المراجعة وحالة المنتج.',
+        'بالنسبة للمرتجعات المقبولة، نعيد لك كامل سعر الشراء ونتحمل تكلفة شحن الإرجاع.',
         'يرجى ملاحظة أن منتجات العطور هي منتجات للعناية الشخصية، لذلك فإن النظافة وسلامة المنتج مهمة. قد نرفض الاسترداد إذا ظهرت علامات استخدام أو فتح أو تلف خارج الاستخدام العادي أثناء الشحن.',
       ],
     },
@@ -285,10 +287,12 @@ const privacySections: PolicySection[] = [
     body: {
       en: [
         'SCNT.eg uses cookies and similar technologies to remember your preferences, support secure checkout, and understand how visitors move through the site. This helps us improve product discovery, merchandising, and overall performance.',
+        'We may use Google Analytics and the Meta pixel to measure visits and sales from our ads. They receive the pages you view and the products you add or buy, not your name, phone number, or address.',
         'You can manage cookie settings in your browser. Please note that disabling some cookies may limit certain features, including cart or checkout functionality.',
       ],
       ar: [
         'يستخدم SCNT.eg ملفات تعريف الارتباط والتقنيات المماثلة لتذكر تفضيلاتك، ودعم الدفع الآمن، وفهم كيفية تنقل الزوار داخل الموقع. يساعدنا ذلك على تحسين اكتشاف المنتجات، وعرض المنتجات، والأداء العام.',
+        'قد نستخدم Google Analytics وMeta Pixel لقياس الزيارات والمبيعات الناتجة عن إعلاناتنا. تصلهما الصفحات التي تزورها والمنتجات التي تضيفها أو تشتريها، دون اسمك أو رقم هاتفك أو عنوانك.',
         'يمكنك إدارة إعدادات ملفات تعريف الارتباط من متصفحك. يرجى ملاحظة أن تعطيل بعض ملفات تعريف الارتباط قد يحد من بعض الميزات، بما في ذلك سلة التسوق أو وظيفة الدفع.',
       ],
     },

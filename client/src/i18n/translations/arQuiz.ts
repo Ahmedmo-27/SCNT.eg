@@ -57,7 +57,7 @@ export const arQuiz: Record<string, string> = {
   'fz.identity.orderSuccess': 'تمت إضافة {{name}} مع عينة الاستكشاف المجانية إلى سلتك بنجاح!',
   'fz.identity.viewCart': 'عرض السلة',
   'fz.identity.checkout': 'إتمام الشراء',
-  'fz.identity.freeDecantNote': 'تشمل عينة ٢ مل مجانية من عطر {{decantName}} لتجربتها على الجلد قبل فتح الزجاجة الكبيرة المغلقة.',
+  'fz.identity.freeDecantNote': 'تشمل عينة ٣ مل مجانية من عطر {{decantName}} لتجربتها على الجلد قبل فتح الزجاجة الكبيرة المغلقة.',
   'fz.identity.guarantee': 'ضمان استرجاع كامل المبلغ خلال ١٤ يوماً في حال عدم الرضا عن العينة التجريبية.',
   'fz.matcher.step1': '١. الأجواء العامة',
   'fz.matcher.step2': '٢. المشهد والمناسبة',

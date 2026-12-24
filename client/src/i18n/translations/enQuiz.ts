@@ -57,7 +57,7 @@ export const enQuiz: Record<string, string> = {
   'fz.identity.orderSuccess': 'Added {{name}} + complimentary discovery decant to your cart!',
   'fz.identity.viewCart': 'View Cart',
   'fz.identity.checkout': 'Checkout',
-  'fz.identity.freeDecantNote': 'Includes a complimentary 2ml discovery decant of {{decantName}} to test on skin before opening the sealed full bottle.',
+  'fz.identity.freeDecantNote': 'Includes a complimentary 3ml discovery decant of {{decantName}} to test on skin before opening the sealed full bottle.',
   'fz.identity.guarantee': '14-Day Full-Refund Return Guarantee if the decant is not a perfect match.',
   'fz.matcher.step1': '1. Atmosphere',
   'fz.matcher.step2': '2. Scene',

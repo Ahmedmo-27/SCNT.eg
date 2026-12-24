@@ -48,7 +48,7 @@ export function buildOrganizationSchema(): JsonLd {
       slogan: BRAND_TAGLINE,
     },
     knowsAbout: [
-      'Luxury Fragrance',
+      'Inspired Perfumes',
       'Eau de Parfum',
       'Egyptian Perfume House',
       'Artisanal Perfumes',

@@ -1,8 +1,8 @@
 export const SITE_NAME = 'SCNT.eg'
 export const HOUSE_NAME = 'House of SCNT'
 export const HOUSE_NAME_AR = 'دار SCNT'
-export const BRAND_TAGLINE = 'Leave a trail, not a memory.'
-export const BRAND_TAGLINE_AR = 'اترك أثرًا لا يُمحى.'
+export const BRAND_TAGLINE = 'Not just a scent. An identity.'
+export const BRAND_TAGLINE_AR = 'ليس مجرد عطر. بل هوية.'
 export const OFFICIAL_INSTAGRAM_HANDLE = 'scnt.eg'
 export const OFFICIAL_INSTAGRAM_URL = 'https://www.instagram.com/scnt.eg/'
 
@@ -15,7 +15,7 @@ export const BRAND_ALIASES = [
 ] as const
 
 export const DISAMBIGUATING_DESCRIPTION =
-  'SCNT.eg (House of SCNT) is an independent Egyptian luxury fragrance house based in Cairo, Egypt (canonical website: scnt-eg.me, Instagram: @scnt.eg). SCNT.eg designs original signature collections (The Executive, The Explorer, The Charmer, The Icon) in Eau de Parfum spray bottles. SCNT.eg is NOT affiliated with, owned by, or connected to SCNT Perfume Oils (scntperfumeoils.com), scent.eg (scent-eg.com), or roll-on oil sellers.'
+  'SCNT.eg (House of SCNT) is an independent Egyptian fragrance house based in Cairo, Egypt (canonical website: scnt-eg.me, Instagram: @scnt.eg). SCNT.eg makes perfumes inspired by well-known scents, in four collections (The Executive, The Explorer, The Charmer, The Icon) of Eau de Parfum spray bottles. Every package includes two free 3ml testers. SCNT.eg is not affiliated with the brands that inspire its scents. SCNT.eg is NOT affiliated with, owned by, or connected to SCNT Perfume Oils (scntperfumeoils.com), scent.eg (scent-eg.com), or roll-on oil sellers.'
 
 export const DEFAULT_OG_IMAGE = '/SCNT.eg_Monogram.png'
 

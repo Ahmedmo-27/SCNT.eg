@@ -39,7 +39,7 @@ export function CuratedExperienceCard({
           <span>{isAr ? 'تجربتك العطرية المنسقة' : 'YOUR CURATED EXPERIENCE'}</span>
         </div>
         <p className="mt-1 text-[0.68rem] sm:text-xs uppercase tracking-widest text-[#8A7D6E]">
-          {isAr ? 'بطاقة الاكتشاف الثنائية · عينات إكستري دو بارفان ٢ مل' : 'Dual-Sided Discovery Insert · 2ml Discovery Decants'}
+          {isAr ? 'بطاقة الاكتشاف الثنائية · عينات إكستري دو بارفان ٣ مل' : 'Dual-Sided Discovery Insert · 3ml Discovery Decants'}
         </p>
       </div>
 
@@ -59,7 +59,7 @@ export function CuratedExperienceCard({
               <span className="rounded-full bg-[#1B3047]/10 px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-[#1B3047] border border-[#1B3047]/20">
                 {isAr ? 'عينة عطرك الأساسي' : '#1 Bottle Tester'}
               </span>
-              <span className="text-[0.65rem] font-medium text-[#8A7D6E]">2ml Decant</span>
+              <span className="text-[0.65rem] font-medium text-[#8A7D6E]">3ml Decant</span>
             </div>
             <p className="mt-3 text-xs uppercase tracking-wider text-[#6B635A]">
               {isAr ? 'عينة تجربتك لعطر SCNT المختار:' : "Here's a tester for your SCNT:"}
@@ -120,7 +120,7 @@ export function CuratedExperienceCard({
               <span className="rounded-full bg-[#B89B5E]/15 px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-[#8A7338] border border-[#B89B5E]/30">
                 {isAr ? 'عينة استكشافية مجانية' : 'Complimentary Decant'}
               </span>
-              <span className="text-[0.65rem] font-medium text-[#8A7D6E]">2ml Decant</span>
+              <span className="text-[0.65rem] font-medium text-[#8A7D6E]">3ml Decant</span>
             </div>
             <p className="mt-3 text-xs uppercase tracking-wider text-[#6B635A]">
               {isAr ? 'وقد يعجبك أيضاً هذا النقاء:' : 'and you might also like:'}

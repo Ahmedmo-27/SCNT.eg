@@ -1,5 +1,5 @@
-const SHIPPING_FEE_EGP = 80
-const FREE_SHIPPING_MIN_EGP = 1500
+export const SHIPPING_FEE_EGP = 80
+export const FREE_SHIPPING_MIN_EGP = 1500
 
 /**
  * Free for Cairo orders whose items reach the minimum before discounts.

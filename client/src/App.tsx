@@ -62,8 +62,8 @@ function RouteSeo() {
     '/': {
       title: { en: 'House of SCNT | SCNT.eg Fragrances', ar: 'عطور SCNT.eg' },
       description: {
-        en: 'Shop premium fragrances in Egypt from SCNT.eg. Discover signature scent collections, notes, and identity-led perfume stories.',
-        ar: 'تسوق عطور SCNT.eg في مصر. اكتشف مجموعات عطرية مميزة ونفحات مصممة لهوية شخصية واضحة.',
+        en: 'Perfumes inspired by scents you already love, from House of SCNT (SCNT.eg) in Cairo. Two free 3ml testers in every package.',
+        ar: 'عطور مستوحاة من روائح تحبها، من SCNT.eg في القاهرة. عينتان مجانيتان ٣ مل في كل عبوة.',
       },
     },
     '/shop': {
@@ -90,8 +90,8 @@ function RouteSeo() {
     '/about': {
       title: { en: 'About SCNT.eg', ar: 'عن SCNT.eg' },
       description: {
-        en: 'Learn the story behind SCNT.eg and our fragrance philosophy, craftsmanship, and identity-first approach to perfume in Egypt.',
-        ar: 'تعرف على قصة SCNT.eg وفلسفتنا في صناعة العطور ونهجنا المبني على الهوية في مصر.',
+        en: 'The story behind SCNT.eg: perfumes made in Egypt, inspired by well-known scents, with free testers so you can be sure.',
+        ar: 'قصة SCNT.eg: عطور من مصر مستوحاة من روائح معروفة، مع عينات مجانية لتختار وأنت متأكد.',
       },
     },
     '/contact': {

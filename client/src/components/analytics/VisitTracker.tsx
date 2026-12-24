@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { trackClientVisit } from '../../services/adminAnalyticsApi'
+import { startMarketing } from '../../lib/marketing'
 import { useI18n } from '../../i18n/I18nContext'
 import { getOrCreateVisitorId, getOrCreateSessionId } from '../../lib/visitorStorage'
 
@@ -61,6 +62,9 @@ export function VisitTracker() {
       return
     }
     lastTrackedPathRef.current = currentPath
+
+    // The two email links carry a private token in the address, which these trackers would send on.
+    if (!/^\/(admin|verify-email|reset-password)/.test(location.pathname)) startMarketing()
 
     const timer = setTimeout(() => {
       const visitorId = getOrCreateVisitorId()
