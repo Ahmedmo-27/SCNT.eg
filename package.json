@@ -22,7 +22,6 @@
     "@babel/preset-react": "^7.28.5",
     "babel-jest": "^30.4.1",
     "concurrently": "^9.1.2",
-    "jest": "^30.4.2",
-    "jest-environment-jsdom": "^30.4.1"
+    "jest": "^30.4.2"
   }
 }

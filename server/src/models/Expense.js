@@ -99,13 +99,12 @@ const expenseSchema = new mongoose.Schema(
 );
 
 // Pre-save hook to ensure unitCost is always up-to-date
-expenseSchema.pre("save", function (next) {
+expenseSchema.pre("save", function () {
   if (this.quantity && this.quantity > 0) {
     this.unitCost = Number((this.amount / this.quantity).toFixed(4));
   } else {
     this.unitCost = this.amount;
   }
-  next();
 });
 
 module.exports = mongoose.model("Expense", expenseSchema);

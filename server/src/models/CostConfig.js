@@ -97,7 +97,7 @@ const costConfigSchema = new mongoose.Schema(
 );
 
 // Pre-save calculation helper to auto-compute derived unit costs
-costConfigSchema.pre("save", function (next) {
+costConfigSchema.pre("save", function () {
   // Bottle stickers (meter)
   if (this.stickers?.bottleStickers?.stickersPerMeter > 0) {
     this.stickers.bottleStickers.unitCost = Number(
@@ -146,7 +146,6 @@ costConfigSchema.pre("save", function (next) {
   if (this.liquids?.oilCostPerKg > 0 && !this.liquids?.oilCostPerMl) {
     this.liquids.oilCostPerMl = Number((this.liquids.oilCostPerKg / 1000).toFixed(4));
   }
-  next();
 });
 
 module.exports = mongoose.model("CostConfig", costConfigSchema);

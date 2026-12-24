@@ -29,7 +29,7 @@
     "express": "^4.19.2",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.5.3",
+    "mongoose": "^9.13.6",
     "morgan": "^1.10.0",
     "postal-mime": "^4.3.0"
   },
