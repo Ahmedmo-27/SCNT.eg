@@ -37,8 +37,6 @@ async function upsertCollections() {
 }
 
 async function upsertProducts(collectionIdBySlug) {
-  const femaleSlugs = new Set(["golden-bloom", "lumiere"]);
-
   for (const product of products) {
     const collectionId = collectionIdBySlug.get(product.collectionSlug);
     if (!collectionId) {
@@ -50,7 +48,7 @@ async function upsertProducts(collectionIdBySlug) {
       {
         $set: {
           ...product,
-          gender: femaleSlugs.has(product.slug) ? "female" : "male",
+          gender: product.gender || "male",
           SCNTcollection: collectionId,
         },
       },

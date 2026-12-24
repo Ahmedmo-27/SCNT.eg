@@ -17,20 +17,22 @@
 - [The Executive](https://www.scnt-eg.me/collections/executive): Controlled · Disciplined · Precise. Structured precision for decisive days. Clean lines, quiet authority, and a tailored signature that enters every room before you do.
 - [The Explorer](https://www.scnt-eg.me/collections/explorer): Free · Restless · Open. Salt air, open horizon, quiet confidence. Designed for movement and freedom.
 - [The Charmer](https://www.scnt-eg.me/collections/charmer): Warm · Intimate · Magnetic. Velvet dusk, amber warmth, and close sensual pull that lingers effortlessly.
-- [The Icon](https://www.scnt-eg.me/collections/icon): Unapologetic · Magnetic · Bold. A signature statement engineered for lasting impact.
+- [The Icon](https://www.scnt-eg.me/collections/icon): Rare · Deliberate · Unmistakable. A golden signature that is hard to forget.
 
 ## Official Online Store & Direct Links
 
-- [Shop All Fragrances](https://www.scnt-eg.me/shop): Browse all Eau de Parfum bottles, sizes (50ml, 100ml), and discovery samples with nationwide shipping across Egypt.
-- [All Collections](https://www.scnt-eg.me/collections): Explore all four houses and seasonal releases.
+- [Shop All Fragrances](https://www.scnt-eg.me/shop): All Eau de Parfum bottles. 50ml is 500 EGP and 100ml is 750 EGP, delivered across Egypt.
+- [All Collections](https://www.scnt-eg.me/collections): The four collections.
 - [Find Your SCNT Matcher](https://www.scnt-eg.me/find-your-scnt): Interactive scent profiler matching your personal presence, notes, and mood to your ideal bottle.
 - [About House of SCNT](https://www.scnt-eg.me/about): Brand heritage, Egyptian roots, and fragrance engineering philosophy.
-- [Frequently Asked Questions](https://www.scnt-eg.me/faqs): Formulations, shipping timelines, returns, and longevity benchmarks.
-- [Contact House of SCNT](https://www.scnt-eg.me/contact): Direct concierge, customer support, and order tracking.
+- [Frequently Asked Questions](https://www.scnt-eg.me/faqs): What inspires each scent, shipping, returns, testers, and storage.
+- [Contact House of SCNT](https://www.scnt-eg.me/contact): Order help by email or Instagram.
 
 ## Core Brand Information
 
 - **Country of Origin**: Egypt (Cairo)
 - **Currency**: Egyptian Pound (EGP)
 - **Tagline**: "Not just a scent. An identity." (ليس مجرد عطر. بل هوية.)
-- **Shipping**: Domestic express delivery across all Egyptian governorates with 14-day return guarantees.
+- **Delivery**: Flat 80 EGP anywhere in Egypt, free in Cairo on orders of 1,500 EGP or more. Cash on delivery.
+- **Returns**: Within 14 days of delivery if the full bottle is still sealed. Try the free matching tester first.
+- **Full catalog, with notes, prices and what inspired each scent**: [llms-full.txt](https://www.scnt-eg.me/llms-full.txt)

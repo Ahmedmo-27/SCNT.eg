@@ -218,6 +218,7 @@ const products = [
   {
     name: "Golden Bloom",
     slug: "golden-bloom",
+    gender: "female",
     inspired_from: "La Vie Est Belle",
     collectionSlug: "icon",
     price: 750,
@@ -254,6 +255,7 @@ const products = [
   {
     name: "Lumiere",
     slug: "lumiere",
+    gender: "female",
     inspired_from: "Libre Eau de Parfum",
     collectionSlug: "icon",
     price: 750,

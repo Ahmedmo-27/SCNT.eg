@@ -18,75 +18,130 @@
 
 ---
 
-## 2. Collections & Philosophies
+<!-- catalog:start (written by scripts/generate-sitemap.mjs) -->
+## 2. Collections & Fragrances
 
 ### The Executive Collection
-- **Persona**: CONTROLLED · DISCIPLINED · PRECISE
-- **Story**: Clean lines, quiet authority, and a tailored signature that enters every room before you do. Tailoring in scent form.
-- **Fragrances**:
-  - **Azure Code** (Male | Woody Aromatic):
-    - Top: Grapefruit, Lemon, Mint, Pink Pepper
-    - Heart: Ginger, Nutmeg, Jasmine, Iso E Super
-    - Base: Incense, Vetiver, Cedar, Sandalwood, Patchouli, Labdanum
-    - Price: 50ml: 500 EGP | 100ml: 750 EGP
-  - **Cobalt Drive** (Male | Aromatic Fougère / Woody):
-    - Top: Apple, Ginger, Bergamot
-    - Heart: Sage, Juniper Berries, Geranium
-    - Base: Amberwood, Tonka Bean, Cedar, Vetiver, Olibanum
-    - Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+Structured precision for decisive days. This is the line of crisp air and quiet authority - tailoring in scent form. Nothing shouts; everything holds.
+
+#### Azure Code (أزور كود)
+
+- Page: https://www.scnt-eg.me/product/azure-code
+- For: Men
+- Inspired by: Bleu de Chanel Eau de Parfum (بلو دي شانيل أو دو بارفام)
+- Character: Clean, woody, slightly spicy; very versatile with a confident executive vibe.
+- الوصف: رائحة خشبية نظيفة وحارة قليلاً؛ متعددة الاستخدامات مع طابع تنفيذي واثق.
+- Top notes: Grapefruit, Lemon, Mint, Pink Pepper
+- Heart notes: Ginger, Nutmeg, Jasmine, Iso E Super
+- Base notes: Incense, Vetiver, Cedar, Sandalwood, Patchouli, Labdanum
+- Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+#### Cobalt Drive (كوبالت درايف)
+
+- Page: https://www.scnt-eg.me/product/cobalt-drive
+- For: Men
+- Inspired by: Y Eau de Parfum (واي أو دو بارفام)
+- Character: Fresh-sweet opening with a strong modern woody masculine base.
+- الوصف: افتتاحية منعشة وحلوة مع قاعدة خشبية ذكورية حديثة وقوية.
+- Top notes: Apple, Ginger, Bergamot
+- Heart notes: Sage, Juniper Berries, Geranium
+- Base notes: Amberwood, Tonka Bean, Cedar, Vetiver, Olibanum
+- Price: 50ml: 500 EGP | 100ml: 750 EGP
 
 ### The Explorer Collection
-- **Persona**: FREE · RESTLESS · OPEN
-- **Story**: Salt on your skin, wind in your collar, and a trail that always leads somewhere new. Fragrances for movement.
-- **Fragrances**:
-  - **Deep Horizon** (Male | Aromatic Aquatic / Marine):
-    - Top: Green Mandarin, Bergamot, Sea Notes
-    - Heart: Rosemary, Lavender, Cypress, Mastic
-    - Base: Mineral Amber, Patchouli, Musk
-    - Price: 50ml: 500 EGP | 100ml: 750 EGP
-  - **Tropical Drift** (Male | Aquatic Green Gourmand):
-    - Top: Salty Notes, Green Accords, Mint
-    - Heart: Coconut Water, Fig Leaf
-    - Base: Tonka Bean, Sandalwood, Salty Woods
-    - Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+Salt air, open horizon, quiet confidence. Salt, sky, and skin that remembers the sun. These are fragrances for movement - the kind that feels like freedom, not escape.
+
+#### Deep Horizon (ديب هورايزون)
+
+- Page: https://www.scnt-eg.me/product/deep-horizon
+- For: Men
+- Inspired by: Acqua di Gio Profondo (أكوا دي جيو بروفوندو)
+- Character: Fresh, marine, and aromatic with a deep mineral masculine dry-down.
+- الوصف: رائحة بحرية منعشة وعطرية مع قاعدة معدنية ذكورية عميقة.
+- Top notes: Sea Notes, Aquozone, Bergamot, Green Mandarin
+- Heart notes: Rosemary, Lavender, Cypress, Mastic (Lentisque)
+- Base notes: Mineral Notes, Musk, Patchouli, Amber
+- Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+#### Tropical Drift (تروبيكال دريفت)
+
+- Page: https://www.scnt-eg.me/product/tropical-drift
+- For: Men
+- Inspired by: Le Beau Paradise Garden (لو بو بارادايس جاردن)
+- Character: Fresh tropical air blended with creamy coconut and soft woods — vibrant, smooth, and effortlessly relaxed.
+- الوصف: هواء استوائي منعش ممزوج بجوز الهند الكريمي والأخشاب الناعمة — حيوي، ناعم، ومريح بامتياز.
+- Top notes: Green Notes, Watery Notes, Mint, Ginger
+- Heart notes: Coconut, Fig, Salt
+- Base notes: Tonka Bean, Sandalwood
+- Price: 50ml: 500 EGP | 100ml: 750 EGP
 
 ### The Charmer Collection
-- **Persona**: WARM · INTIMATE · MAGNETIC
-- **Story**: Dusk in a bottle — warmth that draws people in. Soft candlelight, easy laughter, and skin-close warmth.
-- **Fragrances**:
-  - **Noir Velvet** (Male / Unisex | Woody Floral Musk):
-    - Top: Lavender
-    - Heart: Iris, Ambrette Seed, Pear
-    - Base: Virginia Cedar, Vetiver
-    - Price: 50ml: 500 EGP | 100ml: 750 EGP
-  - **Amber Rush** (Male / Unisex | Amber Spicy Gourmand):
-    - Top: Pink Pepper, Juniper, Violet
-    - Heart: Lavender, Sage, Toffee, Cinnamon
-    - Base: Vanilla, Tonka Bean, Amber, Suede
-    - Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+Velvet dusk, amber warmth, effortless pull. Dusk in a bottle - warmth that draws people in. Here, sensuality is refined: close, slow, unforgettable.
+
+#### Noir Velvet (نوار فيلفيت)
+
+- Page: https://www.scnt-eg.me/product/noir-velvet
+- For: Men
+- Inspired by: Dior Homme Intense (ديور هوم إنتنس)
+- Character: Soft, powdery iris wrapped in a smooth woody base — intimate, elegant, and quietly seductive.
+- الوصف: سوسن ناعم وبودري مغلف بقاعدة خشبية ناعمة — حميمي، أنيق، وجذاب بهدوء.
+- Top notes: Lavender
+- Heart notes: Iris, Ambrette (Musk Mallow), Pear
+- Base notes: Vetiver, Virginia Cedar
+- Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+#### Amber Rush (عنبر راش)
+
+- Page: https://www.scnt-eg.me/product/amber-rush
+- For: Men
+- Inspired by: Stronger With You Intensely (سترونجر ويذ يو إنتنسلي)
+- Character: Warm, sweet, and addictive — a rich amber-vanilla composition with a bold, magnetic presence.
+- الوصف: دافئ، حلو، وآسر — تركيبة غنية من العنبر والفانيليا مع حضور جريء وجذاب.
+- Top notes: Pink Pepper, Juniper, Violet
+- Heart notes: Toffee, Cinnamon, Lavender, Sage
+- Base notes: Vanilla, Tonka Bean, Amber, Suede
+- Price: 50ml: 500 EGP | 100ml: 750 EGP
 
 ### The Icon Collection
-- **Persona**: UNAPOLOGETIC · MAGNETIC · BOLD
-- **Story**: Designed for striking confidence and unmistakable presence.
-- **Fragrances**:
-  - **Golden Bloom** (Female | Floral Fruity Gourmand):
-    - Top: Blackcurrant, Pear
-    - Heart: Iris, Jasmine, Orange Blossom
-    - Base: Praline, Vanilla, Patchouli, Tonka Bean
-    - Price: 50ml: 500 EGP | 100ml: 750 EGP
-  - **Lumiere** (Female | Amber Floral):
-    - Top: Lavender, Mandarin Orange, Blackcurrant, Petitgrain
-    - Heart: Lavender, Orange Blossom, Jasmine
-    - Base: Madagascar Vanilla, Musk, Cedar, Ambergris
-    - Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+Radiant presence that needs no introduction. Gold, resin, rose with weight. The Icon line is ceremony in wear - legacy notes for moments that stay in the room after you leave.
+
+#### Golden Bloom (جولدن بلوم)
+
+- Page: https://www.scnt-eg.me/product/golden-bloom
+- For: Women
+- Inspired by: La Vie Est Belle (لا في إي بيل)
+- Character: Sweet, feminine, gourmand-floral signature.
+- الوصف: توقيع أنثوي، حلو، وغورماند زهري.
+- Top notes: Black Currant, Pear
+- Heart notes: Iris, Jasmine, Orange Blossom
+- Base notes: Praline, Vanilla, Patchouli, Tonka Bean
+- Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+#### Lumiere (لوميير)
+
+- Page: https://www.scnt-eg.me/product/lumiere
+- For: Women
+- Inspired by: Libre Eau de Parfum (ليبر أو دو بارفام)
+- Character: Floral aromatic profile with bright citrus and a smooth vanilla-amber dry-down.
+- الوصف: مزيج عطري زهري مع حمضيات مشرقة وقاعدة ناعمة من الفانيليا والعنبر.
+- Top notes: Lavender, Mandarin Orange, Black Currant, Petitgrain
+- Heart notes: Jasmine, Orange Blossom
+- Base notes: Madagascar Vanilla, Musk, Cedar, Ambergris
+- Price: 50ml: 500 EGP | 100ml: 750 EGP
+
+<!-- catalog:end -->
 
 ---
 
 ## 3. Shipping, Returns & Customer Service
 
-- **Domestic Shipping (Egypt)**: Fast courier delivery across Cairo, Giza, Alexandria, and all governorates within 1 to 3 business days. Flat rate 80 EGP.
-- **Returns & Exchanges**: 14-day hassle-free return and exchange policy for unopened items in original packaging.
-- **Contact Channels**:
-  - Email: support@scnt-eg.me
-  - Instagram Direct Message: [@scnt.eg](https://www.instagram.com/scnt.eg/)
-  - Interactive Scent Matcher: [https://www.scnt-eg.me/find-your-scnt](https://www.scnt-eg.me/find-your-scnt)
+- **Delivery**: Anywhere in Egypt for a flat 80 EGP. Free in Cairo on orders of 1,500 EGP or more. Delivery times may vary by city.
+- **Payment**: Cash on delivery.
+- **Testers**: Every package includes two free 3ml testers: one of the scent you bought, and one of a different scent.
+- **Returns**: Within 14 days of delivery, only if the full bottle is still sealed and unopened. Accepted returns get a full refund of the purchase price, and return shipping is covered.
+- **Contact**: support@scnt-eg.me or [@scnt.eg](https://www.instagram.com/scnt.eg/) on Instagram.
+- **Scent Matcher**: [https://www.scnt-eg.me/find-your-scnt](https://www.scnt-eg.me/find-your-scnt)

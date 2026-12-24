@@ -59,6 +59,36 @@ for (const r of legalRoutes) {
 
 xml += `</urlset>\n`
 
+const list = (notes) => notes.join(', ')
+const catalog = collections.map((c) => {
+  const items = products.filter((p) => p.collectionSlug === c.slug).map((p) => {
+    const { ar } = p.translations
+    return `#### ${p.name} (${ar.name})
+
+- Page: ${BASE_URL}/product/${p.slug}
+- For: ${p.gender === 'female' ? 'Women' : 'Men'}
+- Inspired by: ${p.inspired_from} (${ar.inspired_from})
+- Character: ${p.description}
+- الوصف: ${ar.description}
+- Top notes: ${list(p.topNotes)}
+- Heart notes: ${list(p.heartNotes)}
+- Base notes: ${list(p.baseNotes)}
+- Price: ${p.sizes.map((s) => `${s.size}: ${s.price} EGP`).join(' | ')}
+`
+  })
+  return `### ${c.name} Collection\n\n${c.tagline} ${c.description}\n\n${items.join('\n')}`
+}).join('\n')
+
+const llmsPath = path.resolve(__dirname, '../client/public/llms-full.txt')
+const llms = fs.readFileSync(llmsPath, 'utf8')
+const catalogBlock = /(<!-- catalog:start[^\n]*-->\n)[\s\S]*(<!-- catalog:end -->)/
+if (!catalogBlock.test(llms)) throw new Error('llms-full.txt has lost its catalog markers')
+fs.writeFileSync(
+  llmsPath,
+  llms.replace(catalogBlock, (_all, start, end) => `${start}## 2. Collections & Fragrances\n\n${catalog}\n${end}`),
+  'utf8',
+)
+
 const targetPath = path.resolve(__dirname, '../client/public/sitemap.xml')
 fs.writeFileSync(targetPath, xml, 'utf8')
 console.log(`Successfully generated sitemap.xml with ${staticRoutes.length + collections.length + products.length + legalRoutes.length} URLs at ${targetPath}`)

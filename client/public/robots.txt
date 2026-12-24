@@ -8,17 +8,5 @@ Disallow: /profile
 Disallow: /login
 Disallow: /register
 
-# AI Crawlers & Grounding Agents
-User-agent: GPTBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
+# AI crawlers are welcome under the same rules. A named group would not inherit the Disallow lines above.
 Sitemap: https://www.scnt-eg.me/sitemap.xml
