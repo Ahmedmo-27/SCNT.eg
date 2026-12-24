@@ -11,7 +11,6 @@ const { deleteCache } = require("../utils/cache");
 const logger = require("../utils/logger");
 
 const PASSWORD_RESET_TTL_MINUTES = 60;
-// shortcut: limits emails per account only, add per-IP rate limiting if the endpoint gets abused
 const PASSWORD_RESET_COOLDOWN_MS = 5 * 60 * 1000;
 const MIN_PASSWORD_LENGTH = 8;
 
