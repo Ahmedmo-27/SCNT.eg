@@ -20,8 +20,9 @@ const {
   calculateDiscount,
 } = require("../utils/promoHelper");
 const { getShippingFee } = require("../utils/shipping");
+const { normalizeEgyptMobile } = require("../utils/phone");
 
-const requiredAddressFields = ["fullName", "phone", "city", "addressLine1", "postalCode"];
+const requiredAddressFields = ["fullName", "phone", "city", "addressLine1"];
 
 const validateAddress = (address) => {
   if (!address) throw new ApiError(400, "Address is required");
@@ -30,7 +31,13 @@ const validateAddress = (address) => {
       throw new ApiError(400, `Address field ${field} is required`);
     }
   }
+  const phone = normalizeEgyptMobile(address.phone);
+  if (!phone) throw new ApiError(400, "Please enter a valid Egyptian mobile number, like 01012345678");
+  return { ...address, phone };
 };
+
+// "anonymous_visitor" is what older pages send when the browser blocks storage, so many people share it.
+const isPersonalVisitorId = (id) => Boolean(id) && id !== "anonymous_visitor";
 
 const normalizeOrderOwner = (ownerArg) => {
   if (typeof ownerArg === "string") {
@@ -53,24 +60,25 @@ const createOrderFromCart = async (ownerArg, address, customerEmail = "", reward
   return userId ? loyaltyService.withLoyaltyLock(userId, place) : place();
 };
 
-const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPicks) => {
-  validateAddress(address);
+const placeOrder = async (ownerArg, rawAddress, customerEmail, rewardId, rewardPicks) => {
+  const address = validateAddress(rawAddress);
 
   const owner = normalizeOrderOwner(ownerArg);
-  if (!owner.userId) {
-    throw new ApiError(401, "An account is required to place an order. Please register or log in.");
+  let user = null;
+  if (owner.userId) {
+    user = await userRepository.findById(owner.userId).select("email full_name");
+    if (!user) throw new ApiError(404, "User not found");
+  } else if (!isPersonalVisitorId(owner.visitorId)) {
+    throw new ApiError(400, "We could not find your cart. Please refresh the page and try again.");
   }
 
-  const user = await userRepository.findById(owner.userId).select("email full_name");
-  if (!user) {
-    throw new ApiError(404, "User not found");
-  }
+  const customerName = user?.full_name || address.fullName;
+  const recipientEmail = user?.email || String(customerEmail || address.email || "").trim();
 
-  const customerName = user.full_name || address.fullName;
-  const recipientEmail = user.email || String(customerEmail || address.email || "").trim();
-
-  let cart = await cartRepository.findRawByUserId(owner.userId);
-  if ((!cart || cart.items.length === 0) && owner.visitorId) {
+  let cart = user
+    ? await cartRepository.findRawByUserId(owner.userId)
+    : await cartRepository.findRawByOwner({ visitorId: owner.visitorId });
+  if (user && (!cart || cart.items.length === 0) && owner.visitorId) {
     await cartRepository.mergeGuestCartIntoUserCart(owner.visitorId, owner.userId);
     cart = await cartRepository.findRawByUserId(owner.userId);
   }
@@ -90,10 +98,6 @@ const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPick
   for (const item of cart.items) {
     const product = productMap.get(item.product.toString());
     if (!product) throw new ApiError(400, "Cart contains invalid product");
-    if (product.stock < item.quantity) {
-      throw new ApiError(400, `Insufficient stock for ${product.name}`);
-    }
-
     const itemSize = item.size || "100ml";
     const unitPrice = getProductPriceForSize(product, itemSize);
     const quantity = Number(item.quantity);
@@ -134,6 +138,9 @@ const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPick
     );
   }
 
+  if (rewardId && !user) {
+    throw new ApiError(401, "Sign in to use a reward");
+  }
   if (rewardId && promo) {
     throw new ApiError(400, "A reward cannot be combined with a promo code. Remove one to continue.");
   }
@@ -151,10 +158,6 @@ const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPick
     });
   }
 
-  for (const item of cart.items) {
-    await productRepository.updateProduct(item.product, { $inc: { stock: -item.quantity } });
-  }
-
   const discount = reward
     ? reward.value
     : calculateDiscount(promo, subtotal, cart.items, productMap);
@@ -164,7 +167,7 @@ const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPick
 
   const orderPayload = {
     user: owner.userId,
-    isGuest: false,
+    isGuest: !user,
     visitorId: owner.visitorId || null,
     customerEmail: recipientEmail,
     customerPhone: address.phone,
@@ -173,7 +176,7 @@ const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPick
     shipping,
     discount,
     promoCode: promo?.code || "",
-    pointsEarned: loyaltyService.calculatePoints({ subtotal, discount }),
+    pointsEarned: user ? loyaltyService.calculatePoints({ subtotal, discount }) : 0,
     pointsRedeemed: reward?.points || 0,
     reward: reward?.id || "",
     giftScents,
@@ -181,10 +184,19 @@ const placeOrder = async (ownerArg, address, customerEmail, rewardId, rewardPick
     address,
   };
 
-  const order = await orderRepository.createOrder(orderPayload);
+  await reserveOrderStock(orderPayload);
+  let order;
+  try {
+    order = await orderRepository.createOrder(orderPayload);
+  } catch (error) {
+    await restoreOrderStock(orderPayload);
+    throw error;
+  }
 
-  await cartRepository.upsertByUserId(owner.userId, [], "");
-  await deleteCache(`cart:user:${owner.userId}`);
+  if (user) {
+    await cartRepository.upsertByUserId(owner.userId, [], "");
+    await deleteCache(`cart:user:${owner.userId}`);
+  }
   if (owner.visitorId) {
     await cartRepository.upsertByOwner({ visitorId: owner.visitorId }, [], "");
     await deleteCache(`cart:guest:${owner.visitorId}`);
@@ -259,53 +271,39 @@ const getOrderById = async (id, currentUser, visitorId = null) => {
   throw new ApiError(403, "Not authorized");
 };
 
-const restoreOrderStock = async (order) => {
-  if (!order || !Array.isArray(order.items)) return;
-  for (const item of order.items) {
-    const prodId = item.product?._id || item.product;
-    if (!prodId) continue;
-    const product = await productRepository.findById(prodId);
-    if (product) {
-      const updateQuery = { $inc: { stock: item.quantity } };
-      if (Array.isArray(product.sizes) && product.sizes.length > 0) {
-        updateQuery.sizes = product.sizes.map((s) => {
-          if (s.size === item.size) {
-            return {
-              size: s.size,
-              price: s.price,
-              stock: (Number(s.stock) || 0) + item.quantity,
-            };
-          }
-          return s;
-        });
-      }
-      await productRepository.updateProduct(product._id, updateQuery);
-    }
+/** Bottles per product. Both sizes of a scent come out of the same stock, and a deleted product has none. */
+const stockByProduct = (order) => {
+  const totals = new Map();
+  for (const item of order?.items || []) {
+    const id = (item.product?._id || item.product)?.toString();
+    if (id) totals.set(id, (totals.get(id) || 0) + item.quantity);
+  }
+  return [...totals];
+};
+
+const returnStock = async (entries) => {
+  for (const [id, quantity] of entries) {
+    await productRepository.updateProduct(id, { $inc: { stock: quantity } });
   }
 };
 
-const deductOrderStock = async (order) => {
-  if (!order || !Array.isArray(order.items)) return;
-  for (const item of order.items) {
-    const prodId = item.product?._id || item.product;
-    if (!prodId) continue;
-    const product = await productRepository.findById(prodId);
-    if (product) {
-      const updateQuery = { $inc: { stock: -item.quantity } };
-      if (Array.isArray(product.sizes) && product.sizes.length > 0) {
-        updateQuery.sizes = product.sizes.map((s) => {
-          if (s.size === item.size) {
-            return {
-              size: s.size,
-              price: s.price,
-              stock: Math.max(0, (Number(s.stock) || 0) - item.quantity),
-            };
-          }
-          return s;
-        });
+const restoreOrderStock = (order) => returnStock(stockByProduct(order));
+
+/** Takes stock for the whole order, or none of it. */
+const reserveOrderStock = async (order) => {
+  const taken = [];
+  try {
+    for (const entry of stockByProduct(order)) {
+      const [id, quantity] = entry;
+      if (!(await productRepository.takeStock(id, quantity))) {
+        const [product] = await productRepository.findByIds([id]);
+        throw new ApiError(400, `Insufficient stock for ${product?.name || "a product that is no longer sold"}`);
       }
-      await productRepository.updateProduct(product._id, updateQuery);
+      taken.push(entry);
     }
+  } catch (error) {
+    await returnStock(taken);
+    throw error;
   }
 };
 
@@ -357,14 +355,18 @@ const updateOrderStatus = async (id, status, tracking = {}) => {
     details[`statusDates.${existing.status}`] = existing.updatedAt;
   }
 
-  if (status === "CANCELLED" && existing.status !== "CANCELLED") {
-    await restoreOrderStock(existing);
-  } else if (existing.status === "CANCELLED" && status !== "CANCELLED") {
-    await deductOrderStock(existing);
-  }
+  const reinstating = existing.status === "CANCELLED";
+  if (reinstating) await reserveOrderStock(existing);
 
-  const order = await orderRepository.updateStatus(id, status, details);
-  if (!order) throw new ApiError(404, "Order not found");
+  let order;
+  try {
+    order = await orderRepository.updateStatus(id, status, details, existing.status);
+    if (!order) throw new ApiError(409, "This order was just changed by someone else. Refresh and try again.");
+  } catch (error) {
+    if (reinstating) await restoreOrderStock(existing);
+    throw error;
+  }
+  if (status === "CANCELLED") await restoreOrderStock(existing);
 
   await deleteCache("admin:orders:all");
   await deleteCache("admin:dashboard:summary");
@@ -412,9 +414,9 @@ const cancelOrder = async (id, currentUser, reason = "") => {
     );
   }
 
+  const updatedOrder = await orderRepository.updateStatus(id, "CANCELLED", {}, order.status);
+  if (!updatedOrder) throw new ApiError(409, "This order was just updated. Refresh and try again.");
   await restoreOrderStock(order);
-
-  const updatedOrder = await orderRepository.updateStatus(id, "CANCELLED");
 
   await deleteCache("admin:orders:all");
   await deleteCache("admin:dashboard:summary");
@@ -430,5 +432,4 @@ module.exports = {
   updateOrderStatus,
   cancelOrder,
   restoreOrderStock,
-  deductOrderStock,
 };

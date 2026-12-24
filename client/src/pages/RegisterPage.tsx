@@ -5,7 +5,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EightPointStar } from '../components/ui/EightPointStar'
 import { useI18n } from '../i18n/I18nContext'
-import { EGYPT_GOVERNORATES, getCitiesForGovernorate } from '../data/egyptLocations'
+import { EGYPT_GOVERNORATES, getCitiesForGovernorate, locationOptions } from '../data/egyptLocations'
 import { setStoredAuthToken } from '../lib/authStorage'
 import { registerAccount, type RegisterPayload } from '../services/authApi'
 
@@ -18,7 +18,7 @@ const step1InputClass =
   'w-full rounded-xl border border-scnt-border/85 bg-scnt-bg-elevated/55 px-4 py-3 text-scnt-text shadow-[0_1px_2px_rgba(42,38,34,0.06)] outline-none transition-[border-color,box-shadow] placeholder:text-scnt-text-muted/70 focus:border-scnt-text/40 focus:ring-1 focus:ring-scnt-text/10'
 
 export function RegisterPage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const returnTo = (location.state as { from?: string } | null)?.from
@@ -217,9 +217,9 @@ export function RegisterPage() {
                         className={locationSelectClass}
                       >
                         <option value="">{t('reg.selGov')}</option>
-                        {EGYPT_GOVERNORATES.map((g) => (
-                          <option key={g} value={g}>
-                            {g}
+                        {locationOptions(EGYPT_GOVERNORATES, locale).map(({ value, label }) => (
+                          <option key={value} value={value}>
+                            {label}
                           </option>
                         ))}
                       </select>
@@ -238,9 +238,9 @@ export function RegisterPage() {
                         className={locationSelectClass}
                       >
                         <option value="">{governorate ? t('reg.selCity') : t('reg.selGovFirst')}</option>
-                        {cityOptions.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
+                        {locationOptions(cityOptions, locale).map(({ value, label }) => (
+                          <option key={value} value={value}>
+                            {label}
                           </option>
                         ))}
                       </select>

@@ -1,30 +1,8 @@
 const ApiError = require("../../src/utils/ApiError");
 const orderService = require("../../src/services/orderService");
 
-describe("Online Orders Account Enforcement & Details Unit Tests", () => {
-  describe("Account Requirement Enforcement", () => {
-    it("rejects order creation when userId is missing (guest/unauthenticated)", async () => {
-      const address = {
-        fullName: "Guest User",
-        phone: "01000000000",
-        city: "Cairo",
-        addressLine1: "123 Nile St",
-        postalCode: "11511",
-      };
-
-      // Attempt to create order without userId
-      await expect(
-        orderService.createOrderFromCart({ visitorId: "visitor_abc123" }, address)
-      ).rejects.toThrow(ApiError);
-
-      try {
-        await orderService.createOrderFromCart({ visitorId: "visitor_abc123" }, address);
-      } catch (err) {
-        expect(err.statusCode).toBe(401);
-        expect(err.message).toMatch(/account is required/i);
-      }
-    });
-
+describe("Online Orders Owner & Details Unit Tests", () => {
+  describe("Order Owner Requirement", () => {
     it("rejects order creation when owner is empty object or null", async () => {
       const address = {
         fullName: "Test User",
@@ -182,10 +160,9 @@ describe("Online Orders Account Enforcement & Details Unit Tests", () => {
       const res = await orderService.cancelOrder("607f1f77bcf86cd799439099", userClient);
 
       expect(res.status).toBe("CANCELLED");
-      expect(orderUpdateSpy).toHaveBeenCalledWith("607f1f77bcf86cd799439099", "CANCELLED");
+      expect(orderUpdateSpy).toHaveBeenCalledWith("607f1f77bcf86cd799439099", "CANCELLED", {}, "PENDING");
       expect(prodUpdateSpy).toHaveBeenCalledWith("507f1f77bcf86cd799439012", {
         $inc: { stock: 2 },
-        sizes: [{ size: "100ml", price: 900, stock: 7 }],
       });
 
       orderFindSpy.mockRestore();
@@ -255,7 +232,7 @@ describe("Online Orders Account Enforcement & Details Unit Tests", () => {
       const res = await orderService.cancelOrder("607f1f77bcf86cd799439099", adminUser);
 
       expect(res.status).toBe("CANCELLED");
-      expect(orderUpdateSpy).toHaveBeenCalledWith("607f1f77bcf86cd799439099", "CANCELLED");
+      expect(orderUpdateSpy).toHaveBeenCalledWith("607f1f77bcf86cd799439099", "CANCELLED", {}, "CONFIRMED");
       expect(prodUpdateSpy).toHaveBeenCalledWith("507f1f77bcf86cd799439012", {
         $inc: { stock: 2 },
       });

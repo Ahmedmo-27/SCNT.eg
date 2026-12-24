@@ -752,7 +752,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                       <p className="text-scnt-text-muted">
                         Postal Code:{' '}
                         <span className="text-scnt-text font-mono">
-                          {selectedOrder.address.postalCode}
+                          {selectedOrder.address.postalCode || '—'}
                         </span>
                       </p>
                     </div>

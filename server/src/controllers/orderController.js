@@ -5,10 +5,6 @@ const ApiError = require("../utils/ApiError");
 
 const resolveOrderOwner = (req) => {
   const userId = req.user?.userId || null;
-  if (!userId) {
-    throw new ApiError(401, "You must create an account or sign in to place an order");
-  }
-
   const visitorId =
     req.headers["x-visitor-id"] ||
     req.body?.visitorId ||

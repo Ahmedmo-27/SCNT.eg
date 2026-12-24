@@ -56,20 +56,15 @@ describe("Orders Defensive Boundary & Edge-Case Validation Harness", () => {
   });
 
   describe("Authentication Boundaries (401 Unauthorized)", () => {
-    it("rejects order checkout when unauthenticated (missing token)", async () => {
-      const res = await testClient.post("/api/orders", {
-        address: {
-          fullName: "Guest",
-          phone: "01000000000",
-          city: "Cairo",
-          addressLine1: "Street 1",
-          postalCode: "11511",
-        },
-      });
+    it("refuses an expired or broken token instead of placing a guest order", async () => {
+      const res = await testClient.post(
+        "/api/orders",
+        { address: { fullName: "Member", phone: "01000000000", city: "Cairo", addressLine1: "Street 1" } },
+        { Authorization: "Bearer broken", "x-visitor-id": "edge-broken-token" }
+      );
 
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
-      expect(res.body.message).toMatch(/token is required/i);
     });
 
     it("rejects order retrieval when unauthenticated", async () => {
@@ -232,23 +227,15 @@ describe("Orders Defensive Boundary & Edge-Case Validation Harness", () => {
       expect(res.body.message).toMatch(/phone.*required/i);
     });
 
-    it("rejects checkout when postalCode is missing from address", async () => {
+    it("rejects checkout when the phone is not an Egyptian mobile number", async () => {
       const res = await testClient.post(
         "/api/orders",
-        {
-          address: {
-            fullName: "User B",
-            phone: "01022223333",
-            city: "Giza",
-            addressLine1: "Pyramids St",
-          },
-        },
+        { address: { fullName: "User B", phone: "12345", city: "Giza", addressLine1: "Pyramids St" } },
         userBAuth.headers
       );
 
       expect(res.status).toBe(400);
-      expect(res.body.success).toBe(false);
-      expect(res.body.message).toMatch(/postalCode.*required/i);
+      expect(res.body.message).toMatch(/valid Egyptian mobile/i);
     });
   });
 

@@ -17,7 +17,7 @@ const addressSchema = new mongoose.Schema(
     city: { type: String, required: true },
     addressLine1: { type: String, required: true },
     addressLine2: { type: String, default: "" },
-    postalCode: { type: String, required: true },
+    postalCode: { type: String, default: "" },
   },
   { _id: false }
 );

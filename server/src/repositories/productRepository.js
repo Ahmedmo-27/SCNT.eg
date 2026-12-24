@@ -35,6 +35,10 @@ const createProduct = (payload) => Product.create(normalizeProductWritePayload(p
 const updateProduct = (id, payload) =>
   Product.findByIdAndUpdate(id, normalizeProductWritePayload(payload), { new: true });
 
+/** Takes stock only if enough is left, in one step, so two orders cannot take the same bottle. */
+const takeStock = (id, quantity) =>
+  Product.findOneAndUpdate({ _id: id, stock: { $gte: quantity } }, { $inc: { stock: -quantity } }, { new: true });
+
 const deleteProduct = (id) => Product.findByIdAndDelete(id);
 
 module.exports = {
@@ -45,5 +49,6 @@ module.exports = {
   findByIds,
   createProduct,
   updateProduct,
+  takeStock,
   deleteProduct,
 };

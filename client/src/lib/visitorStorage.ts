@@ -1,17 +1,23 @@
+function newVisitorId(): string {
+  return typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `vid_${Math.random().toString(36).slice(2)}_${Date.now()}`
+}
+
+/** For browsers that block storage. It must not be shared: a guest's cart and order are found by this id. */
+let fallbackVisitorId: string | undefined
+
 export function getOrCreateVisitorId(): string {
   try {
     const key = 'scnt_vid'
     let vid = localStorage.getItem(key)
     if (!vid) {
-      vid =
-        typeof crypto !== 'undefined' && crypto.randomUUID
-          ? crypto.randomUUID()
-          : `vid_${Math.random().toString(36).slice(2)}_${Date.now()}`
+      vid = newVisitorId()
       localStorage.setItem(key, vid)
     }
     return vid
   } catch {
-    return 'anonymous_visitor'
+    return (fallbackVisitorId ??= newVisitorId())
   }
 }
 

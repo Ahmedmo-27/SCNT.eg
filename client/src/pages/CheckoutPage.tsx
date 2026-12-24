@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom'
 import { Layout } from '../components/layout/Layout'
 import { Button } from '../components/ui/Button'
 import { EightPointStar } from '../components/ui/EightPointStar'
-import { EGYPT_GOVERNORATES, getCitiesForGovernorate } from '../data/egyptLocations'
+import { EGYPT_GOVERNORATES, getCitiesForGovernorate, locationOptions } from '../data/egyptLocations'
+import { trackSale } from '../lib/marketing'
+import { isEgyptMobile } from '../lib/phone'
 import { shippingFee } from '../lib/shipping'
 import { getStoredAuthToken } from '../lib/authStorage'
 import { fetchProfile, type AuthUser } from '../services/authApi'
@@ -244,13 +246,13 @@ export function CheckoutPage() {
       Math.floor(Math.max(0, subtotal - discount) * loyalty.pointsPerEgp)
     : 0
 
+  const hasItems = items.length > 0
+  useEffect(() => {
+    if (hasItems) trackSale('begin_checkout', useCartStore.getState().items)
+  }, [hasItems])
+
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-
-    if (!authed) {
-      setError(t('checkout.errLogin'))
-      return
-    }
 
     if (items.length === 0) {
       setError(t('checkout.errEmpty'))
@@ -260,12 +262,16 @@ export function CheckoutPage() {
     if (
       !form.fullName.trim() ||
       !form.phone.trim() ||
-      !form.postalCode.trim() ||
       !form.governorate.trim() ||
       !form.city.trim() ||
       !form.address.trim()
     ) {
       setError(t('checkout.errFields'))
+      return
+    }
+
+    if (!isEgyptMobile(form.phone)) {
+      setError(t('checkout.errPhone'))
       return
     }
 
@@ -304,13 +310,14 @@ export function CheckoutPage() {
           city: form.city.trim(),
           addressLine1,
           addressLine2: form.governorate.trim(),
-          postalCode: form.postalCode.trim(),
+          postalCode: form.postalCode.trim() || undefined,
         },
         form.email.trim() || undefined,
         selectedReward?.id,
         picksNeeded > 0 ? picks : undefined,
       )
 
+      trackSale('purchase', items, { value: order.total, orderId: String(order._id) })
       clear()
       setPlacedOrder({
         id: String(order._id),
@@ -448,51 +455,6 @@ export function CheckoutPage() {
               </Button>
             </div>
           </div>
-        ) : !authed ? (
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="rounded-2xl border border-scnt-border bg-scnt-bg-elevated/50 p-6 sm:p-8 flex flex-col justify-center">
-              <div className="max-w-md">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-scnt-text/10 text-scnt-text mb-5">
-                  <EightPointStar className="h-6 w-6" />
-                </div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-scnt-text">
-                  {t('checkout.needAccount')}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-scnt-text-muted">
-                  {t('checkout.needAccountSub')}
-                </p>
-
-                <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                  <Button
-                    to="/login"
-                    linkState={{ from: '/checkout' }}
-                    className="flex-1 text-center justify-center"
-                  >
-                    {t('checkout.login')}
-                  </Button>
-                  <Button
-                    to="/register"
-                    linkState={{ from: '/checkout' }}
-                    variant="outline"
-                    className="flex-1 text-center justify-center"
-                  >
-                    {t('checkout.create')}
-                  </Button>
-                </div>
-
-                <div className="mt-6 border-t border-scnt-border/60 pt-4">
-                  <Link
-                    to="/cart"
-                    className="inline-flex items-center text-xs text-scnt-text-muted hover:text-scnt-text underline underline-offset-4"
-                  >
-                    {locale === 'ar' ? '→' : '←'} {t('checkout.backCart')}
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {orderSummaryAside}
-          </div>
         ) : (
           <div className="mt-10 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
             <form
@@ -500,6 +462,18 @@ export function CheckoutPage() {
               className="rounded-2xl border border-scnt-border bg-scnt-bg-elevated/50 p-6 sm:p-8"
             >
               <h2 className="font-serif text-2xl text-scnt-text">{t('checkout.delivery')}</h2>
+              {!authed ? (
+                <p className="mt-2 text-sm text-scnt-text-muted">
+                  {t('checkout.guestNote')}{' '}
+                  <Link
+                    to="/login"
+                    state={{ from: '/checkout' }}
+                    className="text-scnt-text underline underline-offset-4"
+                  >
+                    {t('checkout.login')}
+                  </Link>
+                </p>
+              ) : null}
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <label className="space-y-2 sm:col-span-2">
@@ -552,7 +526,6 @@ export function CheckoutPage() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, postalCode: e.target.value }))
                     }
-                    required
                     autoComplete="postal-code"
                     className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30"
                     placeholder={t('checkout.phPostal')}
@@ -573,9 +546,9 @@ export function CheckoutPage() {
                     className={checkoutSelectClass}
                   >
                     <option value="">{t('checkout.selGov')}</option>
-                    {EGYPT_GOVERNORATES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
+                    {locationOptions(EGYPT_GOVERNORATES, locale).map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
                       </option>
                     ))}
                   </select>
@@ -594,9 +567,9 @@ export function CheckoutPage() {
                     <option value="">
                       {form.governorate ? t('checkout.selCity') : t('checkout.selGovFirst')}
                     </option>
-                    {cityOptions.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
+                    {locationOptions(cityOptions, locale).map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
                       </option>
                     ))}
                   </select>

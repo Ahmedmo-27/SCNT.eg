@@ -1,5 +1,6 @@
 const PromoCode = require("../models/PromoCode");
 const Order = require("../models/Order");
+const { phonePattern } = require("./phone");
 
 const normalizePromoCode = (code = "") => String(code || "").trim().toUpperCase();
 
@@ -184,11 +185,10 @@ const getPromoIfValid = async (promoCode, subtotal, items = []) => {
  * Cancelled orders give the code back.
  */
 const hasUsedPromo = async (code, { userId, phone }) => {
-  const digits = String(phone || "").replace(/\D/g, "").slice(-10);
+  const customerPhone = phonePattern(phone);
   const customer = [];
   if (userId) customer.push({ user: userId });
-  // Stored numbers keep whatever spacing and prefix the customer typed.
-  if (digits.length === 10) customer.push({ customerPhone: new RegExp(`${digits.split("").join("\\D*")}\\D*$`) });
+  if (customerPhone) customer.push({ customerPhone });
   if (customer.length === 0) return false;
   return Boolean(
     await Order.exists({ promoCode: normalizePromoCode(code), status: { $ne: "CANCELLED" }, $or: customer })

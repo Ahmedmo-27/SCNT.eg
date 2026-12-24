@@ -40,21 +40,21 @@ export const enSite: Record<string, string> = {
   'header.language': 'Language',
 
   'transition.badge': 'House of SCNT',
-  'transition.tagline': 'Presence before words.',
+  'transition.tagline': 'Not just a scent. An identity.',
   'transition.skip': 'Skip',
   'transition.enter': 'Enter House',
 
   'footer.blurb':
-    'Curated fragrances — four identities, one house. Cairo-born sensibility with a calm, global tone.',
+    'Perfumes from Cairo, inspired by scents you already love. Two free 3ml testers in every package, so you can be sure.',
   'footer.shop': 'Shop',
   'footer.house': 'House',
   'footer.rights': '© {{year}} SCNT.eg. All rights reserved.',
 
   'hero.badge': 'House of SCNT',
-  'hero.title1': 'Leave a trail, not a memory.',
-  'hero.title2': 'Presence before words.',
+  'hero.title1': 'Not just a scent.',
+  'hero.title2': 'An identity.',
   'hero.body':
-    'Four collections — each a mood you can wear. Nothing to decode; only what stays on skin, and in the room after you leave.',
+    'Perfumes inspired by scents you already love. Every package includes two free 3ml testers, so you can be sure before you open the bottle.',
   'hero.explore': 'Explore collections',
   'hero.findLink': 'Find your SCNT',
 
@@ -80,9 +80,9 @@ export const enSite: Record<string, string> = {
   'home.bs.title': 'The quiet favorites',
   'home.bs.sub': 'Worn often, talked about softly — where skin meets intention.',
 
-  'home.heritage.title': 'Inspired by the raw beauty of perfumery’s finest ingredients.',
+  'home.heritage.title': 'Inspired by scents you already love.',
   'home.heritage.body':
-    'Each composition reflects the character, depth, and balance found in nature — refined into a modern signature.',
+    'Every page names the perfume that inspired ours. Wear the matching tester first, and open the bottle only when you are sure.',
 
   'home.hiw.step1': 'Order',
   'home.hiw.step1b':
@@ -163,6 +163,9 @@ export const enSite: Record<string, string> = {
   'product.forHim': 'For him',
   'product.inspiredBy': 'Inspired by',
   'product.addToCart': 'Add to cart',
+  'product.testerLine':
+    'Every package includes two free 3ml testers, one of them this scent. Try it first: sealed bottles can be returned within 14 days of delivery.',
+  'product.deliveryLine': 'Delivery is {{fee}}, or free in Cairo from {{min}}.',
   'product.addedToast': 'Added — yours to wear',
   'product.viewCart': 'View cart',
   'product.savedWishlist': 'Saved to wishlist',
@@ -170,9 +173,9 @@ export const enSite: Record<string, string> = {
   'product.viewWishlist': 'View wishlist',
   'product.scentStory': 'Scent story',
   'product.olfactoryTribute': 'Olfactory Inspiration',
-  'product.inspiredByNote': 'A distinguished high-concentration interpretation inspired by {{fragrance}}.',
+  'product.inspiredByNote': 'Inspired by {{fragrance}}. Made by SCNT.eg, which is not affiliated with the original brand.',
   'product.faq.inspiredQuestion': 'What fragrance is {{name}} inspired by?',
-  'product.faq.inspiredAnswer': '{{name}} is inspired by {{fragrance}}, crafted with high oil concentration and exceptional longevity.',
+  'product.faq.inspiredAnswer': '{{name}} is inspired by {{fragrance}}. It is made by SCNT.eg, which is not affiliated with the original brand. Every package includes a free 3ml tester of {{name}}, so you can try it before opening the bottle.',
   'product.livesLike': 'Lives like this:',
   'product.formatEdp': 'Eau de Parfum',
   'product.size': 'Bottle size',
@@ -256,15 +259,12 @@ export const enSite: Record<string, string> = {
   'checkout.backHome': 'Back to home',
   'checkout.empty': 'Your cart is empty. Add fragrances before checkout.',
   'checkout.backCart': 'Back to cart',
-  'checkout.needAccount': 'Account required',
-  'checkout.needAccountSub':
-    'Please log in or create an account to make an order. Your cart will stay as it is until you do.',
+  'checkout.guestNote': 'No account needed. Want points on this order?',
   'checkout.login': 'Log in',
-  'checkout.create': 'Create account',
   'checkout.delivery': 'Delivery information',
   'checkout.fullName': 'Full name *',
   'checkout.phone': 'Phone number *',
-  'checkout.postal': 'Postal code *',
+  'checkout.postal': 'Postal code (optional)',
   'checkout.gov': 'Governorate *',
   'checkout.city': 'City *',
   'checkout.address': 'Address *',
@@ -280,7 +280,7 @@ export const enSite: Record<string, string> = {
   'checkout.summary': 'Order summary',
   'checkout.discountPromo': 'Discount ({{code}})',
   'checkout.errEmpty': 'Your cart is empty.',
-  'checkout.errLogin': 'Please log in or create an account to make an order.',
+  'checkout.errPhone': 'Please enter an Egyptian mobile number, like 01012345678.',
   'checkout.errFields': 'Please complete all required fields.',
   'checkout.errPlace': 'Could not place order.',
   'checkout.phName': 'Ahmed Mohamed',
@@ -490,9 +490,9 @@ export const enSite: Record<string, string> = {
   'faq.sub.link': 'Contact',
   'faq.sub.after': '.',
   'faq.back': 'Back to home',
-  'faq.q1': 'Are your fragrances authentic?',
+  'faq.q1': 'Are these the original designer perfumes?',
   'faq.a1':
-    'Yes. We work directly with trusted suppliers and house standards: every product we sell is genuine. If you ever have a concern about a specific order, contact us with your order details and we will resolve it quickly.',
+    'No. They are SCNT.eg perfumes inspired by well-known scents, and each product page names its inspiration. We are not affiliated with those brands. Every package includes a free 3ml tester of your scent, so you can judge it on your skin before opening the bottle.',
   'faq.q2': 'How do I choose a fragrance online?',
   'faq.a2':
     'Start with our Find your SCNT flow for a guided match, or explore collections by mood and character. Notes listed on each product page describe how a scent opens and dries down — useful if you already know ingredients you love.',
@@ -526,7 +526,7 @@ export const enSite: Record<string, string> = {
   'about.philoTitle': 'The SCNT.eg Philosophy',
   'about.philoBody':
     "Whether it's the professional precision of The Executive or the spirited curiosity of The Explorer, every bottle in our lineup is a tribute to the modern individual. We've stripped away the retail markup of traditional fragrance houses, leaving only what matters: the scent, the performance, and the persona.",
-  'about.tagline': 'Fragrance, Redefined. Performance, Engineered.',
+  'about.tagline': 'Not just a scent. An identity.',
   'about.back': 'Back to home',
 
   'notFound.kicker': '404',

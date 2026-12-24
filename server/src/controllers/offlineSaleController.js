@@ -310,7 +310,8 @@ const createOfflineSale = asyncHandler(async (req, res) => {
   // Deduct stock if requested
   if (deductStock) {
     for (const item of processedItems) {
-      const product = productMap.get(item.product.toString());
+      // Read again for each line: both sizes of one scent take from the same stock.
+      const product = await Product.findById(item.product);
       if (product) {
         const newStock = Math.max(0, (product.stock || 0) - item.quantity);
         const updateQuery = { stock: newStock };

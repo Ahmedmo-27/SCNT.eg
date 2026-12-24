@@ -32,7 +32,7 @@ export type UserOrder = {
     city: string
     addressLine1: string
     addressLine2?: string
-    postalCode: string
+    postalCode?: string
   }
 }
 
@@ -42,14 +42,14 @@ export type CreateOrderAddress = {
   city: string
   addressLine1: string
   addressLine2?: string
-  postalCode: string
+  postalCode?: string
 }
 
 export function fetchMyOrders(): Promise<UserOrder[]> {
   return apiGetDataAuthed<UserOrder[]>('/orders/my-orders')
 }
 
-/** Creates an order from the current server cart (requires an authenticated user account). */
+/** Creates an order from the current server cart (guest or signed in). */
 export function createOrder(
   address: CreateOrderAddress,
   customerEmail?: string,

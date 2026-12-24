@@ -8,7 +8,7 @@ import { cancelMyOrder, fetchMyOrders, type OrderLine, type UserOrder } from '..
 import { Card } from '../components/ui/Card'
 import { CircleCard } from '../components/loyalty/CircleCard'
 import { EightPointStar } from '../components/ui/EightPointStar'
-import { EGYPT_GOVERNORATES, getCitiesForGovernorate } from '../data/egyptLocations'
+import { EGYPT_GOVERNORATES, getCitiesForGovernorate, locationOptions } from '../data/egyptLocations'
 import { useI18n } from '../i18n/I18nContext'
 import type { Locale } from '../i18n/types'
 import { formatEgp } from '../lib/formatEgp'
@@ -436,9 +436,9 @@ export function ProfilePage() {
                     className={locationSelectClass}
                   >
                     <option value="">{t('reg.selGov')}</option>
-                    {EGYPT_GOVERNORATES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
+                    {locationOptions(EGYPT_GOVERNORATES, locale).map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
                       </option>
                     ))}
                   </select>
@@ -455,9 +455,9 @@ export function ProfilePage() {
                     className={locationSelectClass}
                   >
                     <option value="">{draftGovernorate ? t('reg.selCity') : t('reg.selGovFirst')}</option>
-                    {cityOptions.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
+                    {locationOptions(cityOptions, locale).map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
                       </option>
                     ))}
                   </select>
