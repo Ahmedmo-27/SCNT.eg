@@ -110,6 +110,12 @@ const getProducts = async (query) => {
   return result;
 };
 
+/** Whole catalogue with oil costs, which toJSON leaves out of public responses. */
+const getAdminProducts = async () => {
+  const products = await productRepository.findProducts({ filters: {}, skip: 0, limit: 0 });
+  return products.map((product) => product.toObject());
+};
+
 const getProductBySlug = async (slug) => {
   const cacheKey = `products:slug:${slug}`;
   
@@ -202,6 +208,7 @@ const submitReview = async (id, payload) => {
 
 module.exports = {
   getProducts,
+  getAdminProducts,
   getProductBySlug,
   createProduct,
   updateProduct,

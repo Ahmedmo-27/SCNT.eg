@@ -95,9 +95,13 @@ function mapScntCollectionForApi(ret) {
   return ret;
 }
 
+// API responses are public by default. Admin routes that need costs read them with toObject() or lean().
 productSchema.set("toJSON", {
   virtuals: true,
   transform(_doc, ret) {
+    delete ret.oilCostPerKg;
+    delete ret.oilCostPerMl;
+    delete ret.oilCostPerGram;
     return mapScntCollectionForApi(ret);
   },
 });

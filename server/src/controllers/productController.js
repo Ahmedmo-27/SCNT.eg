@@ -32,6 +32,11 @@ const submitReview = asyncHandler(async (req, res) => {
   res.status(200).json(successResponse(result, "Review submitted"));
 });
 
+const listAdminProducts = asyncHandler(async (_req, res) => {
+  const products = await productService.getAdminProducts();
+  res.status(200).json(successResponse(products));
+});
+
 module.exports = {
   getProducts,
   getProductBySlug,
@@ -39,4 +44,5 @@ module.exports = {
   updateProduct,
   deleteProduct,
   submitReview,
+  listAdminProducts,
 };

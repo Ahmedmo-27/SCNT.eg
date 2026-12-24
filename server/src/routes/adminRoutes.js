@@ -5,6 +5,7 @@ const adminLogController = require("../controllers/adminLogController");
 const cartController = require("../controllers/cartController");
 const expenseController = require("../controllers/expenseController");
 const offlineSaleController = require("../controllers/offlineSaleController");
+const productController = require("../controllers/productController");
 const mailboxController = require("../controllers/mailboxController");
 const promotionController = require("../controllers/promotionController");
 const authMiddleware = require("../middleware/authMiddleware");
@@ -67,6 +68,9 @@ router.post("/offline-sales", offlineSaleController.createOfflineSale);
 router.get("/offline-sales/:id", offlineSaleController.getOfflineSaleById);
 router.patch("/offline-sales/:id", offlineSaleController.updateOfflineSale);
 router.delete("/offline-sales/:id", offlineSaleController.deleteOfflineSale);
+
+// Products with costs
+router.get("/products", productController.listAdminProducts);
 
 // Collections Management
 router.get("/collections", adminController.listCollections);

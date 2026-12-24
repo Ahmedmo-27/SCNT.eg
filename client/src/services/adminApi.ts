@@ -47,7 +47,7 @@ export type AdminOrderAddress = {
   city: string
   addressLine1: string
   addressLine2?: string
-  postalCode: string
+  postalCode?: string
 }
 
 export type AdminOrder = {
@@ -172,16 +172,6 @@ export type PromotionalMailResult = {
   processingMs: number
 }
 
-export type ProductListEnvelope = {
-  items: AdminProduct[]
-  pagination: {
-    total: number
-    page: number
-    pages: number
-    limit: number
-  }
-}
-
 export function fetchAdminDashboard(): Promise<AdminDashboard> {
   return apiGetDataAuthed<AdminDashboard>('/admin/dashboard')
 }
@@ -263,7 +253,7 @@ export function deleteAdminPromo(id: string): Promise<null> {
 }
 
 export function fetchAdminProducts(): Promise<AdminProduct[]> {
-  return apiGetDataAuthed<ProductListEnvelope>('/products?limit=200').then((res) => res.items)
+  return apiGetDataAuthed<AdminProduct[]>('/admin/products')
 }
 
 export function createAdminProduct(payload: Omit<AdminProduct, '_id'>): Promise<AdminProduct> {
