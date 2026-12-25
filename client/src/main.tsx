@@ -15,12 +15,8 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Register service worker in production to enable caching of assets
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/sw.js')
-      .then((reg) => console.log('Service worker registered.', reg))
-      .catch((err) => console.error('Service worker registration failed:', err));
-  });
+// An older version of the site kept files in the browser forever. Remove that from returning visitors.
+if ('serviceWorker' in navigator) {
+  void navigator.serviceWorker.getRegistrations().then((all) => all.forEach((r) => r.unregister())).catch(() => {})
+  if ('caches' in window) void caches.delete('scnt-assets-v1').catch(() => {})
 }

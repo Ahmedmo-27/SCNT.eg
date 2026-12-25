@@ -5,7 +5,7 @@
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
-    "test": "node tests/runner.js",
+    "test": "jest --runInBand --forceExit",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "check": "node --check src/server.js",
@@ -30,7 +30,6 @@
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.13.6",
-    "morgan": "^1.10.0",
     "postal-mime": "^4.3.0"
   },
   "devDependencies": {

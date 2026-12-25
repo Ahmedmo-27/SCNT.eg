@@ -17,7 +17,11 @@ if (typeof jest !== "undefined" && typeof jest.setTimeout === "function") {
 
 // Database Isolation: Override MONGODB_URI to target scnt-eg-test database on Atlas
 const baseUri = process.env.MONGODB_URI || env.mongoUri;
-const testUri = baseUri.replace("/scnt-eg-db?", "/scnt-eg-test?");
+const testUri = baseUri.replace(/\/scnt-eg-db(?=\?|$)/, "/scnt-eg-test");
+// The tests delete every product, order and cart, so never let them reach another database.
+if (!/\/scnt-eg-test(\?|$)/.test(testUri)) {
+  throw new Error("Tests need MONGODB_URI to name the scnt-eg-db or scnt-eg-test database");
+}
 process.env.MONGODB_URI = testUri;
 env.mongoUri = testUri;
 

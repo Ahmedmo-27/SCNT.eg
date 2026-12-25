@@ -32,19 +32,6 @@ const createInMemoryCache = () => {
         timers.set(key, timer);
       }
     },
-    set: async (key, value, ttl) => {
-      if (timers.has(key)) {
-        clearTimeout(timers.get(key));
-      }
-      store.set(key, JSON.stringify(value));
-      if (ttl) {
-        const timer = setTimeout(() => {
-          store.delete(key);
-          timers.delete(key);
-        }, ttl * 1000);
-        timers.set(key, timer);
-      }
-    },
     del: async (key) => {
       if (timers.has(key)) {
         clearTimeout(timers.get(key));
@@ -64,17 +51,6 @@ const createInMemoryCache = () => {
       timers.clear();
     },
   };
-};
-
-/**
- * Generate cache key from endpoint and parameters
- */
-const generateCacheKey = (prefix, params = {}) => {
-  const keys = Object.keys(params)
-    .sort()
-    .map((k) => `${k}=${JSON.stringify(params[k])}`)
-    .join("|");
-  return keys ? `${prefix}:${keys}` : prefix;
 };
 
 /**
@@ -99,10 +75,6 @@ const setCache = async (key, value, ttl = 3600) => {
     if (!isConnected || !client) return false;
     if (typeof client.setEx === "function") {
       await client.setEx(key, ttl, value);
-      return true;
-    }
-    if (typeof client.set === "function") {
-      await client.set(key, value, ttl);
       return true;
     }
     return false;
@@ -168,11 +140,6 @@ const flushCache = async () => {
   }
 };
 
-/**
- * Check if cache is connected/healthy
- */
-const isCacheHealthy = () => isConnected && !!client;
-
 module.exports = {
   initializeCache,
   getCache,
@@ -180,6 +147,4 @@ module.exports = {
   deleteCache,
   invalidatePattern,
   flushCache,
-  generateCacheKey,
-  isCacheHealthy,
 };
