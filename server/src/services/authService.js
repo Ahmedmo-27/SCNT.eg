@@ -7,12 +7,17 @@ const ApiError = require("../utils/ApiError");
 const { signToken } = require("../utils/jwt");
 const env = require("../config/env");
 const { sendVerificationEmail, sendPasswordResetEmail } = require("./emailService");
-const { deleteCache } = require("../utils/cache");
 const logger = require("../utils/logger");
 
 const PASSWORD_RESET_TTL_MINUTES = 60;
 const PASSWORD_RESET_COOLDOWN_MS = 5 * 60 * 1000;
 const MIN_PASSWORD_LENGTH = 8;
+
+const requireValidPassword = (password) => {
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    throw new ApiError(400, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+  }
+};
 
 const sanitizeUser = (user) => ({
   id: user._id,
@@ -62,6 +67,7 @@ const register = async ({ full_name, email, password, address: addressInput, vis
   if (!full_name || !email || !password) {
     throw new ApiError(400, "full_name, email and password are required");
   }
+  requireValidPassword(password);
 
   const existingUser = await userRepository.findByEmail(email.toLowerCase());
   if (existingUser) {
@@ -86,7 +92,6 @@ const register = async ({ full_name, email, password, address: addressInput, vis
   if (visitorId) {
     try {
       await cartRepository.mergeGuestCartIntoUserCart(visitorId, user._id);
-      await deleteCache(`cart:user:${user._id}`);
       Visit.updateMany({ visitorId, userId: null }, { $set: { userId: user._id } }).catch(() => {});
     } catch {
       // non-blocking merge failure
@@ -131,7 +136,6 @@ const login = async ({ email, password, visitorId }) => {
   if (visitorId) {
     try {
       await cartRepository.mergeGuestCartIntoUserCart(visitorId, user._id);
-      await deleteCache(`cart:user:${user._id}`);
       Visit.updateMany({ visitorId, userId: null }, { $set: { userId: user._id } }).catch(() => {});
     } catch {
       // non-blocking merge failure
@@ -169,8 +173,9 @@ const updateMe = async (userId, body) => {
       if (taken && taken._id.toString() !== userId.toString()) {
         throw new ApiError(409, "Email already in use");
       }
+      update.email = next;
+      update.isEmailVerified = false;
     }
-    update.email = next;
   }
 
   if (body.address !== undefined) {
@@ -196,6 +201,7 @@ const updateMe = async (userId, body) => {
   }
 
   const updated = await userRepository.updateById(userId, update);
+  if (update.email) await resendVerificationEmail(userId);
   return sanitizeUser(updated);
 };
 
@@ -292,9 +298,7 @@ const forgotPassword = async ({ email }) => {
 const resetPassword = async ({ token, password }) => {
   const cleanToken = typeof token === "string" ? token.trim() : "";
   if (!cleanToken) throw new ApiError(400, "Reset token is required");
-  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
-    throw new ApiError(400, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
-  }
+  requireValidPassword(password);
 
   const user = await userRepository.finishPasswordReset(
     crypto.createHash("sha256").update(cleanToken).digest("hex"),

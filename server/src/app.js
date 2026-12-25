@@ -4,7 +4,6 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const compression = require("compression");
-const morgan = require("morgan");
 
 const env = require("./config/env");
 const routes = require("./routes");
@@ -47,6 +46,14 @@ function resolveSiteUrl(req) {
   return `${protocol}://${host}`;
 }
 
+// Requests that skip Cloudflare could fake the visitor address that rate limits count.
+// Health checks and the mail webhook, which has its own secret, may come from elsewhere.
+app.use((req, res, next) => {
+  const open = req.path === "/api/health" || req.path === "/api/mail/inbound";
+  if (!env.originSecret || open || req.get("x-origin-secret") === env.originSecret) return next();
+  return res.status(403).send("Forbidden");
+});
+
 app.use((req, res, next) => {
   const host = normalizeHost(req.get("host"));
 
@@ -77,7 +84,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(optionalAuthMiddleware);
 app.use(requestLogger);
-app.use(morgan("dev"));
 
 app.get("/robots.txt", (req, res) => {
   const siteUrl = resolveSiteUrl(req);
@@ -158,11 +164,12 @@ if (process.env.NODE_ENV === "production") {
             return;
           }
 
-          // Common static extensions — give them a long cache but not immutable
           const ext = path.extname(name).toLowerCase();
           const longCacheExt = new Set(['.js', '.css', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.woff2', '.woff', '.ttf', '.eot']);
           if (longCacheExt.has(ext)) {
-            res.setHeader('Cache-Control', `public, max-age=${oneYear}`);
+            // Names in /assets/ change with their content. Pictures elsewhere keep their name when replaced.
+            const built = filePath.includes(`${path.sep}assets${path.sep}`);
+            res.setHeader('Cache-Control', `public, max-age=${built ? oneYear : 24 * oneHour}`);
             return;
           }
 

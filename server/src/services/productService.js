@@ -74,20 +74,22 @@ const buildProductFilters = async ({ collection, note, q, gender }) => {
 };
 
 const getProducts = async (query) => {
-  const page = Math.max(Number(query.page || 1), 1);
-  const limit = Math.min(Math.max(Number(query.limit || 12), 1), 100);
+  const page = Math.max(parseInt(query.page, 10) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(query.limit, 10) || 12, 1), 100);
   const skip = (page - 1) * limit;
 
-  // Generate cache key based on query parameters
-  const cacheKey = `products:list:${JSON.stringify({ ...query, page, limit })}`;
-  
-  // Try to get from cache
-  const cachedResult = await getCache(cacheKey);
+  const collection = query.collection ? String(query.collection) : "";
+  const gender = ["male", "female"].includes(String(query.gender).toLowerCase()) ? String(query.gender).toLowerCase() : "";
+
+  // Only known values make the key, and free-text searches are not cached, so visitors cannot fill the memory.
+  const cacheable = !query.q && !query.note;
+  const cacheKey = `products:list:${JSON.stringify({ collection, gender, page, limit })}`;
+  const cachedResult = cacheable ? await getCache(cacheKey) : null;
   if (cachedResult) {
     return cachedResult;
   }
 
-  const filters = await buildProductFilters(query);
+  const filters = await buildProductFilters({ collection, gender, note: query.note, q: query.q });
 
   const [items, total] = await Promise.all([
     productRepository.findProducts({ filters, skip, limit }),
@@ -105,7 +107,7 @@ const getProducts = async (query) => {
   };
 
   // Cache the result for 1 hour
-  await setCache(cacheKey, result, 3600);
+  if (cacheable && items.length > 0) await setCache(cacheKey, result, 3600);
 
   return result;
 };
@@ -134,7 +136,11 @@ const getProductBySlug = async (slug) => {
   return product;
 };
 
-const createProduct = async (payload) => productRepository.createProduct(payload);
+const createProduct = async (payload) => {
+  const created = await productRepository.createProduct(payload);
+  await invalidatePattern("products:*");
+  return created;
+};
 
 const updateProduct = async (id, payload) => {
   const updated = await productRepository.updateProduct(id, payload);
@@ -170,6 +176,12 @@ const submitReview = async (id, payload) => {
   if (typeof guestName !== "string" || guestName.trim().length === 0) {
     throw new ApiError(400, "Guest name is required");
   }
+
+  if (review.trim().length > 2000 || guestName.trim().length > 80) {
+    throw new ApiError(400, "Reviews can be up to 2000 characters and names up to 80");
+  }
+
+  if (!(await productRepository.findById(id))) throw new ApiError(404, "Product not found");
 
   // Create new Review document
   const Review = require("../models/Review");

@@ -17,6 +17,7 @@ const env = {
   marketingMaxRecipients: Number(process.env.MARKETING_MAX_RECIPIENTS || 200),
   orderNotifyEmail: process.env.ORDER_NOTIFY_EMAIL,
   mailWebhookSecret: process.env.MAIL_WEBHOOK_SECRET,
+  originSecret: process.env.ORIGIN_SECRET,
   clientBaseUrl: process.env.CLIENT_BASE_URL,
   siteBaseUrl: process.env.SITE_BASE_URL || process.env.CLIENT_BASE_URL,
   emailVerificationTokenExpiresInMinutes: Number(process.env.EMAIL_VERIFICATION_TOKEN_EXPIRES_MINUTES || 60),

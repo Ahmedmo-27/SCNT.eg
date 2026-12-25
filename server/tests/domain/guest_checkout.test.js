@@ -93,6 +93,19 @@ describe("Guest checkout and stock", () => {
     expect(await stockOf(product)).toBe(0);
   });
 
+  it("places one order when a guest sends the same cart twice at once", async () => {
+    const product = await seedTestProduct({ stock: 5 });
+    const headers = guest();
+    await fill(headers, [[product]]);
+
+    const statuses = (await Promise.all([buy(headers), buy(headers)])).map((r) => r.status);
+    expect(statuses.filter((s) => s === 201)).toHaveLength(1);
+    expect(await stockOf(product)).toBe(4);
+    // The lock is released, so the same guest can order again.
+    await fill(headers, [[product]]);
+    expect((await buy(headers)).status).toBe(201);
+  });
+
   it("counts both sizes of a scent together, and takes nothing when one line is short", async () => {
     const [plenty, last] = [await seedTestProduct({ stock: 5 }), await seedTestProduct({ stock: 1 })];
     const headers = guest();

@@ -5,6 +5,7 @@ const Expense = require("../models/Expense");
 const CostConfig = require("../models/CostConfig");
 const Product = require("../models/Product");
 const { recordAuditAction } = require("../utils/auditLogger");
+const { escapeRegex } = require("../utils/searchText");
 
 const {
   getOrCreateCostConfig,
@@ -38,9 +39,10 @@ const listExpenses = asyncHandler(async (req, res) => {
     }
   }
 
-  if (search && search.trim()) {
-    const rx = new RegExp(search.trim(), "i");
-    query.$or = [{ title: rx }, { supplier: rx }, { invoiceNumber: rx }, { notes: rx }];
+  if (typeof search === "string" && search.trim()) {
+    const rx = new RegExp(escapeRegex(search.trim()), "i");
+    // $and, because the size categories above already use $or
+    query.$and = [{ $or: [{ title: rx }, { supplier: rx }, { invoiceNumber: rx }, { notes: rx }] }];
   }
 
   if (startDate || endDate) {
@@ -183,6 +185,12 @@ const getExpenseSummary = asyncHandler(async (_req, res) => {
   );
 });
 
+/** CostConfig works out the unit cost from the batch when it saves, so the batch has to carry the new price. */
+function setCardCost(card, unitCost) {
+  card.unitCost = unitCost;
+  card.batchCost = unitCost * card.batchQuantity;
+}
+
 /**
  * Helper: sync newly logged expense purchase cost directly into CostConfig benchmarks
  * or to a specific fragrance's oil cost benchmark
@@ -206,9 +214,9 @@ async function syncExpenseToCostConfig({ category, unit, computedUnitCost, title
   } else if (category === "CLEANING_ALCOHOL") {
     config.liquids.cleaningAlcoholCostPerLiter = computedUnitCost;
   } else if (category === "THANK_YOU_CARDS") {
-    config.cards.thankYouCard.unitCost = computedUnitCost;
+    setCardCost(config.cards.thankYouCard, computedUnitCost);
   } else if (category === "DECANT_CARDS") {
-    config.cards.decantCard.unitCost = computedUnitCost;
+    setCardCost(config.cards.decantCard, computedUnitCost);
   } else if (category === "DECANTS_3ML") {
     config.bottles.decant3mlVial = computedUnitCost;
   } else if (category === "PACKAGING_SHIPPING") {
@@ -310,7 +318,7 @@ const createExpense = asyncHandler(async (req, res) => {
       unassignedUnitCost: Number(promotionDetails?.unassignedUnitCost || 0),
     },
     assignedProduct: assignedProduct || null,
-    recordedBy: req.user?._id || null,
+    recordedBy: req.user?.userId || null,
   });
 
   // Optional sync: update CostConfig benchmarks or specific product oil price
@@ -463,7 +471,7 @@ const logDecantGiveaway = asyncHandler(async (req, res) => {
       unassignedUnitCost: Number(unassignedUnitCost) || 0,
     },
     assignedProduct: fragranceId || null,
-    recordedBy: req.user?._id || null,
+    recordedBy: req.user?.userId || null,
   });
 
   await recordAuditAction(req, {

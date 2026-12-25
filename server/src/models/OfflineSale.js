@@ -61,6 +61,11 @@ const offlineSaleSchema = new mongoose.Schema(
     notes: { type: String, default: "", trim: true },
     saleDate: { type: Date, default: Date.now, index: true },
     deductedStock: { type: Boolean, default: true },
+    // Set only when an edit left stock alone, so the bottles really taken differ from items
+    stockTaken: {
+      type: [{ _id: false, product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" }, quantity: Number }],
+      default: undefined,
+    },
     recordedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   },
   { timestamps: true }

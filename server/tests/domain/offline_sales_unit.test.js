@@ -27,59 +27,6 @@ describe("Offline Purchases & Direct Sales Unit Tests", () => {
     expect(total).toBe(1800);
   });
 
-  it("calculates inventory stock deduction accurately", () => {
-    const initialProduct = {
-      name: "The Explorer",
-      stock: 15,
-      sizes: [
-        { size: "50ml", price: 500, stock: 5 },
-        { size: "100ml", price: 750, stock: 10 },
-      ],
-    };
-
-    const soldQuantity = 3;
-    const soldSize = "100ml";
-
-    // Deduct main stock
-    const newStock = Math.max(0, initialProduct.stock - soldQuantity);
-    // Deduct size stock
-    const newSizes = initialProduct.sizes.map((s) => {
-      if (s.size === soldSize) {
-        return { ...s, stock: Math.max(0, s.stock - soldQuantity) };
-      }
-      return s;
-    });
-
-    expect(newStock).toBe(12);
-    expect(newSizes.find((s) => s.size === "100ml").stock).toBe(7);
-    expect(newSizes.find((s) => s.size === "50ml").stock).toBe(5);
-  });
-
-  it("restores inventory stock upon sale void/delete", () => {
-    const currentProduct = {
-      name: "The Explorer",
-      stock: 12,
-      sizes: [
-        { size: "50ml", price: 500, stock: 5 },
-        { size: "100ml", price: 750, stock: 7 },
-      ],
-    };
-
-    const restoredQuantity = 3;
-    const restoredSize = "100ml";
-
-    const restoredStock = currentProduct.stock + restoredQuantity;
-    const restoredSizes = currentProduct.sizes.map((s) => {
-      if (s.size === restoredSize) {
-        return { ...s, stock: s.stock + restoredQuantity };
-      }
-      return s;
-    });
-
-    expect(restoredStock).toBe(15);
-    expect(restoredSizes.find((s) => s.size === "100ml").stock).toBe(10);
-  });
-
   it("formats and generates readable offline receipt numbers", () => {
     const d = new Date();
     const year = String(d.getFullYear()).slice(-2);

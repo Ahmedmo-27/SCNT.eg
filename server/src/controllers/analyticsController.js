@@ -7,6 +7,7 @@ const Order = require("../models/Order");
 const PromoCode = require("../models/PromoCode");
 const User = require("../models/User");
 const cartRepository = require("../repositories/cartRepository");
+const { escapeRegex } = require("../utils/searchText");
 const { getClientIp } = require("../middleware/requestLogger");
 const {
   parseUserAgent,
@@ -56,18 +57,18 @@ function buildFilter(query = {}) {
  * Ingest visit from frontend
  */
 const trackVisit = asyncHandler(async (req, res) => {
-  const visitorId = String(req.body?.visitorId || "").trim();
-  const sessionId = String(req.body?.sessionId || "").trim();
-  const path = String(req.body?.path || "/").trim();
+  const visitorId = String(req.body?.visitorId || "").trim().slice(0, 100);
+  const sessionId = String(req.body?.sessionId || "").trim().slice(0, 100);
+  const path = String(req.body?.path || "/").trim().slice(0, 500);
 
   if (!visitorId || !sessionId) {
     throw new ApiError(400, "visitorId and sessionId are required");
   }
 
-  const userAgent = req.headers["user-agent"] || "";
+  const userAgent = String(req.headers["user-agent"] || "").slice(0, 500);
   const ip = getClientIp(req);
   const { device, browser, os, isBot } = parseUserAgent(userAgent);
-  const referrer = String(req.body?.referrer || "").trim();
+  const referrer = String(req.body?.referrer || "").trim().slice(0, 500);
   const referrerDomain = normalizeReferrerDomain(referrer);
 
   const isAdmin = req.user?.role === "admin";
@@ -92,8 +93,10 @@ const trackVisit = asyncHandler(async (req, res) => {
     }
   }
 
-  const action = String(req.body?.action || "pageview").trim();
-  const metadata = req.body?.metadata && typeof req.body.metadata === "object" ? req.body.metadata : {};
+  const action = String(req.body?.action || "pageview").trim().slice(0, 50);
+  const sentMetadata = req.body?.metadata;
+  const metadata =
+    sentMetadata && typeof sentMetadata === "object" && JSON.stringify(sentMetadata).length <= 2000 ? sentMetadata : {};
 
   // Non-blocking write
   await Visit.create({
@@ -479,7 +482,7 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
 
     // Order aggregates for verified revenue
     Order.aggregate([
-      { $match: { createdAt: { $gte: startDate } } },
+      { $match: { createdAt: { $gte: startDate }, status: { $ne: "CANCELLED" } } },
       {
         $group: {
           _id: null,
@@ -555,6 +558,15 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
   );
 });
 
+/** Buying phases from lowest to highest; a session counts as the highest one it reached. */
+const JOURNEY_PHASES = [
+  { highestStage: "browse", outcomeStatus: "browsing" },
+  { highestStage: "product_view", outcomeStatus: "product_interest" },
+  { highestStage: "cart_view", outcomeStatus: "abandoned_cart" },
+  { highestStage: "checkout_start", outcomeStatus: "abandoned_checkout" },
+  { highestStage: "order_placed", outcomeStatus: "converted" },
+];
+
 /**
  * Admin: Get customer sessions and buying phase progress
  */
@@ -565,182 +577,127 @@ const getCustomerJourneys = asyncHandler(async (req, res) => {
   const limit = Math.min(100, Math.max(1, Number(req.query.limit || 20)));
   const stageFilter = String(req.query.stage || "all").trim();
   const typeFilter = String(req.query.type || "all").trim();
-  const search = String(req.query.search || "").trim().toLowerCase();
+  const search = String(req.query.search || "").trim();
 
-  // Aggregate sessions within filter period
-  const rawSessions = await Visit.aggregate([
+  const pathStarts = (prefix) => ({ $regexMatch: { input: { $ifNull: ["$path", ""] }, regex: `^${prefix}` } });
+  const pipeline = [
     { $match: filter },
+    { $sort: { createdAt: 1 } },
     {
       $group: {
         _id: "$sessionId",
         visitorId: { $last: "$visitorId" },
-        userId: { $last: "$userId" },
-        ip: { $last: "$ip" },
-        device: { $last: "$device" },
-        browser: { $last: "$browser" },
-        os: { $last: "$os" },
+        userId: { $max: "$userId" },
+        // First, because the visit the server adds for an order has no device
+        ip: { $first: "$ip" },
+        device: { $first: "$device" },
+        browser: { $first: "$browser" },
+        os: { $first: "$os" },
         startedAt: { $min: "$createdAt" },
         lastActiveAt: { $max: "$createdAt" },
         eventCount: { $sum: 1 },
-        stages: { $addToSet: "$stage" },
-        actions: { $addToSet: "$action" },
-        paths: { $push: "$path" },
-        metadataList: { $push: "$metadata" },
+        phase: {
+          $max: {
+            $switch: {
+              branches: [
+                { case: { $or: [{ $eq: ["$stage", "order_placed"] }, { $eq: ["$action", "order_placed"] }] }, then: 4 },
+                { case: { $or: [{ $eq: ["$stage", "checkout_start"] }, pathStarts("/checkout")] }, then: 3 },
+                {
+                  case: { $or: [{ $eq: ["$stage", "cart_view"] }, { $eq: ["$action", "add_to_cart"] }, pathStarts("/cart")] },
+                  then: 2,
+                },
+                { case: { $or: [{ $eq: ["$stage", "product_view"] }, pathStarts("/product/")] }, then: 1 },
+              ],
+              default: 0,
+            },
+          },
+        },
       },
     },
-    { $sort: { lastActiveAt: -1 } },
-  ]);
+  ];
 
-  // Extract user IDs and visitor IDs for cart enrichment
-  const userIds = rawSessions.map((s) => s.userId).filter(Boolean);
-  const visitorIds = rawSessions.map((s) => s.visitorId).filter(Boolean);
-
-  const [users, carts] = await Promise.all([
-    userIds.length > 0
-      ? User.find({ _id: { $in: userIds } }).select("full_name email phone address").lean()
-      : [],
-    Cart.find({
-      $or: [
-        { user: { $in: userIds } },
-        { visitorId: { $in: visitorIds }, user: null },
-      ],
-      "items.0": { $exists: true },
-    }).lean(),
-  ]);
-
-  const userMap = new Map(users.map((u) => [u._id.toString(), u]));
-  const userCartMap = new Map();
-  const visitorCartMap = new Map();
-
-  for (const c of carts) {
-    if (c.user) userCartMap.set(c.user.toString(), c);
-    if (c.visitorId) visitorCartMap.set(c.visitorId, c);
+  if (stageFilter !== "all") {
+    const phases = JOURNEY_PHASES.map((_, i) => i).filter((i) => Object.values(JOURNEY_PHASES[i]).includes(stageFilter));
+    pipeline.push({ $match: { phase: { $in: phases } } });
   }
 
-  // Format and classify sessions
-  const mappedSessions = rawSessions.map((session) => {
-    const stages = session.stages || [];
-    const actions = session.actions || [];
-    const paths = session.paths || [];
+  pipeline.push(
+    {
+      $lookup: {
+        from: User.collection.name,
+        localField: "userId",
+        foreignField: "_id",
+        pipeline: [{ $project: { full_name: 1, email: 1, address: 1 } }],
+        as: "user",
+      },
+    },
+    { $set: { user: { $first: "$user" } } }
+  );
+  if (typeFilter === "registered") pipeline.push({ $match: { user: { $exists: true } } });
+  if (typeFilter === "guest") pipeline.push({ $match: { user: { $exists: false } } });
+  if (search) {
+    const rx = new RegExp(escapeRegex(search), "i");
+    pipeline.push({
+      $match: {
+        $or: ["user.full_name", "user.email", "user.address.phone", "visitorId", "_id"].map((field) => ({ [field]: rx })),
+      },
+    });
+  }
+  pipeline.push({
+    $facet: {
+      sessions: [{ $sort: { lastActiveAt: -1, _id: 1 } }, { $skip: (page - 1) * limit }, { $limit: limit }],
+      count: [{ $count: "total" }],
+    },
+  });
 
-    let highestStage = "browse";
-    let outcomeStatus = "browsing";
+  const [{ sessions, count }] = await Visit.aggregate(pipeline);
+  const total = count[0]?.total || 0;
 
-    if (stages.includes("order_placed") || actions.includes("order_placed")) {
-      highestStage = "order_placed";
-      outcomeStatus = "converted";
-    } else if (
-      stages.includes("checkout_start") ||
-      paths.some((p) => p && p.startsWith("/checkout"))
-    ) {
-      highestStage = "checkout_start";
-      outcomeStatus = "abandoned_checkout";
-    } else if (
-      stages.includes("cart_view") ||
-      actions.includes("add_to_cart") ||
-      paths.some((p) => p && p.startsWith("/cart"))
-    ) {
-      highestStage = "cart_view";
-      outcomeStatus = "abandoned_cart";
-    } else if (
-      stages.includes("product_view") ||
-      paths.some((p) => p && p.startsWith("/product/"))
-    ) {
-      highestStage = "product_view";
-      outcomeStatus = "product_interest";
-    }
+  const carts = await Cart.find({
+    $or: [
+      { user: { $in: sessions.map((s) => s.user?._id).filter(Boolean) } },
+      { visitorId: { $in: sessions.map((s) => s.visitorId).filter(Boolean) }, user: null },
+    ],
+    "items.0": { $exists: true },
+  }).lean();
+  const userCartMap = new Map(carts.filter((c) => c.user).map((c) => [c.user.toString(), c]));
+  const visitorCartMap = new Map(carts.filter((c) => c.visitorId).map((c) => [c.visitorId, c]));
 
-    const userObj = session.userId ? userMap.get(session.userId.toString()) : null;
-    const isGuest = !userObj;
-
-    // Check cart
-    const activeCart = userObj
-      ? userCartMap.get(session.userId.toString())
-      : visitorCartMap.get(session.visitorId);
-
-    const cartItemCount = activeCart?.items?.reduce((sum, i) => sum + (i.quantity || 1), 0) || 0;
-    const promoCode = activeCart?.promoCode || "";
-
-    const startedTime = new Date(session.startedAt).getTime();
-    const lastActiveTime = new Date(session.lastActiveAt).getTime();
-    const durationSeconds = Math.max(0, Math.floor((lastActiveTime - startedTime) / 1000));
+  const items = sessions.map((session) => {
+    const { user } = session;
+    const cart = user ? userCartMap.get(user._id.toString()) : visitorCartMap.get(session.visitorId);
+    const itemCount = cart?.items?.reduce((sum, i) => sum + (i.quantity || 1), 0) || 0;
 
     return {
       sessionId: session._id,
       visitorId: session.visitorId,
-      isGuest,
-      user: userObj
+      isGuest: !user,
+      user: user
         ? {
-            _id: userObj._id,
-            fullName: userObj.full_name || "Customer",
-            email: userObj.email || "",
-            phone: userObj.phone || userObj.address?.phone || "",
-            city: userObj.address?.city || userObj.address?.addressLine2 || "",
+            _id: user._id,
+            fullName: user.full_name || "Customer",
+            email: user.email || "",
+            phone: user.address?.phone || "",
+            city: user.address?.city || user.address?.addressLine2 || "",
           }
         : null,
       device: session.device || "desktop",
       browser: session.browser || "Unknown",
       os: session.os || "Unknown",
       ip: session.ip || "",
-      highestStage,
-      outcomeStatus,
-      cart: {
-        hasItems: cartItemCount > 0,
-        itemCount: cartItemCount,
-        promoCode,
-      },
+      ...JOURNEY_PHASES[session.phase],
+      cart: { hasItems: itemCount > 0, itemCount, promoCode: cart?.promoCode || "" },
       startedAt: session.startedAt,
       lastActiveAt: session.lastActiveAt,
-      durationSeconds,
-      eventCount: session.eventCount || 1,
+      durationSeconds: Math.floor((session.lastActiveAt - session.startedAt) / 1000),
+      eventCount: session.eventCount,
     };
   });
 
-  // Apply optional stage, type, and search filters
-  let filtered = mappedSessions;
-
-  if (stageFilter && stageFilter !== "all") {
-    filtered = filtered.filter(
-      (s) => s.outcomeStatus === stageFilter || s.highestStage === stageFilter
-    );
-  }
-
-  if (typeFilter === "registered") {
-    filtered = filtered.filter((s) => !s.isGuest);
-  } else if (typeFilter === "guest") {
-    filtered = filtered.filter((s) => s.isGuest);
-  }
-
-  if (search) {
-    filtered = filtered.filter((s) => {
-      const name = (s.user?.fullName || "").toLowerCase();
-      const email = (s.user?.email || "").toLowerCase();
-      const phone = (s.user?.phone || "").toLowerCase();
-      const vid = (s.visitorId || "").toLowerCase();
-      const sid = (s.sessionId || "").toLowerCase();
-      return (
-        name.includes(search) ||
-        email.includes(search) ||
-        phone.includes(search) ||
-        vid.includes(search) ||
-        sid.includes(search)
-      );
-    });
-  }
-
-  const total = filtered.length;
-  const skip = (page - 1) * limit;
-  const pagedItems = filtered.slice(skip, skip + limit);
-
   res.status(200).json(
     successResponse({
-      items: pagedItems,
-      pagination: {
-        total,
-        page,
-        pages: Math.ceil(total / limit) || 1,
-        limit,
-      },
+      items,
+      pagination: { total, page, pages: Math.ceil(total / limit) || 1, limit },
     })
   );
 });
@@ -827,15 +784,6 @@ const getActiveCarts = asyncHandler(async (req, res) => {
   const formattedCarts = await Promise.all(
     result.carts.map(async (cart) => {
       const isGuest = !cart.user;
-      let visitorMeta = null;
-
-      if (isGuest && cart.visitorId) {
-        const lastVisit = await Visit.findOne({ visitorId: cart.visitorId })
-          .sort({ createdAt: -1 })
-          .select("device browser os ip referrerDomain createdAt")
-          .lean();
-        visitorMeta = lastVisit;
-      }
 
       let subtotal = 0;
       const lines = (cart.items || []).map((item) => {
@@ -900,7 +848,7 @@ const getActiveCarts = asyncHandler(async (req, res) => {
         recentVisits = await Visit.find(visitQuery)
           .sort({ createdAt: -1 })
           .limit(15)
-          .select("path stage action metadata createdAt")
+          .select("path stage action createdAt device browser os ip referrerDomain")
           .lean();
 
         hasVisitedCheckout = recentVisits.some(
@@ -910,6 +858,8 @@ const getActiveCarts = asyncHandler(async (req, res) => {
             (v.path && v.path.toLowerCase().includes("/checkout"))
         );
       }
+
+      const visitorMeta = isGuest ? recentVisits[0] : null;
 
       // If any checkout field was captured, customer definitely reached checkout
       const hasCheckoutFields = Boolean(
@@ -1144,7 +1094,7 @@ const getCouponAnalytics = asyncHandler(async (_req, res) => {
       .populate("applicableProducts.product", "name price")
       .sort({ createdAt: -1 })
       .lean(),
-    Order.find({ promoCode: { $ne: "" } })
+    Order.find({ promoCode: { $ne: "" }, status: { $ne: "CANCELLED" } })
       .populate("user", "full_name email phone")
       .sort({ createdAt: -1 })
       .lean(),

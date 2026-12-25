@@ -10,6 +10,8 @@ process.on("uncaughtException", (error) => {
     context: "process",
     stack: error.stack,
   });
+  // The process may be broken now. Leave time to save the log, then let the host restart it.
+  setTimeout(() => process.exit(1), 1000);
 });
 
 process.on("unhandledRejection", (reason) => {

@@ -1,3 +1,4 @@
+const ApiError = require("../utils/ApiError");
 const env = require("../config/env");
 const { buildUnsubscribeUrl } = require("../utils/unsubscribe");
 
@@ -92,7 +93,7 @@ const listSenders = async () => {
     headers: { "api-key": env.brevoApiKey },
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error(`Brevo could not list senders (${response.status})`);
+  if (!response.ok) throw new ApiError(502, `Brevo could not list senders (${response.status})`);
   const { senders = [] } = await response.json();
   return senders
     .filter(({ active, email }) => active && domain && email.toLowerCase().endsWith(`@${domain}`))

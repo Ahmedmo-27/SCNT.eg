@@ -290,7 +290,7 @@ const listUsers = asyncHandler(async (_req, res) => {
   }
 
   const users = await User.find({})
-    .select("-password -emailVerificationToken")
+    .select("-password -emailVerificationToken -passwordResetToken")
     .sort({ createdAt: -1 });
 
   // Cache for 15 minutes (users change infrequently in bulk)
@@ -310,7 +310,7 @@ const updateUserRole = asyncHandler(async (req, res) => {
   }
 
   const user = await User.findByIdAndUpdate(req.params.id, { role }, { new: true }).select(
-    "-password -emailVerificationToken"
+    "-password -emailVerificationToken -passwordResetToken"
   );
   if (!user) throw new ApiError(404, "User not found");
   
@@ -381,6 +381,7 @@ const createCollection = asyncHandler(async (req, res) => {
   // Invalidate related caches
   await deleteCache("admin:collections:all");
   await invalidatePattern("collections:*");
+  await invalidatePattern("products:*");
 
   await recordAuditAction(req, {
     action: "COLLECTION_CREATE",
@@ -412,6 +413,7 @@ const updateCollection = asyncHandler(async (req, res) => {
   // Invalidate related caches
   await deleteCache("admin:collections:all");
   await invalidatePattern("collections:*");
+  await invalidatePattern("products:*");
 
   await recordAuditAction(req, {
     action: "COLLECTION_UPDATE",
@@ -435,6 +437,7 @@ const deleteCollection = asyncHandler(async (req, res) => {
   // Invalidate related caches
   await deleteCache("admin:collections:all");
   await invalidatePattern("collections:*");
+  await invalidatePattern("products:*");
 
   await recordAuditAction(req, {
     action: "COLLECTION_DELETE",

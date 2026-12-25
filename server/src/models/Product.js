@@ -51,6 +51,7 @@ const productSchema = new mongoose.Schema(
       ],
     },
     images: [{ type: String }],
+    coverImage: { type: String, default: "" },
     clearBackground_Image: { type: String, default: "" },
     topNotes: [{ type: String }],
     heartNotes: [{ type: String }],

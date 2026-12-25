@@ -1,5 +1,6 @@
 const asyncHandler = require("../utils/asyncHandler");
 const { successResponse } = require("../utils/apiResponse");
+const { escapeRegex } = require("../utils/searchText");
 const ApiError = require("../utils/ApiError");
 const Log = require("../models/Log");
 const { recordAuditAction } = require("../utils/auditLogger");
@@ -23,7 +24,7 @@ const listLogs = asyncHandler(async (req, res) => {
   }
 
   if (req.query.search) {
-    const searchRegex = new RegExp(String(req.query.search).trim(), "i");
+    const searchRegex = new RegExp(escapeRegex(String(req.query.search).trim()), "i");
     filter.$or = [
       { message: searchRegex },
       { url: searchRegex },

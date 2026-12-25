@@ -1,6 +1,7 @@
 const Cart = require("../models/Cart");
 require("../models/Product");
-require("../models/User");
+const User = require("../models/User");
+const { escapeRegex } = require("../utils/searchText");
 
 /**
  * Build MongoDB query filter based on owner identity.
@@ -236,6 +237,20 @@ const findAllCartsWithItems = async ({
     filter.user = { $exists: true, $ne: null };
   } else if (type === "guest") {
     filter.$or = [{ user: null }, { user: { $exists: false } }];
+  }
+
+  const text = String(search).trim();
+  if (text) {
+    const rx = new RegExp(escapeRegex(text), "i");
+    const users = await User.find({ $or: [{ full_name: rx }, { email: rx }, { "address.phone": rx }] }).distinct("_id");
+    filter.$and = [
+      {
+        $or: [
+          { user: { $in: users } },
+          ...["contact.fullName", "contact.phone", "contact.email", "visitorId", "promoCode"].map((field) => ({ [field]: rx })),
+        ],
+      },
+    ];
   }
 
   const skip = (Math.max(1, page) - 1) * limit;

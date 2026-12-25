@@ -6,8 +6,14 @@ const CostConfig = require("../models/CostConfig");
 async function getOrCreateCostConfig() {
   let config = await CostConfig.findOne({ key: "global" });
   if (!config) {
-    config = await CostConfig.create({ key: "global" });
-  } else if (config.liquids?.recipes?.size50ml?.oilMl === 15) {
+    // An upsert, because the admin page asks for this from several requests at once.
+    config = await CostConfig.findOneAndUpdate(
+      { key: "global" },
+      { $setOnInsert: { key: "global" } },
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+    );
+  }
+  if (config.liquids?.recipes?.size50ml?.oilMl === 15) {
     config.liquids.recipes.size50ml.oilMl = 12.5;
     if (config.liquids.recipes.size50ml.alcoholMl === 35) {
       config.liquids.recipes.size50ml.alcoholMl = 37.5;

@@ -2,7 +2,7 @@ const orderRepository = require("../repositories/orderRepository");
 const productRepository = require("../repositories/productRepository");
 const cartRepository = require("../repositories/cartRepository");
 const userRepository = require("../repositories/userRepository");
-const PromoCode = require("../models/PromoCode");
+const Cart = require("../models/Cart");
 const Visit = require("../models/Visit");
 const ApiError = require("../utils/ApiError");
 const loyaltyService = require("./loyaltyService");
@@ -11,9 +11,8 @@ const {
   sendNewOrderNotificationEmail,
   sendOrderStatusEmail,
 } = require("./emailService");
-const { deleteCache } = require("../utils/cache");
+const { deleteCache, invalidatePattern } = require("../utils/cache");
 const {
-  normalizePromoCode,
   getProductPriceForSize,
   getPromoIfValid,
   hasUsedPromo,
@@ -53,11 +52,35 @@ const normalizeOrderOwner = (ownerArg) => {
   throw new ApiError(400, "Missing user or visitor identifier for order");
 };
 
+const GUEST_LOCK_TTL_MS = 60_000;
+
+/** One checkout per guest cart at a time, so parallel requests cannot order the same cart twice. */
+const withGuestCartLock = async (visitorId, fn) => {
+  if (!isPersonalVisitorId(visitorId)) return fn();
+  const lockedAt = new Date();
+  const locked = await Cart.findOneAndUpdate(
+    {
+      visitorId,
+      $or: [{ checkoutLockedAt: null }, { checkoutLockedAt: { $lt: new Date(lockedAt - GUEST_LOCK_TTL_MS) } }],
+    },
+    { $set: { checkoutLockedAt: lockedAt } }
+  );
+  // No cart at all falls through to the order code, which reports it properly.
+  if (!locked && (await Cart.exists({ visitorId }))) {
+    throw new ApiError(409, "Your order is already being placed. Please wait a moment.");
+  }
+  try {
+    return await fn();
+  } finally {
+    await Cart.updateOne({ visitorId, checkoutLockedAt: lockedAt }, { $set: { checkoutLockedAt: null } });
+  }
+};
+
 const createOrderFromCart = async (ownerArg, address, customerEmail = "", rewardId = "", rewardPicks = []) => {
-  const { userId } = normalizeOrderOwner(ownerArg);
+  const { userId, visitorId } = normalizeOrderOwner(ownerArg);
   const place = () => placeOrder(ownerArg, address, customerEmail, rewardId, rewardPicks);
   // Points and promo codes can each be spent once, so a customer places one order at a time.
-  return userId ? loyaltyService.withLoyaltyLock(userId, place) : place();
+  return userId ? loyaltyService.withLoyaltyLock(userId, place) : withGuestCartLock(visitorId, place);
 };
 
 const placeOrder = async (ownerArg, rawAddress, customerEmail, rewardId, rewardPicks) => {
@@ -195,12 +218,13 @@ const placeOrder = async (ownerArg, rawAddress, customerEmail, rewardId, rewardP
 
   if (user) {
     await cartRepository.upsertByUserId(owner.userId, [], "");
-    await deleteCache(`cart:user:${owner.userId}`);
   }
   if (owner.visitorId) {
     await cartRepository.upsertByOwner({ visitorId: owner.visitorId }, [], "");
-    await deleteCache(`cart:guest:${owner.visitorId}`);
   }
+
+  await deleteCache("admin:orders:all");
+  await deleteCache("admin:dashboard:summary");
 
   // Track order completion milestone for buying funnel analytics
   Visit.create({
@@ -285,6 +309,7 @@ const returnStock = async (entries) => {
   for (const [id, quantity] of entries) {
     await productRepository.updateProduct(id, { $inc: { stock: quantity } });
   }
+  await invalidatePattern("products:*");
 };
 
 const restoreOrderStock = (order) => returnStock(stockByProduct(order));
@@ -301,6 +326,7 @@ const reserveOrderStock = async (order) => {
       }
       taken.push(entry);
     }
+    await invalidatePattern("products:*");
   } catch (error) {
     await returnStock(taken);
     throw error;
@@ -431,5 +457,6 @@ module.exports = {
   getAllOrders,
   updateOrderStatus,
   cancelOrder,
+  reserveOrderStock,
   restoreOrderStock,
 };

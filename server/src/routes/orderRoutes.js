@@ -1,7 +1,6 @@
 const express = require("express");
 const orderController = require("../controllers/orderController");
 const authMiddleware = require("../middleware/authMiddleware");
-const optionalAuthMiddleware = require("../middleware/optionalAuthMiddleware");
 
 const { rateLimit } = require("../middleware/rateLimit");
 
@@ -13,6 +12,6 @@ const guestOrMember = (req, res, next) => (req.headers.authorization ? authMiddl
 router.post("/", rateLimit({ max: 30, windowMs: 60 * 60 * 1000 }), guestOrMember, orderController.createOrder);
 router.get("/my-orders", authMiddleware, orderController.getMyOrders);
 router.post("/:id/cancel", authMiddleware, orderController.cancelOrder);
-router.get("/:id", optionalAuthMiddleware, orderController.getOrderById);
+router.get("/:id", guestOrMember, orderController.getOrderById);
 
 module.exports = router;

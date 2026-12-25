@@ -54,8 +54,7 @@ function rotateIfNeeded(filePath) {
     if (fs.existsSync(filePath)) {
       const stats = fs.statSync(filePath);
       if (stats.size > MAX_LOG_FILE_SIZE) {
-        const backupPath = `${filePath}.${Date.now()}.bak`;
-        fs.renameSync(filePath, backupPath);
+        fs.renameSync(filePath, `${filePath}.bak`);
       }
     }
   } catch (err) {
@@ -162,7 +161,7 @@ function log(level, message, meta = {}) {
     console.log(`${consolePrefix} ${message}`);
   }
 
-  // 2. Structured File Logging (JSON Lines)
+  // 2. Structured File Logging (JSON Lines), for development. Heroku deletes these files on every restart.
   const logEntry = {
     timestamp,
     level,
@@ -179,8 +178,8 @@ function log(level, message, meta = {}) {
   };
 
   const line = JSON.stringify(logEntry);
-  writeToFile(COMBINED_LOG_PATH, line);
-  if (level === "error") {
+  if (process.env.NODE_ENV !== "production") writeToFile(COMBINED_LOG_PATH, line);
+  if (level === "error" && process.env.NODE_ENV !== "production") {
     writeToFile(ERROR_LOG_PATH, line);
   }
 

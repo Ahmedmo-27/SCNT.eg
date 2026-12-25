@@ -27,7 +27,7 @@ async function syncUnderlyingPromoCode(campaign) {
       $set: {
         code,
         discountType: campaign.discountType || "PERCENTAGE",
-        discountValue: Number(campaign.discountValue) || 10,
+        discountValue: campaign.discountValue,
         minSubtotal: Number(campaign.minSubtotal) || 0,
         startsAt: campaign.startsAt || null,
         expiresAt: campaign.expiresAt || null,
@@ -39,6 +39,13 @@ async function syncUnderlyingPromoCode(campaign) {
   );
 
   // Invalidate promo codes cache
+  await deleteCache("admin:promoCodes:all");
+}
+
+/** Stops a code once no campaign uses it, so ended campaigns do not keep giving the discount. */
+async function deactivateUnusedPromoCode(code) {
+  if (!code || (await PromotionCampaign.exists({ promoCode: code }))) return;
+  await PromoCode.updateOne({ code }, { $set: { isActive: false } });
   await deleteCache("admin:promoCodes:all");
 }
 
@@ -283,7 +290,7 @@ const adminCreateCampaign = asyncHandler(async (req, res) => {
     ctaText: ctaText || { en: "Claim Discount", ar: "احصل على الخصم" },
     promoCode: String(promoCode).trim().toUpperCase(),
     discountType: discountType === "FIXED" ? "FIXED" : "PERCENTAGE",
-    discountValue: Number(discountValue) || 10,
+    discountValue: discountValue === undefined || discountValue === "" ? 10 : Number(discountValue),
     minSubtotal: Number(minSubtotal) || 0,
     startsAt: startsAt ? new Date(startsAt) : null,
     expiresAt: expiresAt ? new Date(expiresAt) : null,
@@ -325,6 +332,7 @@ const adminUpdateCampaign = asyncHandler(async (req, res) => {
     updateData.expiresAt = new Date(updateData.expiresAt);
   }
 
+  const previous = await PromotionCampaign.findById(id).select("promoCode");
   const campaign = await PromotionCampaign.findByIdAndUpdate(
     id,
     { $set: updateData },
@@ -337,6 +345,7 @@ const adminUpdateCampaign = asyncHandler(async (req, res) => {
 
   // Keep PromoCode collection in sync
   await syncUnderlyingPromoCode(campaign);
+  await deactivateUnusedPromoCode(previous?.promoCode);
   await deleteCache(ACTIVE_PROMO_CACHE_KEY);
 
   await recordAuditAction(req, {
@@ -360,6 +369,7 @@ const adminDeleteCampaign = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Promotion campaign not found.");
   }
 
+  await deactivateUnusedPromoCode(deleted.promoCode);
   await deleteCache(ACTIVE_PROMO_CACHE_KEY);
 
   await recordAuditAction(req, {

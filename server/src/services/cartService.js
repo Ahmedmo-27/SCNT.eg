@@ -3,7 +3,6 @@ const cartRepository = require("../repositories/cartRepository");
 const productRepository = require("../repositories/productRepository");
 const PromoCode = require("../models/PromoCode");
 const ApiError = require("../utils/ApiError");
-const { getCache, setCache, deleteCache } = require("../utils/cache");
 const {
   normalizePromoCode,
   getItemProductId,
@@ -30,12 +29,6 @@ const normalizeOwner = (ownerArg) => {
   throw new ApiError(400, "Missing user or visitor identifier for cart");
 };
 
-const getCacheKey = (owner) => {
-  if (owner?.userId) return `cart:user:${owner.userId}`;
-  if (owner?.visitorId) return `cart:guest:${owner.visitorId}`;
-  return null;
-};
-
 const ensureProductExists = async (productId) => {
   if (!mongoose.isValidObjectId(productId)) {
     throw new ApiError(400, "Invalid product id");
@@ -44,17 +37,24 @@ const ensureProductExists = async (productId) => {
   if (!product) throw new ApiError(404, "Product not found");
 };
 
+const requireWholeQuantity = (quantity) => {
+  if (!Number.isInteger(quantity)) throw new ApiError(400, "Quantity must be a whole number");
+};
+
 const formatMoney = (value) => {
   const n = Number(value || 0);
   if (!Number.isFinite(n)) return "0";
   return n.toFixed(0);
 };
 
-const buildCartResponse = async (owner, items, promoCode) => {
+const buildCartResponse = async (owner, storedItems, promoCode) => {
   const normOwner = normalizeOwner(owner);
-  const productIds = items.map((item) => getItemProductId(item)).filter(Boolean);
+  const productIds = storedItems.map((item) => getItemProductId(item)).filter(Boolean);
   const products = productIds.length > 0 ? await productRepository.findByIds(productIds) : [];
   const productMap = new Map(products.map((product) => [product._id.toString(), product]));
+
+  // A product deleted from the shop leaves its line behind, and that line would block checkout.
+  const items = storedItems.filter((item) => productMap.has(getItemProductId(item)));
 
   const subtotal = items.reduce((sum, item) => {
     const productId = getItemProductId(item);
@@ -124,34 +124,20 @@ const buildCartResponse = async (owner, items, promoCode) => {
 
 const getCart = async (ownerArg) => {
   const owner = normalizeOwner(ownerArg);
-  const cacheKey = getCacheKey(owner);
-
-  if (cacheKey) {
-    const cachedCart = await getCache(cacheKey);
-    if (cachedCart) {
-      return cachedCart;
-    }
-  }
-
   const cart = await cartRepository.findByOwner(owner);
-  if (!cart) {
-    const response = await buildCartResponse(owner, [], "");
-    if (cacheKey) await setCache(cacheKey, response, 1800);
-    return response;
-  }
+  if (!cart) return buildCartResponse(owner, [], "");
 
-  const response = await buildCartResponse(owner, cart.items || [], cart.promoCode || "");
-  if ((cart.promoCode || "") !== response.promoCode) {
-    await cartRepository.upsertByOwner(owner, cart.items || [], response.promoCode);
+  const response = await buildCartResponse(owner, cart.items, cart.promoCode);
+  if (cart.promoCode !== response.promoCode || cart.items.length !== response.items.length) {
+    await cartRepository.upsertByOwner(owner, response.items, response.promoCode);
   }
-
-  if (cacheKey) await setCache(cacheKey, response, 1800);
   return response;
 };
 
 const addItem = async (ownerArg, productId, quantity = 1, size = "100ml") => {
   const owner = normalizeOwner(ownerArg);
   if (quantity <= 0) throw new ApiError(400, "Quantity must be greater than 0");
+  requireWholeQuantity(quantity);
   await ensureProductExists(productId);
 
   const cart = (await cartRepository.findRawByOwner(owner)) || { items: [], promoCode: "" };
@@ -168,9 +154,6 @@ const addItem = async (ownerArg, productId, quantity = 1, size = "100ml") => {
 
   await cartRepository.upsertByOwner(owner, cart.items, cart.promoCode || "");
 
-  const cacheKey = getCacheKey(owner);
-  if (cacheKey) await deleteCache(cacheKey);
-
   return getCart(owner);
 };
 
@@ -186,15 +169,13 @@ const removeItem = async (ownerArg, productId, size) => {
 
   await cartRepository.upsertByOwner(owner, filtered, cart.promoCode || "");
 
-  const cacheKey = getCacheKey(owner);
-  if (cacheKey) await deleteCache(cacheKey);
-
   return getCart(owner);
 };
 
 const updateItem = async (ownerArg, productId, quantity, size = "100ml") => {
   const owner = normalizeOwner(ownerArg);
   if (quantity < 0) throw new ApiError(400, "Quantity cannot be negative");
+  requireWholeQuantity(quantity);
 
   const cart = (await cartRepository.findRawByOwner(owner)) || { items: [], promoCode: "" };
   const normSize = String(size || "100ml").trim();
@@ -213,9 +194,6 @@ const updateItem = async (ownerArg, productId, quantity, size = "100ml") => {
   }
 
   await cartRepository.upsertByOwner(owner, cart.items, cart.promoCode || "");
-
-  const cacheKey = getCacheKey(owner);
-  if (cacheKey) await deleteCache(cacheKey);
 
   return getCart(owner);
 };
@@ -238,14 +216,11 @@ const replaceItems = async (ownerArg, lines) => {
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new ApiError(400, "Quantity must be greater than 0");
     }
-    await ensureProductExists(productId);
+    requireWholeQuantity(quantity);
     normalizedItems.push({ product: productId, size, quantity });
   }
 
   await cartRepository.upsertByOwner(owner, normalizedItems, cart.promoCode || "");
-
-  const cacheKey = getCacheKey(owner);
-  if (cacheKey) await deleteCache(cacheKey);
 
   return getCart(owner);
 };
@@ -298,9 +273,6 @@ const applyPromoCode = async (ownerArg, code) => {
 
   await cartRepository.upsertByOwner(owner, cart.items, normalized);
 
-  const cacheKey = getCacheKey(owner);
-  if (cacheKey) await deleteCache(cacheKey);
-
   return getCart(owner);
 };
 
@@ -308,9 +280,6 @@ const removePromoCode = async (ownerArg) => {
   const owner = normalizeOwner(ownerArg);
   const cart = (await cartRepository.findRawByOwner(owner)) || { items: [], promoCode: "" };
   await cartRepository.upsertByOwner(owner, cart.items, "");
-
-  const cacheKey = getCacheKey(owner);
-  if (cacheKey) await deleteCache(cacheKey);
 
   return getCart(owner);
 };
@@ -322,9 +291,6 @@ const env = require("../config/env");
 const clearCart = async (ownerArg) => {
   const owner = normalizeOwner(ownerArg);
   await cartRepository.upsertByOwner(owner, [], "");
-
-  const cacheKey = getCacheKey(owner);
-  if (cacheKey) await deleteCache(cacheKey);
 };
 
 const updateContact = async (ownerArg, contactData) => {
@@ -356,9 +322,6 @@ const restoreCart = async (ownerArg, sourceCartId) => {
   }
 
   await cartRepository.upsertByOwner(owner, sourceCart.items, sourceCart.promoCode || "");
-  const cacheKey = getCacheKey(owner);
-  if (cacheKey) await deleteCache(cacheKey);
-
   return getCart(owner);
 };
 

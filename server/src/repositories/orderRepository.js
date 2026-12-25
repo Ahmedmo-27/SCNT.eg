@@ -37,7 +37,9 @@ const findByUserId = async (userId) => {
   return populatedUser?.orders || [];
 };
 
-const findById = (id) => Order.findById(id).populate("items.product user");
+// The whole account would carry the password hash into API replies.
+const ORDER_REFS = [{ path: "items.product" }, { path: "user", select: "full_name email" }];
+const findById = (id) => Order.findById(id).populate(ORDER_REFS);
 const userHasOrder = async (userId, orderId) => {
   let user = await User.findById(userId).select("orders");
   user = await ensureUserOrdersLinked(user);
@@ -45,7 +47,7 @@ const userHasOrder = async (userId, orderId) => {
   return user.orders.some((id) => id.toString() === orderId.toString());
 };
 
-const findAll = () => Order.find({}).populate("items.product user").sort({ createdAt: -1 });
+const findAll = () => Order.find({}).populate(ORDER_REFS).sort({ createdAt: -1 });
 
 const TRACKING_STEPS = ["CONFIRMED", "SHIPPED", "DELIVERED"];
 /** Dates the new step and clears later ones, so moving an order back also moves its timeline back.

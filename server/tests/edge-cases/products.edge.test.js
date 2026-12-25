@@ -28,7 +28,7 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
   });
 
   describe("Negative and Invalid Numeric Boundaries", () => {
-    it("rejects product creation with negative price and documents 500 status code defect", async () => {
+    it("rejects product creation with negative price", async () => {
       const payload = {
         name: "Negative Price Fragrance",
         slug: `neg-price-${Date.now()}`,
@@ -44,8 +44,7 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(res.body.success).toBe(false);
 
-      // Defect Audit: Mongoose ValidationError bubbles to errorHandler without err.statusCode, defaulting to 500
-      expect(res.status).toBe(500);
+      expect(res.status).toBe(400);
       expect(res.body.message).toMatch(/validation failed|price/i);
 
       // Verify product was not created in database
@@ -53,7 +52,7 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
       expect(check).toBeNull();
     });
 
-    it("rejects product creation with negative stock and documents 500 status code defect", async () => {
+    it("rejects product creation with negative stock", async () => {
       const payload = {
         name: "Negative Stock Fragrance",
         slug: `neg-stock-${Date.now()}`,
@@ -68,8 +67,7 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(res.body.success).toBe(false);
 
-      // Defect Audit: Defaults to 500 due to unhandled Mongoose ValidationError
-      expect(res.status).toBe(500);
+      expect(res.status).toBe(400);
       expect(res.body.message).toMatch(/validation failed|stock/i);
 
       const check = await Product.findOne({ slug: payload.slug });
@@ -78,7 +76,7 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
   });
 
   describe("Unique Index Collisions (Duplicate Slug & inspired_from)", () => {
-    it("rejects product creation with duplicate slug and documents E11000 500 error defect", async () => {
+    it("rejects product creation with duplicate slug", async () => {
       const payload = {
         name: "Duplicate Slug Fragrance",
         slug: seededProduct.slug, // Already exists
@@ -93,12 +91,11 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(res.body.success).toBe(false);
 
-      // Defect Audit: MongoDB E11000 duplicate key error is unhandled in controller and returns 500 instead of 409
-      expect(res.status).toBe(500);
-      expect(res.body.message).toMatch(/duplicate key|E11000/i);
+      expect(res.status).toBe(409);
+      expect(res.body.message).toMatch(/already in use/i);
     });
 
-    it("rejects product creation with duplicate inspired_from and documents E11000 500 error defect", async () => {
+    it("rejects product creation with duplicate inspired_from", async () => {
       const payload = {
         name: "Duplicate Inspired Fragrance",
         slug: `unique-slug-${Date.now()}`,
@@ -113,9 +110,8 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(res.body.success).toBe(false);
 
-      // Defect Audit: Returns 500 instead of 409
-      expect(res.status).toBe(500);
-      expect(res.body.message).toMatch(/duplicate key|E11000/i);
+      expect(res.status).toBe(409);
+      expect(res.body.message).toMatch(/already in use/i);
     });
   });
 
@@ -131,7 +127,7 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
 
       const res = await testClient.post("/api/products", payload, adminAuth.headers);
 
-      expect(res.status).toBe(500); // Defect Audit: Mongoose validation error
+      expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/name.*required/i);
     });
@@ -147,9 +143,9 @@ describe("Products Defensive Boundary & Defect Audit Edge-Case Suite", () => {
 
       const res = await testClient.post("/api/products", payload, adminAuth.headers);
 
-      expect(res.status).toBe(500); // Defect Audit: CastError on ObjectId
+      expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
-      expect(res.body.message).toMatch(/Cast to ObjectId failed/i);
+      expect(res.body.message).toMatch(/invalid SCNTcollection/i);
     });
   });
 

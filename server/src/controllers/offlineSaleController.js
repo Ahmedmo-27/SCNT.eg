@@ -1,9 +1,11 @@
 const asyncHandler = require("../utils/asyncHandler");
 const { successResponse } = require("../utils/apiResponse");
+const { escapeRegex } = require("../utils/searchText");
 const ApiError = require("../utils/ApiError");
 const OfflineSale = require("../models/OfflineSale");
 const Product = require("../models/Product");
 const { findMemberIdByEmail } = require("../services/loyaltyService");
+const { reserveOrderStock, restoreOrderStock } = require("../services/orderService");
 const { deleteCache, invalidatePattern } = require("../utils/cache");
 const { recordAuditAction } = require("../utils/auditLogger");
 const {
@@ -24,6 +26,28 @@ function generateReceiptNumber() {
   const day = String(d.getDate()).padStart(2, "0");
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
   return `OFF-${year}${month}${day}-${randomSuffix}`;
+}
+
+/** Bottles this sale took out of stock. */
+const takenItems = (sale) => {
+  if (!sale.deductedStock) return [];
+  return sale.stockTaken?.length ? sale.stockTaken : sale.items;
+};
+
+/** Bottles an edit still has to take from stock, and bottles it gives back. */
+function stockChange(oldItems, newItems) {
+  const totals = new Map();
+  const add = (item, sign) => {
+    const id = item.product.toString();
+    totals.set(id, (totals.get(id) || 0) + sign * item.quantity);
+  };
+  newItems.forEach((item) => add(item, 1));
+  oldItems.forEach((item) => add(item, -1));
+  const lines = [...totals].map(([product, quantity]) => ({ product, quantity }));
+  return {
+    take: { items: lines.filter((l) => l.quantity > 0) },
+    giveBack: { items: lines.filter((l) => l.quantity < 0).map((l) => ({ ...l, quantity: -l.quantity })) },
+  };
 }
 
 /**
@@ -92,7 +116,7 @@ const listOfflineSales = asyncHandler(async (req, res) => {
   }
 
   if (req.query.search) {
-    const searchRegex = new RegExp(String(req.query.search).trim(), "i");
+    const searchRegex = new RegExp(escapeRegex(String(req.query.search).trim()), "i");
     query.$or = [
       { receiptNumber: searchRegex },
       { "customer.fullName": searchRegex },
@@ -307,55 +331,35 @@ const createOfflineSale = asyncHandler(async (req, res) => {
     existing = await OfflineSale.findOne({ receiptNumber });
   }
 
-  // Deduct stock if requested
-  if (deductStock) {
-    for (const item of processedItems) {
-      // Read again for each line: both sizes of one scent take from the same stock.
-      const product = await Product.findById(item.product);
-      if (product) {
-        const newStock = Math.max(0, (product.stock || 0) - item.quantity);
-        const updateQuery = { stock: newStock };
+  if (deductStock) await reserveOrderStock({ items: processedItems });
 
-        if (Array.isArray(product.sizes) && product.sizes.length > 0) {
-          updateQuery.sizes = product.sizes.map((s) => {
-            if (s.size === item.size) {
-              const currentSizeStock = Number(s.stock) || 0;
-              return {
-                size: s.size,
-                price: s.price,
-                stock: Math.max(0, currentSizeStock - item.quantity),
-              };
-            }
-            return s;
-          });
-        }
-
-        await Product.findByIdAndUpdate(product._id, updateQuery);
-      }
-    }
+  let offlineSale;
+  try {
+    offlineSale = await OfflineSale.create({
+      receiptNumber,
+      items: processedItems,
+      subtotal,
+      discount: numDiscount,
+      total,
+      paymentMethod,
+      paymentStatus,
+      channel,
+      location: location.trim(),
+      customer: {
+        fullName: (customer.fullName || "Walk-in Customer").trim(),
+        phone: (customer.phone || "").trim(),
+        email: (customer.email || "").trim(),
+      },
+      user: await findMemberIdByEmail(customer.email),
+      notes: (notes || "").trim(),
+      saleDate: saleDate ? new Date(saleDate) : new Date(),
+      deductedStock: Boolean(deductStock),
+      recordedBy: req.user?.userId || null,
+    });
+  } catch (error) {
+    if (deductStock) await restoreOrderStock({ items: processedItems });
+    throw error;
   }
-
-  const offlineSale = await OfflineSale.create({
-    receiptNumber,
-    items: processedItems,
-    subtotal,
-    discount: numDiscount,
-    total,
-    paymentMethod,
-    paymentStatus,
-    channel,
-    location: location.trim(),
-    customer: {
-      fullName: (customer.fullName || "Walk-in Customer").trim(),
-      phone: (customer.phone || "").trim(),
-      email: (customer.email || "").trim(),
-    },
-    user: await findMemberIdByEmail(customer.email),
-    notes: (notes || "").trim(),
-    saleDate: saleDate ? new Date(saleDate) : new Date(),
-    deductedStock: Boolean(deductStock),
-    recordedBy: req.user?.userId || null,
-  });
 
   // Clear dashboard and order caches
   await deleteCache("admin:dashboard:summary");
@@ -419,6 +423,7 @@ const updateOfflineSale = asyncHandler(async (req, res) => {
   } = req.body;
 
   const updateData = {};
+  let stock = null;
 
   if (notes !== undefined) updateData.notes = String(notes).trim();
   if (paymentStatus) updateData.paymentStatus = paymentStatus;
@@ -503,50 +508,11 @@ const updateOfflineSale = asyncHandler(async (req, res) => {
     // If stock adjustment is requested or the sale previously deducted stock
     const shouldSyncStock = adjustStock === true || (adjustStock !== false && existingSale.deductedStock);
     if (shouldSyncStock) {
-      // 1. Restore previous stock from existing items
-      for (const oldItem of existingSale.items) {
-        const product = await Product.findById(oldItem.product);
-        if (product) {
-          const updateQuery = { $inc: { stock: oldItem.quantity } };
-          if (Array.isArray(product.sizes) && product.sizes.length > 0) {
-            updateQuery.sizes = product.sizes.map((s) => {
-              if (s.size === oldItem.size) {
-                return {
-                  size: s.size,
-                  price: s.price,
-                  stock: (Number(s.stock) || 0) + oldItem.quantity,
-                };
-              }
-              return s;
-            });
-          }
-          await Product.findByIdAndUpdate(product._id, updateQuery);
-        }
-      }
-
-      // 2. Deduct new stock for updated items
-      for (const newItem of processedItems) {
-        const product = await Product.findById(newItem.product);
-        if (product) {
-          const newStock = Math.max(0, (product.stock || 0) - newItem.quantity);
-          const updateQuery = { stock: newStock };
-          if (Array.isArray(product.sizes) && product.sizes.length > 0) {
-            updateQuery.sizes = product.sizes.map((s) => {
-              if (s.size === newItem.size) {
-                const currentSizeStock = Number(s.stock) || 0;
-                return {
-                  size: s.size,
-                  price: s.price,
-                  stock: Math.max(0, currentSizeStock - newItem.quantity),
-                };
-              }
-              return s;
-            });
-          }
-          await Product.findByIdAndUpdate(product._id, updateQuery);
-        }
-      }
+      stock = stockChange(takenItems(existingSale), processedItems);
       updateData.deductedStock = true;
+      updateData.stockTaken = [];
+    } else {
+      updateData.stockTaken = takenItems(existingSale).map(({ product, quantity }) => ({ product, quantity }));
     }
 
     updateData.items = processedItems;
@@ -559,9 +525,23 @@ const updateOfflineSale = asyncHandler(async (req, res) => {
     updateData.total = Math.max(0, (existingSale.subtotal || 0) - numDiscount);
   }
 
-  const updatedSale = await OfflineSale.findByIdAndUpdate(req.params.id, updateData, { new: true })
-    .populate("items.product", "name slug price sizes images coverImage clearBackground_Image")
-    .lean();
+  if (stock) await reserveOrderStock(stock.take);
+  let updatedSale;
+  try {
+    // Matching updatedAt stops two edits at once from both moving stock.
+    updatedSale = await OfflineSale.findOneAndUpdate(
+      { _id: existingSale._id, updatedAt: existingSale.updatedAt },
+      updateData,
+      { new: true }
+    )
+      .populate("items.product", "name slug price sizes images coverImage clearBackground_Image")
+      .lean();
+    if (!updatedSale) throw new ApiError(409, "This sale was just changed by someone else. Refresh and try again.");
+  } catch (error) {
+    if (stock) await restoreOrderStock(stock.take);
+    throw error;
+  }
+  if (stock) await restoreOrderStock(stock.giveBack);
 
   // Clear dashboard and order caches
   await deleteCache("admin:dashboard:summary");
@@ -582,7 +562,8 @@ const updateOfflineSale = asyncHandler(async (req, res) => {
  * Delete/Void an offline purchase with optional inventory stock restoration
  */
 const deleteOfflineSale = asyncHandler(async (req, res) => {
-  const sale = await OfflineSale.findById(req.params.id);
+  // Deleting first means two clicks cannot both give the bottles back.
+  const sale = await OfflineSale.findByIdAndDelete(req.params.id);
   if (!sale) {
     throw new ApiError(404, "Offline sale not found");
   }
@@ -592,29 +573,7 @@ const deleteOfflineSale = asyncHandler(async (req, res) => {
     req.query.restoreStock === true ||
     req.body?.restoreStock === true;
 
-  if (shouldRestoreStock && sale.deductedStock) {
-    for (const item of sale.items) {
-      const product = await Product.findById(item.product);
-      if (product) {
-        const updateQuery = { $inc: { stock: item.quantity } };
-        if (Array.isArray(product.sizes) && product.sizes.length > 0) {
-          updateQuery.sizes = product.sizes.map((s) => {
-            if (s.size === item.size) {
-              return {
-                size: s.size,
-                price: s.price,
-                stock: (Number(s.stock) || 0) + item.quantity,
-              };
-            }
-            return s;
-          });
-        }
-        await Product.findByIdAndUpdate(product._id, updateQuery);
-      }
-    }
-  }
-
-  await OfflineSale.findByIdAndDelete(req.params.id);
+  if (shouldRestoreStock) await restoreOrderStock({ items: takenItems(sale) });
 
   await deleteCache("admin:dashboard:summary");
   await invalidatePattern("admin:dashboard:*");

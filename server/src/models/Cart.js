@@ -29,6 +29,8 @@ const cartSchema = new mongoose.Schema(
     items: { type: [cartItemSchema], default: [] },
     promoCode: { type: String, default: "", uppercase: true, trim: true },
     contact: { type: guestContactSchema, default: () => ({}) },
+    // Held while a guest order is being placed
+    checkoutLockedAt: { type: Date, default: null },
     recoverySentAt: { type: Date, default: null },
     recoveryCount: { type: Number, default: 0 },
     lastActiveAt: { type: Date, default: Date.now },
