@@ -134,6 +134,9 @@ export type AdminProduct = {
   coverImage?: string
   clearBackground_Image?: string
   images?: string[]
+  topNotes?: string[]
+  heartNotes?: string[]
+  baseNotes?: string[]
   stock: number
   rating?: number
   reviews?: AdminReview[]
@@ -260,7 +263,7 @@ export function createAdminProduct(payload: Omit<AdminProduct, '_id'>): Promise<
   return apiPostDataAuthed<AdminProduct>('/products', payload)
 }
 
-export function updateAdminProduct(id: string, payload: Omit<AdminProduct, '_id'>): Promise<AdminProduct> {
+export function updateAdminProduct(id: string, payload: Partial<Omit<AdminProduct, '_id'>>): Promise<AdminProduct> {
   return apiPutDataAuthed<AdminProduct>(`/products/${id}`, payload)
 }
 

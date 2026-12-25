@@ -1,4 +1,4 @@
-import { apiGetDataAuthed, apiPostDataAuthed, apiPostOrderData } from './api'
+import { apiGetDataAuthed, apiPostDataAuthed, apiPostCartData } from './api'
 
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED'
 
@@ -56,7 +56,7 @@ export function createOrder(
   reward?: string,
   rewardPicks?: string[],
 ): Promise<UserOrder> {
-  return apiPostOrderData<UserOrder>('/orders', { address, customerEmail, reward, rewardPicks })
+  return apiPostCartData<UserOrder>('/orders', { address, customerEmail, reward, rewardPicks })
 }
 
 /** Cancels an order owned by the authenticated user (only if not yet shipped). */

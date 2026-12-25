@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button'
 import { GlobeIcon, CartIcon, TargetIcon, RulerIcon, CloseIcon } from '../components/icons'
 import { Card } from '../components/ui/Card'
 import { getStoredAuthToken } from '../lib/authStorage'
+import { changedProductFields, emptyProductForm, newProductPayload, toProductForm, type ProductForm } from '../lib/productForm'
 import { fetchProfile, type AuthUser } from '../services/authApi'
 import {
   createAdminCollection,
@@ -94,14 +95,6 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: 'mailing', label: 'Campaigns' },
 ]
 
-
-function toCsvList(input: string): string[] {
-  return input
-    .split(',')
-    .map((part) => part.trim())
-    .filter(Boolean)
-}
-
 function formatMoney(value: number): string {
   return new Intl.NumberFormat('en-EG', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 }).format(value || 0)
 }
@@ -115,40 +108,6 @@ function timeAgo(dateString: string): string {
   const hr = Math.floor(min / 60)
   if (hr < 24) return `${hr}h ago`
   return `${Math.floor(hr / 24)}d ago`
-}
-
-type ProductForm = {
-  name: string
-  slug: string
-  inspired_from: string
-  gender: 'male' | 'female'
-  collection: string
-  price: string
-  size: string
-  stock: string
-  images: string
-  coverImage: string
-  topNotes: string
-  heartNotes: string
-  baseNotes: string
-  description: string
-}
-
-const emptyProductForm: ProductForm = {
-  name: '',
-  slug: '',
-  inspired_from: '',
-  gender: 'male',
-  collection: '',
-  price: '',
-  size: '100ml',
-  stock: '0',
-  images: '',
-  coverImage: '',
-  topNotes: '',
-  heartNotes: '',
-  baseNotes: '',
-  description: '',
 }
 
 type CollectionForm = Omit<AdminCollection, '_id'>
@@ -231,7 +190,7 @@ const emptyPromoMailForm: PromoMailForm = {
   <li>Fresh fragrance drops</li>
   <li>Exclusive checkout offers</li>
 </ul>
-<p><a href="https://scnt.eg/shop">Shop now</a></p>`,
+<p><a href="https://www.scnt-eg.me/shop">Shop now</a></p>`,
   onlyVerified: true,
 }
 
@@ -251,7 +210,7 @@ export function AdminPage() {
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loyalty, setLoyalty] = useState<AdminLoyaltyOverview | null>(null)
 
-  const [editingProductId, setEditingProductId] = useState<string | null>(null)
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null)
   const [productForm, setProductForm] = useState<ProductForm>(emptyProductForm)
   const [editingCollectionId, setEditingCollectionId] = useState<string | null>(null)
   const [collectionForm, setCollectionForm] = useState<CollectionForm>(emptyCollectionForm)
@@ -352,28 +311,12 @@ export function AdminPage() {
   if (authStatus === 'denied') return <Navigate to="/profile" replace />
 
   const startEditProduct = (item: AdminProduct) => {
-    setEditingProductId(item._id)
-    const collectionId = typeof item.collection === 'string' ? item.collection : item.collection?._id ?? ''
-    setProductForm({
-      name: item.name,
-      slug: item.slug,
-      inspired_from: item.inspired_from,
-      gender: item.gender,
-      collection: collectionId,
-      price: String(item.price ?? 0),
-      size: item.size ?? '100ml',
-      stock: String(item.stock ?? 0),
-      images: '',
-      coverImage: item.coverImage || '',
-      topNotes: '',
-      heartNotes: '',
-      baseNotes: '',
-      description: item.description ?? '',
-    })
+    setEditingProduct(item)
+    setProductForm(toProductForm(item))
   }
 
   const resetProductForm = () => {
-    setEditingProductId(null)
+    setEditingProduct(null)
     setProductForm(emptyProductForm)
   }
 
@@ -382,30 +325,10 @@ export function AdminPage() {
     setBusy(true)
     setError(null)
     try {
-      const payload = {
-        name: productForm.name.trim(),
-        slug: productForm.slug.trim(),
-        inspired_from: productForm.inspired_from.trim(),
-        gender: productForm.gender,
-        collection: productForm.collection,
-        price: Number(productForm.price || 0),
-        size: productForm.size.trim(),
-        sizes: [
-          { size: '50ml', price: 500 },
-          { size: '100ml', price: Number(productForm.price || 750) },
-        ],
-        stock: Number(productForm.stock || 0),
-        images: toCsvList(productForm.images),
-        coverImage: productForm.coverImage.trim(),
-        topNotes: toCsvList(productForm.topNotes),
-        heartNotes: toCsvList(productForm.heartNotes),
-        baseNotes: toCsvList(productForm.baseNotes),
-        description: productForm.description.trim(),
-      }
-      if (editingProductId) {
-        await updateAdminProduct(editingProductId, payload)
+      if (editingProduct) {
+        await updateAdminProduct(editingProduct._id, changedProductFields(productForm, editingProduct))
       } else {
-        await createAdminProduct(payload)
+        await createAdminProduct(newProductPayload(productForm))
       }
       resetProductForm()
       await loadAll()
@@ -783,8 +706,8 @@ export function AdminPage() {
                 <input className="rounded-lg border border-scnt-border/80 bg-scnt-bg px-3 py-2 md:col-span-2" placeholder="Base notes (comma separated)" value={productForm.baseNotes} onChange={(e) => setProductForm((s) => ({ ...s, baseNotes: e.target.value }))} />
                 <textarea className="rounded-lg border border-scnt-border/80 bg-scnt-bg px-3 py-2 md:col-span-2" placeholder="Description" value={productForm.description} onChange={(e) => setProductForm((s) => ({ ...s, description: e.target.value }))} rows={3} />
                 <div className="flex gap-2 md:col-span-2">
-                  <Button type="submit" disabled={busy}>{editingProductId ? 'Update product' : 'Create product'}</Button>
-                  {editingProductId ? <Button variant="outline" onClick={resetProductForm} disabled={busy}>Cancel edit</Button> : null}
+                  <Button type="submit" disabled={busy}>{editingProduct ? 'Update product' : 'Create product'}</Button>
+                  {editingProduct ? <Button variant="outline" onClick={resetProductForm} disabled={busy}>Cancel edit</Button> : null}
                 </div>
               </form>
             </Card>

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { trackClientVisit } from '../../services/adminAnalyticsApi'
 import { startMarketing } from '../../lib/marketing'
 import { useI18n } from '../../i18n/I18nContext'
+import { stripLocale } from '../../i18n/localePath'
 import { getOrCreateVisitorId, getOrCreateSessionId } from '../../lib/visitorStorage'
 
 export function inferFunnelStage(pathname: string): 'browse' | 'product_view' | 'cart_view' | 'checkout_start' | 'order_placed' {
@@ -32,7 +33,7 @@ export function trackFunnelAction(
   try {
     const visitorId = getOrCreateVisitorId()
     const sessionId = getOrCreateSessionId()
-    const path = typeof window !== 'undefined' ? window.location.pathname : '/'
+    const path = typeof window !== 'undefined' ? stripLocale(window.location.pathname) : '/'
     const determinedStage = stage || inferFunnelStage(path)
 
     void trackClientVisit({

@@ -33,162 +33,31 @@ function errorMessageFromBody(body: unknown, fallback: string): string {
   return fallback
 }
 
-/** Raw GET — use for routes that do not return `{ data }` (e.g. /api/health). */
-export async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`)
-  const body = await parseBody(res)
-  if (!res.ok) throw new Error(errorMessageFromBody(body, res.statusText))
-  return body as T
+type RequestOptions = {
+  body?: unknown
+  /** required: refuse when signed out. optional: send the token if there is one. */
+  auth?: 'required' | 'optional'
+  /** Sends the guest ids that link a cart to this browser. */
+  visitor?: boolean
 }
 
-/** GET and unwrap `data` from the server's success envelope. */
-export async function apiGetData<T>(path: string): Promise<T> {
-  const body = await apiGet<ApiEnvelope<T>>(path)
-  if (!body || typeof body !== 'object' || !('success' in body)) {
-    throw new Error('Invalid API response')
-  }
-  if (!body.success) throw new Error(body.message)
-  return body.data
-}
+/** Sends a request and unwraps `data` from the server's envelope. Clears the stored token on 401. */
+async function request<T>(method: string, path: string, { body, auth, visitor }: RequestOptions = {}): Promise<T> {
+  const token = auth ? getStoredAuthToken() : null
+  if (auth === 'required' && !token) throw new Error('Not signed in')
 
-/** GET with Bearer token; clears stored token on 401. */
-export async function apiGetDataAuthed<T>(path: string): Promise<T> {
-  const token = getStoredAuthToken()
-  if (!token) throw new Error('Not signed in')
-
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  const parsed = await parseBody(res)
-  if (res.status === 401) clearStoredAuthToken()
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  const body = parsed as ApiEnvelope<T>
-  if (!body || typeof body !== 'object' || !('success' in body)) {
-    throw new Error('Invalid API response')
-  }
-  if (!body.success) throw new Error(body.message)
-  return body.data
-}
-
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const parsed = await parseBody(res)
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  return parsed as T
-}
-
-/** POST and unwrap `data` from the server's success envelope. */
-export async function apiPostData<T>(path: string, body: unknown): Promise<T> {
-  const envelope = await apiPost<ApiEnvelope<T>>(path, body)
-  if (!envelope || typeof envelope !== 'object' || !('success' in envelope)) {
-    throw new Error('Invalid API response')
-  }
-  if (!envelope.success) throw new Error(envelope.message)
-  return envelope.data
-}
-
-/** POST with Bearer token; clears stored token on 401. */
-export async function apiPostDataAuthed<T>(path: string, body: unknown): Promise<T> {
-  const token = getStoredAuthToken()
-  if (!token) throw new Error('Not signed in')
-
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(body),
-  })
-  const parsed = await parseBody(res)
-  if (res.status === 401) clearStoredAuthToken()
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  const envelope = parsed as ApiEnvelope<T>
-  if (!envelope || typeof envelope !== 'object' || !('success' in envelope)) {
-    throw new Error('Invalid API response')
-  }
-  if (!envelope.success) throw new Error(envelope.message)
-  return envelope.data
-}
-
-/**
- * POST with guest visitor headers (x-visitor-id, x-session-id).
- * Used for authentication (register, login) to seamlessly link & merge guest carts into user accounts.
- */
-export async function apiPostVisitorData<T>(path: string, body: unknown): Promise<T> {
-  const visitorId = getOrCreateVisitorId()
-  const sessionId = getOrCreateSessionId()
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'x-visitor-id': visitorId,
-    'x-session-id': sessionId,
-  }
-
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  })
-  const parsed = await parseBody(res)
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  const envelope = parsed as ApiEnvelope<T>
-  if (!envelope || typeof envelope !== 'object' || !('success' in envelope)) {
-    throw new Error('Invalid API response')
-  }
-  if (!envelope.success) throw new Error(envelope.message)
-  return envelope.data
-}
-
-/**
- * GET for Cart endpoints: supports both authenticated user and anonymous guest visitorId.
- */
-export async function apiGetCartData<T>(path: string): Promise<T> {
-  const token = getStoredAuthToken()
-  const visitorId = getOrCreateVisitorId()
-  const sessionId = getOrCreateSessionId()
-
-  const headers: Record<string, string> = {
-    'x-visitor-id': visitorId,
-    'x-session-id': sessionId,
-  }
+  const headers: Record<string, string> = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
-
-  const res = await fetch(`${API_BASE}${path}`, { headers })
-  const parsed = await parseBody(res)
-  if (res.status === 401 && token) clearStoredAuthToken()
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  const envelope = parsed as ApiEnvelope<T>
-  if (!envelope || typeof envelope !== 'object' || !('success' in envelope)) {
-    throw new Error('Invalid API response')
+  if (visitor) {
+    headers['x-visitor-id'] = getOrCreateVisitorId()
+    headers['x-session-id'] = getOrCreateSessionId()
   }
-  if (!envelope.success) throw new Error(envelope.message)
-  return envelope.data
-}
-
-/**
- * POST for Cart endpoints: supports both authenticated user and anonymous guest visitorId.
- */
-export async function apiPostCartData<T>(path: string, body: unknown): Promise<T> {
-  const token = getStoredAuthToken()
-  const visitorId = getOrCreateVisitorId()
-  const sessionId = getOrCreateSessionId()
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'x-visitor-id': visitorId,
-    'x-session-id': sessionId,
-  }
-  if (token) headers.Authorization = `Bearer ${token}`
 
   const res = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
+    method,
     headers,
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   })
   const parsed = await parseBody(res)
   if (res.status === 401 && token) clearStoredAuthToken()
@@ -201,102 +70,27 @@ export async function apiPostCartData<T>(path: string, body: unknown): Promise<T
   return envelope.data
 }
 
-/**
- * POST for Order endpoints: supports both authenticated user and anonymous guest visitorId.
- */
-export async function apiPostOrderData<T>(path: string, body: unknown): Promise<T> {
-  return apiPostCartData<T>(path, body)
-}
+export const apiGetData = <T>(path: string) => request<T>('GET', path)
+export const apiPostData = <T>(path: string, body: unknown) => request<T>('POST', path, { body })
 
-/** PATCH with Bearer token; clears stored token on 401. */
-export async function apiPatchDataAuthed<T>(path: string, body: unknown): Promise<T> {
-  const token = getStoredAuthToken()
-  if (!token) throw new Error('Not signed in')
+export const apiGetDataAuthed = <T>(path: string) => request<T>('GET', path, { auth: 'required' })
+export const apiPostDataAuthed = <T>(path: string, body: unknown) =>
+  request<T>('POST', path, { body, auth: 'required' })
+export const apiPatchDataAuthed = <T>(path: string, body: unknown) =>
+  request<T>('PATCH', path, { body, auth: 'required' })
+export const apiPutDataAuthed = <T>(path: string, body: unknown) => request<T>('PUT', path, { body, auth: 'required' })
+export const apiDeleteDataAuthed = <T>(path: string) => request<T>('DELETE', path, { auth: 'required' })
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(body),
-  })
-  const parsed = await parseBody(res)
-  if (res.status === 401) clearStoredAuthToken()
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  const envelope = parsed as ApiEnvelope<T>
-  if (!envelope || typeof envelope !== 'object' || !('success' in envelope)) {
-    throw new Error('Invalid API response')
-  }
-  if (!envelope.success) throw new Error(envelope.message)
-  return envelope.data
-}
+/** Register and login: the guest ids let the server move the guest cart into the account. */
+export const apiPostVisitorData = <T>(path: string, body: unknown) => request<T>('POST', path, { body, visitor: true })
 
-/** PUT with Bearer token; clears stored token on 401. */
-export async function apiPutDataAuthed<T>(path: string, body: unknown): Promise<T> {
-  const token = getStoredAuthToken()
-  if (!token) throw new Error('Not signed in')
-
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(body),
-  })
-  const parsed = await parseBody(res)
-  if (res.status === 401) clearStoredAuthToken()
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  const envelope = parsed as ApiEnvelope<T>
-  if (!envelope || typeof envelope !== 'object' || !('success' in envelope)) {
-    throw new Error('Invalid API response')
-  }
-  if (!envelope.success) throw new Error(envelope.message)
-  return envelope.data
-}
-
-/** DELETE with Bearer token; clears stored token on 401. */
-export async function apiDeleteDataAuthed<T>(path: string): Promise<T> {
-  const token = getStoredAuthToken()
-  if (!token) throw new Error('Not signed in')
-
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  const parsed = await parseBody(res)
-  if (res.status === 401) clearStoredAuthToken()
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  const envelope = parsed as ApiEnvelope<T>
-  if (!envelope || typeof envelope !== 'object' || !('success' in envelope)) {
-    throw new Error('Invalid API response')
-  }
-  if (!envelope.success) throw new Error(envelope.message)
-  return envelope.data
-}
-
-/** Submit a review for a product (guest or authenticated) */
-export async function submitReview(productId: string, data: { rating: number; review: string }): Promise<unknown> {
-  return apiPutDataAuthed(`/products/${productId}/review`, data)
-}
+/** Cart and orders: work for members and guests. */
+export const apiGetCartData = <T>(path: string) => request<T>('GET', path, { auth: 'optional', visitor: true })
+export const apiPostCartData = <T>(path: string, body: unknown) =>
+  request<T>('POST', path, { body, auth: 'optional', visitor: true })
 
 /** Submit a review as a guest (no authentication required) */
-export async function submitReviewAsGuest(
+export const submitReviewAsGuest = (
   productId: string,
-  data: { rating: number; review: string; guestName: string }
-): Promise<unknown> {
-  const res = await fetch(`${API_BASE}/products/${productId}/review`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  const parsed = await parseBody(res)
-  if (!res.ok) throw new Error(errorMessageFromBody(parsed, res.statusText))
-  const envelope = parsed as ApiEnvelope<unknown>
-  if (!envelope || typeof envelope !== 'object' || !('success' in envelope)) {
-    throw new Error('Invalid API response')
-  }
-  if (!envelope.success) throw new Error(envelope.message)
-  return envelope.data
-}
+  data: { rating: number; review: string; guestName: string },
+): Promise<unknown> => request('PUT', `/products/${productId}/review`, { body: data })
