@@ -284,9 +284,19 @@ export function CheckoutPage() {
     setSubmitting(true)
 
     try {
-      await replaceServerCart(
+      const saved = await replaceServerCart(
         items.map((i) => ({ productId: i.productId, quantity: i.quantity, size: i.size || '100ml' })),
       )
+      // Prices or products can change while the page is open. Show the new total before taking the order.
+      if (Math.abs(saved.summary.subtotal - subtotal) > 0.01 || Math.abs(saved.summary.discount - promoDiscount) > 0.01) {
+        hydrateFromServer({
+          items: (saved.lines ?? []).map((line) => ({ ...line, size: line.size || '100ml', price: line.unitPrice })),
+          promo: saved.appliedPromo,
+          summary: saved.summary,
+        })
+        setError(t('checkout.errChanged'))
+        return
+      }
 
       const matcherNotes = items
         .filter((i) => i.metadata?.primary_tester_vial)

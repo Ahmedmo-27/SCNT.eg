@@ -328,6 +328,7 @@ export function ReviewPage() {
                   <input
                     type="text"
                     required
+                    maxLength={80}
                     value={guestName}
                     onChange={(e) => {
                       setGuestName(e.target.value)
@@ -389,6 +390,7 @@ export function ReviewPage() {
                   </div>
                   <textarea
                     required
+                    maxLength={2000}
                     value={review}
                     onChange={(e) => {
                       setReview(e.target.value)

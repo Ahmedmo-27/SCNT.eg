@@ -20,6 +20,8 @@ const products = productsData.products || []
 const staticRoutes = [
   { path: '', changefreq: 'daily', priority: '1.0' },
   { path: '/shop', changefreq: 'daily', priority: '0.9' },
+  { path: '/shop/women', changefreq: 'daily', priority: '0.9' },
+  { path: '/shop/men', changefreq: 'daily', priority: '0.9' },
   { path: '/collections', changefreq: 'daily', priority: '0.9' },
   { path: '/find-your-scnt', changefreq: 'weekly', priority: '0.8' },
   { path: '/about', changefreq: 'monthly', priority: '0.7' },
@@ -57,6 +59,11 @@ for (const r of legalRoutes) {
   xml += `  <url>\n    <loc>${BASE_URL}${r.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>\n`
 }
 
+// Every page listed above also has an Arabic address.
+const urlBlocks = xml.match(/  <url>[\s\S]*?<\/url>\n/g)
+xml += `\n  <!-- Arabic Pages -->\n`
+for (const block of urlBlocks) xml += block.replace(BASE_URL, `${BASE_URL}/ar`).replace('/ar/</loc>', '/ar</loc>')
+
 xml += `</urlset>\n`
 
 const list = (notes) => notes.join(', ')
@@ -81,7 +88,7 @@ const catalog = collections.map((c) => {
 
 const llmsPath = path.resolve(__dirname, '../client/public/llms-full.txt')
 const llms = fs.readFileSync(llmsPath, 'utf8')
-const catalogBlock = /(<!-- catalog:start[^\n]*-->\n)[\s\S]*(<!-- catalog:end -->)/
+const catalogBlock = /(<!-- catalog:start[^\n]*-->\r?\n)[\s\S]*(<!-- catalog:end -->)/
 if (!catalogBlock.test(llms)) throw new Error('llms-full.txt has lost its catalog markers')
 fs.writeFileSync(
   llmsPath,
@@ -91,4 +98,4 @@ fs.writeFileSync(
 
 const targetPath = path.resolve(__dirname, '../client/public/sitemap.xml')
 fs.writeFileSync(targetPath, xml, 'utf8')
-console.log(`Successfully generated sitemap.xml with ${staticRoutes.length + collections.length + products.length + legalRoutes.length} URLs at ${targetPath}`)
+console.log(`Successfully generated sitemap.xml with ${urlBlocks.length * 2} URLs at ${targetPath}`)

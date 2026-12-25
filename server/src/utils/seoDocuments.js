@@ -4,6 +4,8 @@ const Product = require('../models/Product');
 const STATIC_ROUTES = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
   { path: '/shop', changefreq: 'daily', priority: '0.9' },
+  { path: '/shop/women', changefreq: 'daily', priority: '0.9' },
+  { path: '/shop/men', changefreq: 'daily', priority: '0.9' },
   { path: '/collections', changefreq: 'daily', priority: '0.9' },
   { path: '/find-your-scnt', changefreq: 'weekly', priority: '0.8' },
   { path: '/about', changefreq: 'monthly', priority: '0.7' },
@@ -81,7 +83,11 @@ async function buildDynamicRoutes() {
       lastmod: item.updatedAt,
     }));
 
-  return [...STATIC_ROUTES, ...collectionRoutes, ...productRoutes];
+  // Every page listed here also has an Arabic address.
+  return [...STATIC_ROUTES, ...collectionRoutes, ...productRoutes].flatMap((route) => [
+    route,
+    { ...route, path: route.path === '/' ? '/ar' : `/ar${route.path}` },
+  ]);
 }
 
 function buildRobotsTxt(baseUrl) {

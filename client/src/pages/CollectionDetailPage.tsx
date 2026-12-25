@@ -13,9 +13,10 @@ import { collectionPersonaLine } from '../data/collectionSections'
 import { SectionScrollProvider } from '../context/SectionScrollContext'
 import { Seo } from '../components/seo/Seo'
 import { buildBreadcrumbSchema, buildOrganizationSchema, buildWebsiteSchema } from '../seo/schema'
+import { collectionSeo } from '../seo/pages'
 
 export function CollectionDetailPage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { id } = useParams()
   const { collections, products, loading } = useCatalog()
   const collectionId = id ? parseCollectionIdParam(id) : null
@@ -62,18 +63,17 @@ export function CollectionDetailPage() {
   return (
     <Layout collection={c.id} hideFooter>
       <Seo
-        title={`${c.name} Fragrance Collection`}
-        description={`${c.name} by SCNT.eg. ${c.tagline} Explore signature perfumes, scent notes, and identity-led fragrance stories in Egypt.`}
+        {...collectionSeo(c, locale)}
         path={path}
         image={c.coverImage || c.mainImage}
         jsonLd={[
           buildOrganizationSchema(),
           buildWebsiteSchema(),
           buildBreadcrumbSchema([
-            { name: 'Home', path: '/' },
-            { name: 'Collections', path: '/collections' },
+            { name: t('product.breadcrumb.home'), path: '/' },
+            { name: t('product.breadcrumb.collections'), path: '/collections' },
             { name: c.name, path },
-          ]),
+          ], locale),
         ]}
       />
       <SectionScrollProvider activeSectionIndex={activeSectionIndex}>

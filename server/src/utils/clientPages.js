@@ -31,7 +31,7 @@ const resolveClientPage = async (clientDist, urlPath, productExists) => {
   }
 
   // Slugs are free text in the admin, so look them up exactly as written.
-  const slug = urlPath.match(/^\/product\/([^/]+)\/?$/i)?.[1];
+  const slug = urlPath.match(/^(?:\/ar)?\/product\/([^/]+)\/?$/i)?.[1];
   if (!slug) return { status: 404, file: shell };
   try {
     return { status: (await productExists(decodeURIComponent(slug))) ? 200 : 404, file: shell };

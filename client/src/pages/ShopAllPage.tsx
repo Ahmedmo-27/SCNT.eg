@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Layout } from '../components/layout/Layout'
 import { useCatalog } from '../context/CatalogContext'
@@ -34,20 +34,29 @@ function collectionFilter(v: string | null): CollectionId | null {
   return parseCollectionIdParam(v)
 }
 
-function genderFilter(v: string | null): ProductSummary['gender'] | null {
-  if (v === null) return null
-  const s = v.trim().toLowerCase()
-  return s === 'male' || s === 'female' ? (s as ProductSummary['gender']) : null
+type Gender = ProductSummary['gender']
+
+const GENDER_PATHS: Record<Gender, string> = { female: '/shop/women', male: '/shop/men' }
+
+/** Older shared links use /shop?gender=male, so send them to the page that replaced it. */
+export function ShopAllPage({ gender = null }: { gender?: Gender | null }) {
+  const [searchParams] = useSearchParams()
+  const oldGender = searchParams.get('gender')?.trim().toLowerCase()
+  if (oldGender === undefined) return <ShopGrid gender={gender} />
+
+  const rest = new URLSearchParams(searchParams)
+  rest.delete('gender')
+  const pathname = oldGender === 'male' || oldGender === 'female' ? GENDER_PATHS[oldGender] : '/shop'
+  return <Navigate replace to={{ pathname, search: rest.toString() }} />
 }
 
-export function ShopAllPage() {
+function ShopGrid({ gender }: { gender: Gender | null }) {
+  const navigate = useNavigate()
   const { t, locale } = useI18n()
   const { collections, products, loading, error, reload } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
   const filterRaw = searchParams.get('collection')
   const filter = collectionFilter(filterRaw)
-  const genderRaw = searchParams.get('gender')
-  const gender = genderFilter(genderRaw)
   const qRaw = searchParams.get('q')
   const qParam = qRaw?.trim() ?? ''
 
@@ -108,16 +117,6 @@ export function ShopAllPage() {
     setSearchParams(nextParams)
   }
 
-  const setGender = (next: ProductSummary['gender'] | null) => {
-    const nextParams = new URLSearchParams(searchParams)
-    if (next === null) {
-      nextParams.delete('gender')
-    } else {
-      nextParams.set('gender', next)
-    }
-    setSearchParams(nextParams)
-  }
-
   const statusLine = (() => {
     if (gridLoading) {
       return qParam ? t('shop.searchingCat') : t('shop.loadingCat')
@@ -144,8 +143,8 @@ export function ShopAllPage() {
             <EightPointStar size={9} className="opacity-45" />
             {t('shop.kicker')}
           </p>
-          <h1 className="font-serif text-4xl text-scnt-text sm:text-5xl">{t('shop.title')}</h1>
-          <p className="mt-4 text-lg text-scnt-text-muted">{t('shop.sub')}</p>
+          <h1 className="font-serif text-4xl text-scnt-text sm:text-5xl">{gender ? t(`home.gender.${gender}Title`) : t('shop.title')}</h1>
+          <p className="mt-4 text-lg text-scnt-text-muted">{gender ? t(`home.gender.${gender}Sub`) : t('shop.sub')}</p>
           {loadFailed && !gridLoading ? null : <p className="mt-2 text-sm text-scnt-text-muted">{statusLine}</p>}
         </header>
 
@@ -197,10 +196,9 @@ export function ShopAllPage() {
               {t('shop.filterGender')}
             </p>
             <div className="mt-3 flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap gap-2 no-scrollbar">
-              <button
-                type="button"
-                onClick={() => setGender(null)}
-                aria-pressed={gender === null}
+              <Link
+                to={{ pathname: '/shop', search: searchParams.toString() }}
+                aria-current={gender === null ? 'page' : undefined}
                 className={`shrink-0 rounded-full border px-4 py-2 text-[0.65rem] font-medium uppercase tracking-[0.16em] transition-[background-color,border-color,color,box-shadow] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   gender === null
                     ? 'border-scnt-text bg-scnt-text text-scnt-bg shadow-[0_12px_32px_-18px_rgba(42,38,34,0.35)]'
@@ -208,11 +206,10 @@ export function ShopAllPage() {
                 }`}
               >
                 {t('shop.all')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setGender('male')}
-                aria-pressed={gender === 'male'}
+              </Link>
+              <Link
+                to={{ pathname: GENDER_PATHS.male, search: searchParams.toString() }}
+                aria-current={gender === 'male' ? 'page' : undefined}
                 className={`shrink-0 rounded-full border px-4 py-2 text-[0.65rem] font-medium uppercase tracking-[0.16em] transition-[background-color,border-color,color,box-shadow] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   gender === 'male'
                     ? 'border-scnt-text bg-scnt-text text-scnt-bg shadow-[0_12px_32px_-18px_rgba(42,38,34,0.35)]'
@@ -220,11 +217,10 @@ export function ShopAllPage() {
                 }`}
               >
                 {t('shop.male')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setGender('female')}
-                aria-pressed={gender === 'female'}
+              </Link>
+              <Link
+                to={{ pathname: GENDER_PATHS.female, search: searchParams.toString() }}
+                aria-current={gender === 'female' ? 'page' : undefined}
                 className={`shrink-0 rounded-full border px-4 py-2 text-[0.65rem] font-medium uppercase tracking-[0.16em] transition-[background-color,border-color,color,box-shadow] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   gender === 'female'
                     ? 'border-scnt-text bg-scnt-text text-scnt-bg shadow-[0_12px_32px_-18px_rgba(42,38,34,0.35)]'
@@ -232,7 +228,7 @@ export function ShopAllPage() {
                 }`}
               >
                 {t('shop.female')}
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -251,7 +247,7 @@ export function ShopAllPage() {
             <p className="text-sm text-scnt-text-muted">
               {qParam ? t('shop.noFor', { q: qParam }) : t('shop.emptyLine')}
             </p>
-            <Button type="button" variant="outline" onClick={() => setSearchParams({})}>
+            <Button type="button" variant="outline" onClick={() => navigate('/shop')}>
               {t('shop.clearFilters')}
             </Button>
           </div>

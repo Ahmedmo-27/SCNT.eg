@@ -9,6 +9,8 @@ const dist = path.resolve(__dirname, '../client/dist')
 const routesToCheck = [
   'find-your-scnt',
   'shop',
+  'shop/women',
+  'shop/men',
   'collections',
   'about',
   'contact',
@@ -17,6 +19,8 @@ const routesToCheck = [
   'product/azure-code',
   'collections/executive',
 ]
+// '' is the home page, whose files are index.html and ar.html.
+const pairsToCheck = ['', ...routesToCheck, 'refund-policy', 'privacy-policy']
 
 let failed = false
 const h1s = new Set()
@@ -68,6 +72,55 @@ for (const r of routesToCheck) {
 
   if (!ogTitleMatch || !ogImgMatch || !ogImgMatch[1].startsWith('https://')) {
     console.error(`FAIL: Missing or invalid tags for route /${r}`)
+    failed = true
+  }
+}
+
+// Each English page and its Arabic twin.
+const BASE_URL = 'https://www.scnt-eg.me'
+const ARABIC = /[\u0600-\u06FF]/
+const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8')
+const attr = (html, pattern) => html.match(pattern)?.[1] ?? ''
+const alternates = (html) =>
+  [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]} ${m[2]}`).join('\n')
+
+for (const r of pairsToCheck) {
+  const enUrl = `${BASE_URL}${r && `/${r}`}`
+  const arUrl = `${BASE_URL}/ar${r && `/${r}`}`
+  const en = fs.readFileSync(path.join(dist, r ? `${r}.html` : 'index.html'), 'utf8')
+  const ar = fs.readFileSync(path.join(dist, r ? `ar/${r}.html` : 'ar.html'), 'utf8')
+  const expected = `en ${enUrl}\nar ${arUrl}\nx-default ${enUrl}`
+  const schemas = [...ar.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
+  const translated = schemas.filter((s) => ['Product', 'FAQPage', 'BreadcrumbList'].includes(s['@type']))
+  const checks = {
+    'English lang': en.includes('<html lang="en">'),
+    'Arabic lang and dir': ar.includes('<html lang="ar" dir="rtl">'),
+    'English canonical': attr(en, /<link rel="canonical" href="([^"]+)"/) === enUrl,
+    'Arabic canonical': attr(ar, /<link rel="canonical" href="([^"]+)"/) === arUrl,
+    'Arabic og:url': attr(ar, /<meta property="og:url" content="([^"]+)"/) === arUrl,
+    'English hreflang': alternates(en) === expected,
+    'Arabic hreflang': alternates(ar) === expected,
+    'Arabic title': ARABIC.test(attr(ar, /<title>([^<]+)</)),
+    'Arabic description': ARABIC.test(attr(ar, /<meta name="description" content="([^"]+)"/)),
+    'Arabic heading': ARABIC.test(attr(ar, /<h1>([^<]+)</)),
+    // Links from Arabic text must stay in Arabic.
+    'Arabic links': [...ar.matchAll(/<a href="(\/[^"]*)"/g)].every((m) => /^\/ar(\/|$)/.test(m[1])),
+    'Arabic schema': translated.every((s) => ARABIC.test(s.name ?? s.mainEntity?.[0].name ?? s.itemListElement?.[0].name)),
+    'Arabic schema count':
+      translated.length === (r.startsWith('product/') ? 3 : r.startsWith('collections/') || r === 'faqs' ? 1 : 0),
+    sitemap: [r ? enUrl : `${enUrl}/`, arUrl].every((url) => sitemap.includes(`<loc>${url}</loc>`)),
+  }
+  for (const [name, ok] of Object.entries(checks)) {
+    if (ok) continue
+    console.error(`FAIL: ${name} for /${r}`)
+    failed = true
+  }
+}
+
+// Pages with one address for both languages must not claim an Arabic version.
+for (const r of ['cart', 'wishlist', 'review']) {
+  if (fs.existsSync(path.join(dist, `ar/${r}.html`)) || alternates(fs.readFileSync(path.join(dist, `${r}.html`), 'utf8'))) {
+    console.error(`FAIL: /${r} should not have an Arabic version`)
     failed = true
   }
 }

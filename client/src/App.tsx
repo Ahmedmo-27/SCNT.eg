@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { MotionConfig } from 'framer-motion'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { StarLoader } from './components/ui/StarLoader'
 import { BrandIntroTransition } from './components/transition/BrandIntroTransition'
 import { Seo } from './components/seo/Seo'
 import { buildOrganizationSchema, buildWebsiteSchema } from './seo/schema'
+import { ROUTE_SEO } from './seo/pages'
 import { normalizeRoutePath } from './seo/site'
 import { useI18n } from './i18n/I18nContext'
+import { LocaleRouter } from './i18n/LocaleRouter'
 import { VisitTracker } from './components/analytics/VisitTracker'
 import { PromotionalModal } from './components/promotions/PromotionalModal'
 
@@ -58,135 +60,7 @@ function RouteSeo() {
 
   if (pathname.startsWith('/product/') || pathname.startsWith('/collections/')) return null
 
-  const defaults: Record<string, { title: { en: string; ar: string }; description: { en: string; ar: string }; noindex?: boolean }> = {
-    '/': {
-      title: { en: 'House of SCNT | SCNT.eg Fragrances', ar: 'عطور SCNT.eg' },
-      description: {
-        en: 'Perfumes inspired by scents you already love, from House of SCNT (SCNT.eg) in Cairo. Two free 3ml testers in every package.',
-        ar: 'عطور مستوحاة من روائح تحبها، من SCNT.eg في القاهرة. عينتان مجانيتان ٣ مل في كل عبوة.',
-      },
-    },
-    '/shop': {
-      title: { en: 'Shop Perfumes Online Egypt', ar: 'تسوق العطور أونلاين في مصر' },
-      description: {
-        en: 'Explore SCNT.eg perfumes by collection, notes, and style. Find long-lasting fragrances crafted for modern Egyptian lifestyles.',
-        ar: 'استكشف عطور SCNT.eg حسب المجموعة والمكونات والأسلوب. اعثر على عطور ثابتة تناسب أسلوب الحياة العصري في مصر.',
-      },
-    },
-    '/collections': {
-      title: { en: 'Fragrance Collections', ar: 'مجموعات العطور' },
-      description: {
-        en: 'Discover the SCNT.eg fragrance collections and explore scent families designed around mood, identity, and everyday rituals.',
-        ar: 'تعرف على مجموعات SCNT.eg واستكشف عائلات عطرية مصممة حول المزاج والهوية والروتين اليومي.',
-      },
-    },
-    '/find-your-scnt': {
-      title: { en: 'Find Your SCNT', ar: 'اعثر على عطرك' },
-      description: {
-        en: 'Discover your signature fragrance with SCNT.eg Matcher. Match your persona, occasion, and scent notes in Egypt.',
-        ar: 'استخدم أداة SCNT.eg لاختيار العطر الأنسب لشخصيتك حسب النوتات والأسلوب والمناسبة.',
-      },
-    },
-    '/about': {
-      title: { en: 'About SCNT.eg', ar: 'عن SCNT.eg' },
-      description: {
-        en: 'The story behind SCNT.eg: perfumes made in Egypt, inspired by well-known scents, with free testers so you can be sure.',
-        ar: 'قصة SCNT.eg: عطور من مصر مستوحاة من روائح معروفة، مع عينات مجانية لتختار وأنت متأكد.',
-      },
-    },
-    '/contact': {
-      title: { en: 'Contact SCNT.eg', ar: 'تواصل مع SCNT.eg' },
-      description: {
-        en: 'Get in touch with SCNT.eg for fragrance support, order help, and product recommendations tailored to your scent preferences.',
-        ar: 'تواصل مع SCNT.eg للمساعدة في الطلبات وتوصيات عطرية مناسبة لذوقك.',
-      },
-    },
-    '/faqs': {
-      title: { en: 'Fragrance FAQs', ar: 'أسئلة شائعة عن العطور' },
-      description: {
-        en: 'Read common SCNT.eg perfume FAQs about scent longevity, notes, shipping, and choosing fragrances for your identity and routine.',
-        ar: 'اقرأ أكثر الأسئلة شيوعاً عن ثبات العطر والمكونات والشحن وكيفية اختيار العطر المناسب لك.',
-      },
-    },
-    '/terms-of-service': {
-      title: { en: 'Terms of Service', ar: 'شروط الاستخدام' },
-      description: {
-        en: 'Read the SCNT.eg terms of service covering orders, payments, account use, and the rights and responsibilities of customers.',
-        ar: 'اقرأ شروط استخدام SCNT.eg التي تغطي الطلبات والدفع واستخدام الحساب وحقوق ومسؤوليات العملاء.',
-      },
-    },
-    '/refund-policy': {
-      title: { en: 'Refund Policy', ar: 'سياسة الاسترجاع' },
-      description: {
-        en: 'Learn SCNT.eg refund terms, return conditions, and how eligible products are reviewed and credited.',
-        ar: 'تعرف على شروط استرجاع SCNT.eg وظروف الإرجاع وكيفية مراجعة المنتجات المؤهلة واسترداد قيمتها.',
-      },
-    },
-    '/privacy-policy': {
-      title: { en: 'Privacy Policy', ar: 'سياسة الخصوصية' },
-      description: {
-        en: 'Understand how SCNT.eg collects, uses, and protects personal information when you visit and shop on our website.',
-        ar: 'افهم كيف تجمع SCNT.eg المعلومات الشخصية وتستخدمها وتحميها عند زيارة الموقع والتسوق فيه.',
-      },
-    },
-    '/cart': {
-      title: { en: 'Your Cart', ar: 'سلتك' },
-      description: { en: 'Review your selected SCNT.eg fragrances before checkout.', ar: 'راجع اختياراتك قبل إتمام الطلب.' },
-      noindex: true,
-    },
-    '/checkout': {
-      title: { en: 'Checkout', ar: 'الدفع' },
-      description: { en: 'Secure checkout for your SCNT.eg fragrance order.', ar: 'إتمام آمن لطلبك من SCNT.eg.' },
-      noindex: true,
-    },
-    '/wishlist': {
-      title: { en: 'Your Wishlist', ar: 'المفضلة' },
-      description: { en: 'Save your favorite SCNT.eg fragrances for later.', ar: 'احفظ عطورك المفضلة للعودة إليها لاحقاً.' },
-      noindex: true,
-    },
-    '/login': {
-      title: { en: 'Login', ar: 'تسجيل الدخول' },
-      description: { en: 'Sign in to your SCNT.eg account.', ar: 'سجّل الدخول إلى حسابك في SCNT.eg.' },
-      noindex: true,
-    },
-    '/register': {
-      title: { en: 'Create Account', ar: 'إنشاء حساب' },
-      description: { en: 'Create your SCNT.eg account to manage orders and wishlist.', ar: 'أنشئ حسابك لإدارة الطلبات والمفضلة.' },
-      noindex: true,
-    },
-    '/verify-email': {
-      title: { en: 'Verify Email', ar: 'تأكيد البريد الإلكتروني' },
-      description: { en: 'Verify your email to secure your SCNT.eg account.', ar: 'أكّد بريدك لحماية حسابك.' },
-      noindex: true,
-    },
-    '/forgot-password': {
-      title: { en: 'Forgot Password', ar: 'نسيت كلمة المرور' },
-      description: { en: 'Get a link to reset your SCNT.eg password.', ar: 'احصل على رابط لإعادة تعيين كلمة المرور.' },
-      noindex: true,
-    },
-    '/reset-password': {
-      title: { en: 'Reset Password', ar: 'إعادة تعيين كلمة المرور' },
-      description: { en: 'Choose a new password for your SCNT.eg account.', ar: 'اختر كلمة مرور جديدة لحسابك.' },
-      noindex: true,
-    },
-    '/profile': {
-      title: { en: 'My Profile', ar: 'حسابي' },
-      description: { en: 'Manage your SCNT.eg account profile and preferences.', ar: 'أدر بيانات حسابك وتفضيلاتك.' },
-      noindex: true,
-    },
-    '/admin': {
-      title: { en: 'Admin', ar: 'لوحة الإدارة' },
-      description: { en: 'SCNT.eg administration panel.', ar: 'لوحة إدارة SCNT.eg.' },
-      noindex: true,
-    },
-    '/review': {
-      title: { en: 'Submit a Review', ar: 'أضف تقييماً' },
-      description: { en: 'Share your thoughts about SCNT.eg fragrances and rate the products you love.', ar: 'شارك آراءك حول عطور SCNT.eg والمنتجات التي تحبها.' },
-      noindex: true,
-    },
-  }
-
-  const page = defaults[pathname] ?? {
+  const page = ROUTE_SEO[pathname] ?? {
     title: { en: 'SCNT.eg', ar: 'SCNT.eg' },
     description: { en: 'Explore SCNT.eg fragrances in Egypt.', ar: 'اكتشف عطور SCNT.eg في مصر.' },
     noindex: pathname !== '/',
@@ -245,7 +119,7 @@ function RouteScrollLock() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
+      <LocaleRouter>
         <ScrollToTop />
         <VisitTracker />
         <RouteScrollLock />
@@ -257,6 +131,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<ShopAllPage />} />
+            <Route path="/shop/women" element={<ShopAllPage gender="female" />} />
+            <Route path="/shop/men" element={<ShopAllPage gender="male" />} />
             <Route path="/collections" element={<CollectionsPage />} />
             <Route path="/collections/:id" element={<CollectionDetailPage />} />
             <Route path="/product/:id" element={<ProductPage />} />
@@ -281,7 +157,7 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
-      </BrowserRouter>
+      </LocaleRouter>
     </MotionConfig>
   )
 }

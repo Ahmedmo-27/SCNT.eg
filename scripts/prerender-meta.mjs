@@ -222,6 +222,16 @@ const routes = [
     description: 'Explore SCNT.eg perfumes by collection, notes, and style. Find long-lasting fragrances crafted for modern Egyptian lifestyles.',
   },
   {
+    path: '/shop/women',
+    title: "Women's Perfumes in Egypt | House of SCNT",
+    description: "Women's perfumes by SCNT.eg, inspired by scents you already love. Bright florals and warm ambers, delivered across Egypt with two free testers.",
+  },
+  {
+    path: '/shop/men',
+    title: "Men's Perfumes in Egypt | House of SCNT",
+    description: "Men's perfumes by SCNT.eg, inspired by scents you already love. Crisp woods and clean musks, delivered across Egypt with two free testers.",
+  },
+  {
     path: '/collections',
     title: 'Fragrance Collections | House of SCNT',
     description: 'Discover the SCNT.eg fragrance collections and explore scent families designed around mood, identity, and everyday rituals.',
@@ -311,10 +321,40 @@ const pageContent = await loadPageContent({ collections, products })
 
 let generatedCount = 0
 
-for (const route of routes) {
-  const canonicalUrl = `${BASE_URL}${route.path === '/' ? '' : route.path}`
-  const { head, body } = pageContent(route)
-  const renderedHtml = replaceOrInsertMeta(templateHtml, {
+const arabicPath = (urlPath) => (urlPath === '/' ? '/ar' : `/ar${urlPath}`)
+const pageUrl = (urlPath) => `${BASE_URL}${urlPath === '/' ? '' : urlPath}`
+
+function alternateLinks(urlPath) {
+  return [['en', urlPath], ['ar', arabicPath(urlPath)], ['x-default', urlPath]]
+    .map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(pageUrl(href))}" />\n`)
+    .join('')
+}
+
+const pages = routes.flatMap((route) => {
+  const english = { ...pageContent(route, 'en'), locale: 'en' }
+  if (route.noindex) return [english]
+  english.head += alternateLinks(route.path)
+  const arabic = pageContent(route, 'ar')
+  return [
+    english,
+    {
+      ...arabic,
+      locale: 'ar',
+      head: arabic.head + alternateLinks(route.path),
+      path: arabicPath(route.path),
+      imageAlt: route.image && arabic.title,
+    },
+  ]
+})
+
+for (const route of pages) {
+  const canonicalUrl = pageUrl(route.path)
+  const { head, body } = route
+  const template =
+    route.locale === 'ar'
+      ? templateHtml.replace('<html lang="en">', '<html lang="ar" dir="rtl">').replace('content="en_US"', 'content="ar_EG"')
+      : templateHtml
+  const renderedHtml = replaceOrInsertMeta(template, {
     title: route.title,
     description: truncate(route.description, 160),
     canonicalUrl,

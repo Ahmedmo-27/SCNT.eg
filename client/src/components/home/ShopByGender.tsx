@@ -103,7 +103,7 @@ export function ShopByGender() {
             browseLabel={t('home.gender.browse')}
             title={t('home.gender.femaleTitle')}
             subtitle={t('home.gender.femaleSub')}
-            to="/shop?gender=female"
+            to="/shop/women"
             accentClass="bg-[radial-gradient(circle,rgba(184,155,94,0.35),transparent_65%)]"
           />
           <GenderCard
@@ -111,7 +111,7 @@ export function ShopByGender() {
             browseLabel={t('home.gender.browse')}
             title={t('home.gender.maleTitle')}
             subtitle={t('home.gender.maleSub')}
-            to="/shop?gender=male"
+            to="/shop/men"
             accentClass="bg-[radial-gradient(circle,rgba(75,85,99,0.32),transparent_65%)]"
           />
         </motion.div>

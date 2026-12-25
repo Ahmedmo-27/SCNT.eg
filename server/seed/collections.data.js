@@ -10,6 +10,15 @@ const collections = [
     sub_tagline: "For the one who leads without raising their voice.",
     description:
       "This is the line of crisp air and quiet authority - tailoring in scent form. Nothing shouts; everything holds.",
+    translations: {
+      ar: {
+        name: "ذا إكزيكتيف",
+        tagline: "دقة منضبطة لأيام حاسمة.",
+        sub_tagline: "للمسؤول الذي يقود بدون رفع صوته.",
+        description:
+          "هذا هو خط الهواء الحاد والسلطة الهادئة - تقطيع في شكل عطر. لا شيء يصرخ، كل شيء يحتوي.",
+      },
+    },
   },
   {
     name: "The Explorer",
@@ -22,6 +31,15 @@ const collections = [
     sub_tagline: "For the curious soul who collects horizons.",
     description:
       "Salt, sky, and skin that remembers the sun. These are fragrances for movement - the kind that feels like freedom, not escape.",
+    translations: {
+      ar: {
+        name: "ذا إكسبلورر",
+        tagline: "هواء ملحي، أفق مفتوح، ثقة هادئة.",
+        sub_tagline: "للروح المحبة للاطلاع التي تجمع الأفق.",
+        description:
+          "الملح، والسماء، والجلد الذي يتذكر الشمس. هذه هي العطور للحركة - النوع الذي يشعر بالحرية، وليس الهروب.",
+      },
+    },
   },
   {
     name: "The Charmer",
@@ -34,6 +52,15 @@ const collections = [
     sub_tagline: "For magnetic evenings and soft power.",
     description:
       "Dusk in a bottle - warmth that draws people in. Here, sensuality is refined: close, slow, unforgettable.",
+    translations: {
+      ar: {
+        name: "ذا تشارمر",
+        tagline: "غسق مخمل، وحرارة الكهرمان، وجاذبية بلا مجهود.",
+        sub_tagline: "لأمسيات ساحرة وقوة ناعمة.",
+        description:
+          "الغسق في زجاجة - حرارة تجذب الناس. هنا، الحسّية راقية: قريبة، بطيئة، لا تُنسى.",
+      },
+    },
   },
   {
     name: "The Icon",
@@ -46,6 +73,15 @@ const collections = [
     sub_tagline: "For those who need no second introduction.",
     description:
       "Gold, resin, rose with weight. The Icon line is ceremony in wear - legacy notes for moments that stay in the room after you leave.",
+    translations: {
+      ar: {
+        name: "ذا أيكون",
+        tagline: "حضور لامع لا يحتاج إلى مقدمة.",
+        sub_tagline: "من أجل من لا يحتاج إلى مقدمة ثانية.",
+        description:
+          "الذهب، والراتنج، والورود مع ثقل. خط الأيقونة هو حفل في الارتداء - نوتات تراثية لأوقات تبقى في الغرفة بعد مغادرتك.",
+      },
+    },
   },
 ];
 

@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/types'
+
 export const SITE_NAME = 'SCNT.eg'
 export const HOUSE_NAME = 'House of SCNT'
 export const HOUSE_NAME_AR = 'دار SCNT'
@@ -44,6 +46,11 @@ export function normalizeRoutePath(pathname: string): string {
   if (base === '/') return '/'
   const cleaned = base.toLowerCase().replace(/\/+$/, '')
   return cleaned || '/'
+}
+
+export function titleWithBrand(value: string, locale: Locale): string {
+  if (value.includes(SITE_NAME) || value.includes(HOUSE_NAME)) return value
+  return `${value} | ${locale === 'ar' ? HOUSE_NAME_AR : HOUSE_NAME}`
 }
 
 export function truncateText(value: string, limit: number): string {

@@ -3,11 +3,13 @@ import {
   DEFAULT_OG_IMAGE,
   absoluteUrl,
   normalizeRoutePath,
+  titleWithBrand,
   truncateText,
   HOUSE_NAME,
   SITE_NAME,
 } from '../../seo/site'
 import { useI18n } from '../../i18n/I18nContext'
+import { hasArabicUrl, localizePath } from '../../i18n/localePath'
 
 type SeoProps = {
   title: string
@@ -17,11 +19,6 @@ type SeoProps = {
   type?: 'website' | 'product' | 'article'
   noindex?: boolean
   jsonLd?: Array<Record<string, unknown>>
-}
-
-function titleWithBrand(value: string): string {
-  if (value.includes(SITE_NAME) || value.includes(HOUSE_NAME)) return value
-  return `${value} | ${HOUSE_NAME}`
 }
 
 function upsertMeta(attrName: 'name' | 'property', attrVal: string, content: string): HTMLMetaElement {
@@ -60,6 +57,19 @@ function upsertLink(rel: string, href: string, attrs?: Record<string, string>): 
   return el
 }
 
+/** `upsertLink` keeps one link per rel, and these are three. */
+function setAlternates(path: string | null) {
+  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
+  if (!path) return
+  for (const [lang, href] of [['en', path], ['ar', localizePath(path, 'ar')], ['x-default', path]]) {
+    const el = document.createElement('link')
+    el.rel = 'alternate'
+    el.hreflang = lang
+    el.href = absoluteUrl(href)
+    document.head.appendChild(el)
+  }
+}
+
 export function Seo({
   title,
   description,
@@ -73,9 +83,9 @@ export function Seo({
 
   useEffect(() => {
     const normalizedPath = normalizeRoutePath(path)
-    const canonical = absoluteUrl(normalizedPath)
+    const canonical = absoluteUrl(localizePath(normalizedPath, locale))
     const ogImage = image ? absoluteUrl(image) : absoluteUrl(DEFAULT_OG_IMAGE)
-    const cleanTitle = truncateText(titleWithBrand(title), 65)
+    const cleanTitle = truncateText(titleWithBrand(title, locale), 65)
     const ogImageAlt = image ? cleanTitle : `${HOUSE_NAME} Monogram`
     const cleanDescription = truncateText(description, 160)
     const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
@@ -88,6 +98,7 @@ export function Seo({
     upsertMeta('name', 'robots', robots)
     upsertMeta('name', 'googlebot', robots)
     upsertLink('canonical', canonical)
+    setAlternates(!noindex && hasArabicUrl(normalizedPath) ? normalizedPath : null)
     upsertMeta('property', 'og:locale', localeOg)
     upsertMeta('property', 'og:locale:alternate', localeAlt)
     upsertMeta('property', 'og:type', type)

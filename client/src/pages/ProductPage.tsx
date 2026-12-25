@@ -28,6 +28,7 @@ import {
   buildProductSchema,
   buildWebsiteSchema,
 } from '../seo/schema'
+import { productSeo } from '../seo/pages'
 import { buildProductAnswers } from '../seo/productAnswers'
 
 const cardShell =
@@ -125,26 +126,27 @@ export function ProductPage() {
   const accent = col?.accent ?? '#2a2622'
   const related = getRelatedProducts(products, product.id, 3)
   const path = `/product/${product.id}`
-  const productDescription = `${product.name} by SCNT.eg. Inspired by ${product.inspiredBy}. Top notes: ${product.topNotes.join(', ')}. Heart notes: ${product.heartNotes.join(', ')}. Base notes: ${product.baseNotes.join(', ')}.`
+  const seo = productSeo(product, locale)
   const isAr = locale === 'ar'
   const quickAnswers = buildProductAnswers(product, col?.name ?? product.collection, t, locale)
 
   const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: 'Home', path: '/' },
-    { name: 'Collections', path: '/collections' },
+    { name: t('product.breadcrumb.home'), path: '/' },
+    { name: t('product.breadcrumb.collections'), path: '/collections' },
     {
       name: col?.name ?? product.collection,
       path: col ? `/collections/${col.id}` : '/collections',
     },
     { name: product.name, path },
-  ])
+  ], locale)
 
   const productSchema = buildProductSchema({
     product,
     collectionName: col?.name ?? product.collection,
-    description: productDescription,
+    description: seo.description,
     image: product.galleryImages[0] ?? '/collections/covers/executive-cover.png',
     path,
+    locale,
   })
 
   const availableSizes =
@@ -188,8 +190,8 @@ export function ProductPage() {
   return (
     <Layout collection={product.collection}>
       <Seo
-        title={`${product.name} Perfume in Egypt`}
-        description={productDescription}
+        title={seo.title}
+        description={seo.description}
         path={path}
         type="product"
         image={product.galleryImages[0]}

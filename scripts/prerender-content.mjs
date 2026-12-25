@@ -7,11 +7,38 @@ const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const esc = (value) =>
   String(value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const p = (text) => `<p>${esc(text)}</p>`
-const link = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`
 const faqHtml = (items) => items.map((i) => `<h3>${esc(i.question)}</h3>${p(i.answer)}`).join('')
 
 // Fades in only when the app is slow to start, so fast visits never see it flash.
 const STYLE = `<style>.pre{max-width:44rem;margin:0 auto;padding:4rem 1.25rem;line-height:1.6;animation:pre .3s 1.5s both}.pre :is(h1,h2){font-family:'Cormorant Garamond',serif;font-size:1.75rem;margin-top:1.5rem}.pre h3{font-weight:500;margin-top:1rem}.pre a{text-decoration:underline}@keyframes pre{from{opacity:0}}</style>`
+
+// Words that the app has no copy for, because only these plain pages use them.
+const LABELS = {
+  en: {
+    fragrances: 'Fragrances',
+    inspiredBy: 'inspired by',
+    by: (format) => `${format} by SCNT.eg.`,
+    returns: 'Returns',
+    moreFrom: 'More from',
+    instagram: '@scnt.eg on Instagram',
+    refund: 'Refund Policy',
+    comma: ', ',
+    price: (amount) => `EGP ${amount}`,
+    nav: ['Shop', "Women's perfumes", "Men's perfumes", 'Collections', 'Find your SCNT', 'About', 'FAQs', 'Refund policy', 'Contact'],
+  },
+  ar: {
+    fragrances: 'العطور',
+    inspiredBy: 'مستوحى من',
+    by: () => 'أو دو بارفام من SCNT.eg.',
+    returns: 'الاسترجاع',
+    moreFrom: 'المزيد من',
+    instagram: '@scnt.eg على إنستغرام',
+    refund: 'سياسة الاسترجاع',
+    comma: '، ',
+    price: (amount) => `${amount} جنيه`,
+    nav: ['المتجر', 'عطور نسائية', 'عطور رجالية', 'المجموعات', 'اعثر على عطرك', 'من نحن', 'الأسئلة الشائعة', 'سياسة الاسترجاع', 'تواصل'],
+  },
+}
 
 /**
  * AI crawlers do not run JavaScript, so this gives each page its text and schema as plain HTML.
@@ -26,43 +53,73 @@ export async function loadPageContent({ collections: rawCollections, products: r
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })
-  let schema, mappers, answers, en
+  const modules = {}
   try {
-    schema = await vite.ssrLoadModule('/src/seo/schema.ts')
-    mappers = await vite.ssrLoadModule('/src/lib/catalogMappers.ts')
-    answers = await vite.ssrLoadModule('/src/seo/productAnswers.ts')
-    en = (await vite.ssrLoadModule('/src/i18n/translations/index.ts')).translations.en
+    for (const [name, file] of Object.entries({
+      schema: 'seo/schema',
+      mappers: 'lib/catalogMappers',
+      answers: 'seo/productAnswers',
+      seo: 'seo/pages',
+      site: 'seo/site',
+      paths: 'i18n/localePath',
+      copy: 'i18n/translations/index',
+    })) {
+      modules[name] = await vite.ssrLoadModule(`/src/${file}.ts`)
+    }
   } finally {
     await vite.close()
   }
 
-  const t = (key, vars = {}) => {
-    if (!en[key]) throw new Error(`Missing copy: ${key}`)
-    return Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)), en[key])
+  // The app falls back to English when Arabic copy is missing; an indexed Arabic page must not.
+  for (const item of [...rawCollections, ...rawProducts]) {
+    if (!item.translations?.ar) throw new Error(`Missing Arabic copy: ${item.slug}`)
   }
-  const collections = rawCollections.map((c) => mappers.mapApiCollectionToSummary(c))
+  const pages = Object.fromEntries(
+    ['en', 'ar'].map((locale) => [locale, buildPages(locale, modules, rawCollections, rawProducts)]),
+  )
+  return (route, locale) => pages[locale](route)
+}
+
+function buildPages(locale, { schema, mappers, answers, seo, site, paths, copy }, rawCollections, rawProducts) {
+  const messages = copy.translations[locale]
+  const label = LABELS[locale]
+  const link = (href, text) => `<a href="${esc(paths.localizePath(href, locale))}">${esc(text)}</a>`
+  const t = (key, vars = {}) => {
+    if (!messages[key]) throw new Error(`Missing ${locale} copy: ${key}`)
+    return Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)), messages[key])
+  }
+  const collections = rawCollections.map((c) => mappers.mapApiCollectionToSummary(c, locale))
   const products = rawProducts.map((raw) =>
-    mappers.mapApiProductToSummary({ ...raw, collection: rawCollections.find((c) => c.slug === raw.collectionSlug) }),
+    mappers.mapApiProductToSummary(
+      { ...raw, collection: rawCollections.find((c) => c.slug === raw.collectionSlug) },
+      locale,
+    ),
   )
   const faqs = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ question: t(`faq.q${n}`), answer: t(`faq.a${n}`) }))
 
   const productList = (items) =>
     `<ul>${items
       .map((x) => {
-        const prices = x.sizes.map((s) => `${s.label} EGP ${s.price}`).join(', ')
-        return `<li>${link(`/product/${x.id}`, x.name)}: inspired by ${esc(x.inspiredBy)}. ${esc(x.vibeSentence)} ${esc(prices)}.</li>`
+        const prices = x.sizes.map((s) => `${s.label} ${label.price(s.price)}`).join(label.comma)
+        return `<li>${link(`/product/${x.id}`, x.name)}: ${label.inspiredBy} ${esc(x.inspiredBy)}. ${esc(x.vibeSentence)} ${esc(prices)}.</li>`
       })
       .join('')}</ul>`
   const collectionList = `<ul>${collections
     .map((c) => `<li>${link(`/collections/${c.id}`, c.name)}: ${esc(c.tagline)}</li>`)
     .join('')}</ul>`
-  const contact = `<p>${link('mailto:support@scnt-eg.me', 'support@scnt-eg.me')} · ${link('https://www.instagram.com/scnt.eg/', '@scnt.eg on Instagram')}</p>`
+  const contact = `<p>${link('mailto:support@scnt-eg.me', 'support@scnt-eg.me')} · ${link('https://www.instagram.com/scnt.eg/', label.instagram)}</p>`
+
+  const genderPage = (gender) => ({
+    html: `<h1>${esc(t(`home.gender.${gender}Title`))}</h1>${p(t(`home.gender.${gender}Sub`))}${productList(products.filter((x) => x.gender === gender))}`,
+  })
 
   const pages = {
     '/': () => ({
-      html: `<h1>${esc(`${t('hero.badge')}: ${t('hero.title1')} ${t('hero.title2')}`)}</h1>${p(t('hero.body'))}<h2>${esc(t('home.fc.title'))}</h2>${collectionList}<h2>Fragrances</h2>${productList(products)}<h2>${esc(t('home.hiw.title'))}</h2>${[1, 2, 3].map((n) => p(t(`home.hiw.step${n}b`))).join('')}`,
+      html: `<h1>${esc(`${t('hero.badge')}: ${t('hero.title1')} ${t('hero.title2')}`)}</h1>${p(t('hero.body'))}<h2>${esc(t('home.fc.title'))}</h2>${collectionList}<h2>${label.fragrances}</h2>${productList(products)}<h2>${esc(t('home.hiw.title'))}</h2>${[1, 2, 3].map((n) => p(t(`home.hiw.step${n}b`))).join('')}`,
     }),
     '/shop': () => ({ html: `<h1>${esc(t('shop.title'))}</h1>${p(t('shop.sub'))}${productList(products)}` }),
+    '/shop/women': () => genderPage('female'),
+    '/shop/men': () => genderPage('male'),
     '/collections': () => ({
       html: `<h1>${esc(t('collections.title'))}</h1>${p(t('collections.sub'))}${collectionList}`,
     }),
@@ -75,7 +132,7 @@ export async function loadPageContent({ collections: rawCollections, products: r
       jsonLd: [schema.buildFaqSchema(faqs)],
     }),
     '/refund-policy': (route) => ({
-      html: `<h1>Refund Policy</h1>${p(route.description)}${p(t('faq.a4'))}${contact}`,
+      html: `<h1>${label.refund}</h1>${p(route.description)}${p(t('faq.a4'))}${contact}`,
     }),
   }
   for (const c of collections) {
@@ -84,10 +141,10 @@ export async function loadPageContent({ collections: rawCollections, products: r
       html: `<h1>${esc(c.name)}</h1>${p(c.tagline)}${p(c.worldIntro)}${productList(products.filter((x) => x.collection === c.id))}`,
       jsonLd: [
         schema.buildBreadcrumbSchema([
-          { name: 'Home', path: '/' },
-          { name: 'Collections', path: '/collections' },
+          { name: t('product.breadcrumb.home'), path: '/' },
+          { name: t('product.breadcrumb.collections'), path: '/collections' },
           { name: c.name, path },
-        ]),
+        ], locale),
       ],
     })
   }
@@ -95,26 +152,27 @@ export async function loadPageContent({ collections: rawCollections, products: r
     const c = collections.find((item) => item.id === x.collection)
     const path = `/product/${x.id}`
     pages[path] = (route) => {
-      const items = answers.buildProductAnswers(x, c.name, t, 'en')
+      const items = answers.buildProductAnswers(x, c.name, t, locale)
       const productSchema = schema.buildProductSchema({
         product: x,
         collectionName: c.name,
         description: route.description,
         image: x.galleryImages[0],
         path,
+        locale,
       })
       // Stock and the database id are not known at build time; the live page adds them.
       delete productSchema.sku
       for (const offer of productSchema.offers) delete offer.availability
       return {
-        html: `<h1>${esc(x.name)}</h1>${p(`${x.format} by SCNT.eg. ${x.emotionalStory}`)}${faqHtml(items)}<h2>Returns</h2>${p(t('home.hiw.step3b'))}<p>More from ${link(`/collections/${c.id}`, c.name)}</p>`,
+        html: `<h1>${esc(x.name)}</h1>${p(`${label.by(x.format)} ${x.emotionalStory}`)}${faqHtml(items)}<h2>${label.returns}</h2>${p(t('home.hiw.step3b'))}<p>${label.moreFrom} ${link(`/collections/${c.id}`, c.name)}</p>`,
         jsonLd: [
           schema.buildBreadcrumbSchema([
-            { name: 'Home', path: '/' },
-            { name: 'Collections', path: '/collections' },
+            { name: t('product.breadcrumb.home'), path: '/' },
+            { name: t('product.breadcrumb.collections'), path: '/collections' },
             { name: c.name, path: `/collections/${c.id}` },
             { name: x.name, path },
-          ]),
+          ], locale),
           productSchema,
           schema.buildFaqSchema(items),
         ],
@@ -122,19 +180,24 @@ export async function loadPageContent({ collections: rawCollections, products: r
     }
   }
 
-  const nav = `<nav>${[
-    ['/shop', 'Shop'],
-    ['/collections', 'Collections'],
-    ['/find-your-scnt', 'Find your SCNT'],
-    ['/about', 'About'],
-    ['/faqs', 'FAQs'],
-    ['/refund-policy', 'Refund policy'],
-    ['/contact', 'Contact'],
-  ]
-    .map(([href, text]) => link(href, text))
+  const nav = `<nav>${['/shop', '/shop/women', '/shop/men', '/collections', '/find-your-scnt', '/about', '/faqs', '/refund-policy', '/contact']
+    .map((href, i) => link(href, label.nav[i]))
     .join(' · ')}</nav>`
 
-  return (route) => {
+  // English titles live in prerender-meta.mjs; Arabic ones come from the app.
+  const arabicMeta = (path) => {
+    const product = products.find((x) => path === `/product/${x.id}`)
+    const collection = collections.find((c) => path === `/collections/${c.id}`)
+    const { title, description } = product
+      ? seo.productSeo(product, 'ar')
+      : collection
+        ? seo.collectionSeo(collection, 'ar')
+        : { title: seo.ROUTE_SEO[path].title.ar, description: seo.ROUTE_SEO[path].description.ar }
+    return { title: site.truncateText(site.titleWithBrand(title, 'ar'), 65), description }
+  }
+
+  return (englishRoute) => {
+    const route = locale === 'ar' ? { ...englishRoute, ...arabicMeta(englishRoute.path) } : englishRoute
     const { html, jsonLd = [] } = pages[route.path]?.(route) ?? {
       html: `<h1>${esc(route.title.split(' | ')[0])}</h1>${p(route.description)}`,
     }
@@ -145,6 +208,6 @@ export async function loadPageContent({ collections: rawCollections, products: r
           `<script type="application/ld+json" data-scnt-seo="true" data-scnt-seo-jsonld="true">${JSON.stringify(entry).replace(/</g, '\\u003c')}</script>`,
       )
       .join('\n')
-    return { head: `${STYLE}\n${scripts}\n`, body: `<main class="pre">${html}${nav}</main>` }
+    return { ...route, head: `${STYLE}\n${scripts}\n`, body: `<main class="pre">${html}${nav}</main>` }
   }
 }

@@ -44,6 +44,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link className="transition-colors hover:text-scnt-text" to="/shop/women">
+                  {t('home.gender.femaleTitle')}
+                </Link>
+              </li>
+              <li>
+                <Link className="transition-colors hover:text-scnt-text" to="/shop/men">
+                  {t('home.gender.maleTitle')}
+                </Link>
+              </li>
+              <li>
                 <Link className="transition-colors hover:text-scnt-text" to="/collections">
                   {t('nav.collections')}
                 </Link>

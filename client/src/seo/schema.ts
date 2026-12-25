@@ -1,3 +1,5 @@
+import { localizePath } from '../i18n/localePath'
+import type { Locale } from '../i18n/types'
 import type { ProductSummary } from '../types/catalog'
 import {
   absoluteUrl,
@@ -81,6 +83,7 @@ export function buildWebsiteSchema(): JsonLd {
 
 export function buildBreadcrumbSchema(
   items: Array<{ name: string; path: string }>,
+  locale: Locale = 'en',
 ): JsonLd {
   return {
     '@context': 'https://schema.org',
@@ -89,7 +92,7 @@ export function buildBreadcrumbSchema(
       '@type': 'ListItem',
       position: idx + 1,
       name: item.name,
-      item: absoluteUrl(item.path),
+      item: absoluteUrl(localizePath(item.path, locale)),
     })),
   }
 }
@@ -101,8 +104,11 @@ export function buildProductSchema(args: {
   image: string
   path: string
   currency?: string
+  locale?: Locale
 }): JsonLd {
-  const { product, collectionName, description, image, path, currency = 'EGP' } = args
+  const { product, collectionName, description, image, path, currency = 'EGP', locale = 'en' } = args
+  const isAr = locale === 'ar'
+  const list = (notes: string[]) => notes.join(isAr ? '، ' : ', ')
   const origin = getSiteOrigin()
 
   // Collect images and ensure all URLs are fully qualified absolute URLs
@@ -112,7 +118,7 @@ export function buildProductSchema(args: {
       : [image || '/SCNT.eg_Monogram.png']
   const absoluteImages = rawImages.map((img) => absoluteUrl(img))
 
-  const fullProductUrl = absoluteUrl(path)
+  const fullProductUrl = absoluteUrl(localizePath(path, locale))
 
   return {
     '@context': 'https://schema.org',
@@ -128,11 +134,11 @@ export function buildProductSchema(args: {
       alternateName: HOUSE_NAME,
       url: origin,
     },
-    category: `Fragrance > ${collectionName}`,
+    category: `${isAr ? 'عطور' : 'Fragrance'} > ${collectionName}`,
     // One Offer per size: Google's merchant listings do not accept AggregateOffer.
-    offers: product.sizes.map(({ size, price }) => ({
+    offers: product.sizes.map(({ size, label, price }) => ({
       '@type': 'Offer',
-      name: `${product.name} ${size}`,
+      name: `${product.name} ${isAr ? label : size}`,
       url: fullProductUrl,
       priceCurrency: currency,
       price,
@@ -146,7 +152,7 @@ export function buildProductSchema(args: {
         merchantReturnDays: 14,
         returnMethod: 'https://schema.org/ReturnByMail',
         returnFees: 'https://schema.org/FreeReturn',
-        url: absoluteUrl('/refund-policy'),
+        url: absoluteUrl(localizePath('/refund-policy', locale)),
       },
       shippingDetails: {
         '@type': 'OfferShippingDetails',
@@ -179,23 +185,23 @@ export function buildProductSchema(args: {
     additionalProperty: [
       {
         '@type': 'PropertyValue',
-        name: 'Gender',
-        value: product.gender,
+        name: isAr ? 'الجنس' : 'Gender',
+        value: isAr ? (product.gender === 'female' ? 'نسائي' : 'رجالي') : product.gender,
       },
       {
         '@type': 'PropertyValue',
-        name: 'Top Notes',
-        value: product.topNotes.join(', '),
+        name: isAr ? 'مقدمة العطر' : 'Top Notes',
+        value: list(product.topNotes),
       },
       {
         '@type': 'PropertyValue',
-        name: 'Heart Notes',
-        value: product.heartNotes.join(', '),
+        name: isAr ? 'قلب العطر' : 'Heart Notes',
+        value: list(product.heartNotes),
       },
       {
         '@type': 'PropertyValue',
-        name: 'Base Notes',
-        value: product.baseNotes.join(', '),
+        name: isAr ? 'قاعدة العطر' : 'Base Notes',
+        value: list(product.baseNotes),
       },
     ],
   }

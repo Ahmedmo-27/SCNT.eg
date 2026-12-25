@@ -278,6 +278,7 @@ export const arSite: Record<string, string> = {
   'checkout.errPhone': 'أدخل رقم موبايل مصري صحيح، مثل 01012345678.',
   'checkout.errFields': 'أكمل جميع الحقول المطلوبة.',
   'checkout.errPlace': 'تعذّر تقديم الطلب.',
+  'checkout.errChanged': 'تغيّرت سلتك منذ أن فتحتها. راجع المنتجات والإجمالي الجديد ثم أعد تأكيد الطلب.',
   'checkout.phName': 'أحمد محمد',
   'checkout.phPostal': 'الرمز البريدي',
   'checkout.phAddr': 'الشارع، المبنى، الطابق، الشقة',

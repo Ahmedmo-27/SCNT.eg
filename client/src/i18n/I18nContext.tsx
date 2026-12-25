@@ -8,15 +8,34 @@ import {
   type ReactNode,
 } from 'react'
 import { LANG_STORAGE_KEY } from './constants'
+import { hasArabicUrl, isArabicPath, localizePath, stripLocale } from './localePath'
 import { translations } from './translations'
 import type { Locale } from './types'
 
-function readInitialLocale(): Locale {
+function readStoredLocale(): Locale {
   try {
     return localStorage.getItem(LANG_STORAGE_KEY) === 'ar' ? 'ar' : 'en'
   } catch {
     return 'en'
   }
+}
+
+/** The address decides the language. Pages with one address for both use the saved choice. */
+function readLocale(): Locale {
+  const { pathname } = window.location
+  if (isArabicPath(pathname)) return 'ar'
+  return hasArabicUrl(pathname) ? 'en' : readStoredLocale()
+}
+
+function addressIn(locale: Locale): string {
+  const { pathname, search, hash } = window.location
+  return `${localizePath(stripLocale(pathname), locale)}${search}${hash}`
+}
+
+function readInitialLocale(): Locale {
+  // Visitors who chose Arabic before keep it when they open an English address.
+  if (readStoredLocale() === 'ar') window.history.replaceState(window.history.state, '', addressIn('ar'))
+  return readLocale()
 }
 
 function interpolate(template: string, vars?: Record<string, string | number>): string {
@@ -49,7 +68,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [locale])
 
+  useEffect(() => {
+    // Back and Forward can cross from one language to the other.
+    const onPopState = () => setLocaleState(readLocale())
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
   const setLocale = useCallback((l: Locale) => {
+    const to = addressIn(l)
+    if (to !== addressIn(readLocale())) window.history.pushState(null, '', to)
     setLocaleState(l)
   }, [])
 

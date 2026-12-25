@@ -6,6 +6,7 @@ import { EightPointStar } from '../components/ui/EightPointStar'
 import { StarDivider } from '../components/ui/StarDivider'
 import { useI18n } from '../i18n/I18nContext'
 import { Seo } from '../components/seo/Seo'
+import { ROUTE_SEO } from '../seo/pages'
 import { buildFaqSchema } from '../seo/schema'
 
 function FaqItem({ question, answer }: { question: string; answer: string }) {
@@ -37,16 +38,12 @@ export function FaqPage() {
   )
 
   const faqSchema = useMemo(() => buildFaqSchema(faqs), [faqs])
-  const seoDescription =
-    locale === 'ar'
-      ? 'الأسئلة الشائعة حول عطور دار SCNT.eg، الشحن في مصر، سياسة الاسترجاع، والأصالة.'
-      : 'Frequently asked questions about House of SCNT (SCNT.eg) fragrances, shipping in Egypt, return policy, and authenticity.'
 
   return (
     <Layout>
       <Seo
         title={t('faq.title')}
-        description={seoDescription}
+        description={ROUTE_SEO['/faqs'].description[locale]}
         path="/faqs"
         jsonLd={[faqSchema]}
       />
