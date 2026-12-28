@@ -80,6 +80,21 @@ function IconX({ className }: { className?: string }) {
   )
 }
 
+function IconChevron({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+    </svg>
+  )
+}
+
+const sideRow =
+  'flex min-h-[44px] w-full items-center justify-between gap-3 border-s-2 border-transparent px-3 text-start transition-colors hover:bg-scnt-border/40 hover:text-scnt-text aria-[current=page]:border-scnt-text aria-[current=page]:text-scnt-text'
+const sidePrimary = `${sideRow} py-2 font-serif text-2xl leading-8 text-scnt-text rtl:text-xl`
+const sideSecondary = `${sideRow} py-2 text-sm leading-6 text-scnt-text-muted`
+const sideCount =
+  'inline-flex min-w-5 items-center justify-center rounded-full bg-scnt-text px-1.5 text-[0.65rem] leading-5 text-scnt-bg'
+
 const navLinkBase =
   'header-link-star relative inline-flex items-center gap-1 text-[0.7rem] font-medium uppercase tracking-[0.18em] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
 
@@ -95,6 +110,9 @@ export function Header() {
   const location = useLocation()
   const navigate = useNavigate()
   const headerRef = useRef<HTMLElement>(null)
+  const sideRef = useRef<HTMLElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const sideCloseRef = useRef<HTMLButtonElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const [scrollY, setScrollY] = useState(() => (typeof window !== 'undefined' ? window.scrollY : 0))
   /** True when search text was first entered while at the top; avoids layout/search panel from briefly pushing `scrollY` past the hero threshold. */
@@ -166,6 +184,42 @@ export function Header() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  useEffect(() => {
+    if (!sideOpen) return
+    const root = document.documentElement
+    const menuButton = menuButtonRef.current
+    // A class, not an inline style: RouteScrollLock saves and restores the inline one on collection pages.
+    root.classList.add('overflow-hidden')
+    sideCloseRef.current?.focus({ preventScroll: true })
+
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return
+      const items = sideRef.current?.querySelectorAll<HTMLElement>('a, button')
+      if (!items?.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      const outside = !sideRef.current?.contains(active)
+      if (e.shiftKey ? outside || active === first : outside || active === last) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      }
+    }
+    // The menu is hidden from `lg` up, so close it there or the page would stay locked.
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    const onDesktop = () => {
+      if (desktop.matches) setSideOpen(false)
+    }
+    window.addEventListener('keydown', onTab)
+    desktop.addEventListener('change', onDesktop)
+    return () => {
+      window.removeEventListener('keydown', onTab)
+      desktop.removeEventListener('change', onDesktop)
+      root.classList.remove('overflow-hidden')
+      menuButton?.focus({ preventScroll: true })
+    }
+  }, [sideOpen])
 
   useEffect(() => {
     const q = searchQuery.trim()
@@ -271,6 +325,7 @@ export function Header() {
           }`}
         >
           <button
+            ref={menuButtonRef}
             type="button"
             className={`${iconBtnClass} absolute start-5 top-1/2 -translate-y-1/2 lg:hidden sm:start-8`}
             aria-label={t('header.openMenu')}
@@ -740,6 +795,9 @@ export function Header() {
           onClick={() => setSideOpen(false)}
         />
         <aside
+          ref={sideRef}
+          role="dialog"
+          aria-modal="true"
           className={`fixed inset-y-0 start-0 z-[130] m-0 flex h-svh w-[min(320px,92vw)] flex-col overflow-hidden rounded-none border-e border-scnt-border/80 bg-scnt-bg-elevated shadow-2xl transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
             sideOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
           }`}
@@ -748,20 +806,24 @@ export function Header() {
         >
           <div className="flex items-center justify-between border-b border-scnt-border/60 px-4 py-3">
             <span className="text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted">{t('nav.menu')}</span>
-            <button type="button" className={iconBtn} onClick={() => setSideOpen(false)} aria-label={t('header.closeMenu')}>
+            <button ref={sideCloseRef} type="button" className={iconBtn} onClick={() => setSideOpen(false)} aria-label={t('header.closeMenu')}>
               <IconX className="h-5 w-5" />
             </button>
           </div>
-          <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto bg-scnt-bg-elevated px-4 py-5 text-sm" onClick={() => setSideOpen(false)}>
-            <Link to="/" className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30">
+          <nav
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-4"
+            aria-label={t('nav.menu')}
+            onClick={() => setSideOpen(false)}
+          >
+            <NavLink to="/" className={sidePrimary}>
               {t('nav.home')}
-            </Link>
-            <Link to="/shop" className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30">
+            </NavLink>
+            <NavLink to="/shop" className={sidePrimary}>
               {t('nav.shopAll')}
-            </Link>
+            </NavLink>
             <button
               type="button"
-              className="mt-2 rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 text-start leading-6 text-scnt-text hover:bg-scnt-border/30"
+              className={`${sidePrimary} ${location.pathname.startsWith('/collections') ? 'border-scnt-text' : ''}`}
               aria-expanded={mobileCollectionsOpen}
               onClick={(e) => {
                 e.stopPropagation()
@@ -769,66 +831,71 @@ export function Header() {
               }}
             >
               {t('nav.collections')}
+              <IconChevron
+                className={`h-5 w-5 shrink-0 text-scnt-text-muted transition-transform duration-200 ${mobileCollectionsOpen ? 'rotate-180' : ''}`}
+              />
             </button>
-            {mobileCollectionsOpen
-              ? navCollections.map((c) => (
-                  <Link
-                    key={c.id}
-                    to={`/collections/${c.id}`}
-                    className="rounded-md px-3 py-2 ps-5 text-scnt-text-muted hover:bg-scnt-border/30 hover:text-scnt-text"
-                  >
+            {mobileCollectionsOpen ? (
+              <div className="ps-4">
+                <NavLink to="/collections" end className={sideSecondary}>
+                  {t('col.allCollections')}
+                </NavLink>
+                {navCollections.map((c) => (
+                  <NavLink key={c.id} to={`/collections/${c.id}`} className={sideSecondary}>
                     {c.name}
-                  </Link>
-                ))
-              : null}
-            <Link
-              to="/find-your-scnt"
-              className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30"
-            >
+                  </NavLink>
+                ))}
+              </div>
+            ) : null}
+            <NavLink to="/find-your-scnt" className={sidePrimary}>
               {t('nav.findScnt')}
-            </Link>
-            <Link to="/about" className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30">
-              {t('nav.about')}
-            </Link>
-            <Link to="/faqs" className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30">
-              {t('nav.faqs')}
-            </Link>
-            <Link
-              to={getStoredAuthToken() ? '/profile' : '/login'} rel="nofollow"
-              className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30"
-            >
-              {t('nav.profile')}
-            </Link>
-            <Link to="/wishlist" rel="nofollow" className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30">
-              {t('nav.wishlist')}
-            </Link>
-            <Link to="/cart" rel="nofollow" className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30">
-              {t('nav.cart')}
-            </Link>
-            <Link to="/contact" className="rounded-md bg-scnt-bg-muted/70 px-3 py-2.5 leading-6 text-scnt-text hover:bg-scnt-border/30">
-              {t('nav.contact')}
-            </Link>
-            <div
-              className="mt-4 flex gap-2 border-t border-scnt-border/60 pt-4"
-              role="group"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                className={`flex-1 rounded-full py-2 text-xs font-medium uppercase ${locale === 'en' ? 'bg-scnt-text text-scnt-bg' : 'bg-scnt-bg-muted/70 text-scnt-text'}`}
-                onClick={() => setLocale('en')}
-              >
-                {t('lang.en')}
-              </button>
-              <button
-                type="button"
-                className={`flex-1 rounded-full py-2 text-xs font-medium ${locale === 'ar' ? 'bg-scnt-text text-scnt-bg' : 'bg-scnt-bg-muted/70 text-scnt-text'}`}
-                onClick={() => setLocale('ar')}
-              >
-                {t('lang.ar')}
-              </button>
+            </NavLink>
+
+            <div className="mt-4 border-t border-scnt-border pt-4">
+              <NavLink to="/cart" rel="nofollow" className={sideSecondary}>
+                {t('nav.cart')}
+                {cartCount > 0 ? <span className={sideCount}>{cartCount}</span> : null}
+              </NavLink>
+              <NavLink to="/wishlist" rel="nofollow" className={sideSecondary}>
+                {t('nav.wishlist')}
+                {wishlistCount > 0 ? <span className={sideCount}>{wishlistCount}</span> : null}
+              </NavLink>
+              <NavLink to={getStoredAuthToken() ? '/profile' : '/login'} rel="nofollow" className={sideSecondary}>
+                {t('nav.profile')}
+              </NavLink>
+              <NavLink to="/about" className={sideSecondary}>
+                {t('nav.about')}
+              </NavLink>
+              <NavLink to="/faqs" className={sideSecondary}>
+                {t('nav.faqs')}
+              </NavLink>
+              <NavLink to="/contact" className={sideSecondary}>
+                {t('nav.contact')}
+              </NavLink>
             </div>
           </nav>
+          <div
+            className="flex shrink-0 gap-2 border-t border-scnt-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            role="group"
+            aria-label={t('header.language')}
+          >
+            <button
+              type="button"
+              className={`min-h-[44px] flex-1 rounded-full text-xs font-medium uppercase ${locale === 'en' ? 'bg-scnt-text text-scnt-bg' : 'bg-scnt-bg-muted/70 text-scnt-text'}`}
+              aria-pressed={locale === 'en'}
+              onClick={() => setLocale('en')}
+            >
+              {t('lang.en')}
+            </button>
+            <button
+              type="button"
+              className={`min-h-[44px] flex-1 rounded-full text-xs font-medium ${locale === 'ar' ? 'bg-scnt-text text-scnt-bg' : 'bg-scnt-bg-muted/70 text-scnt-text'}`}
+              aria-pressed={locale === 'ar'}
+              onClick={() => setLocale('ar')}
+            >
+              {t('lang.ar')}
+            </button>
+          </div>
         </aside>
       </header>
     </div>
