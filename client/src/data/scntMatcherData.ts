@@ -28,12 +28,25 @@ export interface EventOption {
   vibeTag: string
   fragranceId: string
   pitch: string
+  imageUrl?: string
+}
+
+export type HerFragranceId = 'lumiere' | 'golden-bloom'
+
+/** Event labels describe the men's scents, so the women's options carry their own. */
+export const HER_OPTION_COPY: Record<HerFragranceId, Pick<EventOption, 'buttonLabel' | 'vibeTag' | 'imageUrl'>> = {
+  lumiere: { buttonLabel: 'Bright Citrus & Lavender', vibeTag: 'THE RADIANCE' },
+  'golden-bloom': {
+    buttonLabel: 'Radiant Iris & Praline',
+    vibeTag: 'THE BLOOM',
+    imageUrl: '/quiz/choices/q4-3.webp',
+  },
 }
 
 export interface HerOverride {
-  optionAFragranceId: string
+  optionAFragranceId: HerFragranceId
   optionAPitch: string
-  optionBFragranceId: string
+  optionBFragranceId: HerFragranceId
   optionBPitch: string
 }
 
@@ -47,53 +60,13 @@ export interface MatcherEvent {
   herOverride: HerOverride
 }
 
-export interface MatcherPricing {
-  amount: number
-  currency: string
-  label: string
-}
-
-export interface SampleCardConfig {
-  header: string
-  leftSlotLabel: string
-  rightSlotLabel: string
-  guaranteeNote: string
-}
-
-export interface MatcherMeta {
-  title: string
-  subtitle: string
-  pricing: {
-    '50ml': MatcherPricing
-    '100ml': MatcherPricing
-  }
-  freeShippingThreshold: number
-  sampleCardConfig: SampleCardConfig
-}
-
 export interface ScntMatcherData {
-  matcherMeta: MatcherMeta
   fragranceCatalogue: Record<string, FragranceCatalogueEntry>
   macroCategories: MacroCategory[]
   events: MatcherEvent[]
 }
 
 export const scntMatcherData: ScntMatcherData = {
-  matcherMeta: {
-    title: 'THE SCNT MATCHER',
-    subtitle: '3 taps. 15 seconds. Set the scene—we’ll lock in your bottle and your complimentary discovery decant.',
-    pricing: {
-      '50ml': { amount: 500, currency: 'EGP', label: '50ml Eau de Parfum' },
-      '100ml': { amount: 750, currency: 'EGP', label: '100ml Eau de Parfum' },
-    },
-    freeShippingThreshold: 1500,
-    sampleCardConfig: {
-      header: 'SCNT.eg* YOUR CURATED EXPERIENCE',
-      leftSlotLabel: "Here's a tester for your SCNT:",
-      rightSlotLabel: 'and you might also like:',
-      guaranteeNote: "Test the decant on skin first. Keep the full bottle sealed—14-day full-refund returns if it's not a match.",
-    },
-  },
   fragranceCatalogue: {
     'azure-code': {
       name: 'Azure Code',
@@ -818,20 +791,4 @@ export const scntMatcherData: ScntMatcherData = {
       },
     },
   ],
-}
-
-export function getFragrance(id: string): FragranceCatalogueEntry | undefined {
-  return scntMatcherData.fragranceCatalogue[id]
-}
-
-export function getMacroCategory(id: string): MacroCategory | undefined {
-  return scntMatcherData.macroCategories.find((c) => c.id === id)
-}
-
-export function getEventsForCategory(catId: string): MatcherEvent[] {
-  return scntMatcherData.events.filter((e) => e.categoryId === catId)
-}
-
-export function getEvent(eventId: string): MatcherEvent | undefined {
-  return scntMatcherData.events.find((e) => e.eventId === eventId)
 }

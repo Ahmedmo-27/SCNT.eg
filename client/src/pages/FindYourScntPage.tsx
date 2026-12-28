@@ -4,6 +4,8 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { Layout } from '../components/layout/Layout'
 import { Button } from '../components/ui/Button'
 import { EightPointStar } from '../components/ui/EightPointStar'
+import { StarLoader } from '../components/ui/StarLoader'
+import { trackFunnelAction } from '../components/analytics/VisitTracker'
 import { ZapIcon, GemIcon, SparklesIcon, CheckIcon } from '../components/icons'
 import { ScntMatcher } from '../components/matcher/ScntMatcher'
 import { useCatalog } from '../context/CatalogContext'
@@ -11,6 +13,7 @@ import { useCartStore } from '../store/cartStore'
 import { EXPRESS_QUESTION_IDS, FIND_YOUR_SCNT_BLUEPRINT } from '../data/findYourScntBlueprint'
 import { useI18n } from '../i18n/I18nContext'
 import { formatEgp } from '../lib/formatEgp'
+import { decodeAnswers, encodeAnswers, MATCHING_MS, pickScent, pickTester } from '../lib/quizMatch'
 import type { CollectionId, CollectionSummary, ProductSummary } from '../types/catalog'
 import { webpSrc } from '../lib/webpSrc'
 
@@ -173,6 +176,19 @@ function recomputeScores(sels: Record<string, string>, questions: QuizQuestion[]
   return next
 }
 
+/** How many answers point mainly (+3) to each collection. */
+function countPicks(sels: Record<string, string>, questions: QuizQuestion[]): Record<CollectionId, number> {
+  const picks = { ...initialScores }
+  for (const q of questions) {
+    const choice = q.choices.find((c) => c.id === sels[q.id])
+    if (!choice) continue
+    for (const id of Object.keys(picks) as CollectionId[]) {
+      if (choice.score[id] >= 3) picks[id] += 1
+    }
+  }
+  return picks
+}
+
 function rankArchetypeIds(
   scores: Record<CollectionId, number>,
   sels: Record<string, string> = {},
@@ -182,8 +198,7 @@ function rankArchetypeIds(
 ): CollectionId[] {
   const ids: CollectionId[] = ['executive', 'explorer', 'charmer', 'icon']
 
-  // Count direct primary intent picks (+3 in choices) and recent question weighting
-  const primaryPicks: Record<CollectionId, number> = { executive: 0, explorer: 0, charmer: 0, icon: 0 }
+  const primaryPicks = countPicks(sels, questions)
   const recentWeight: Record<CollectionId, number> = { executive: 0, explorer: 0, charmer: 0, icon: 0 }
 
   questions.forEach((q, qIndex) => {
@@ -192,9 +207,6 @@ function rankArchetypeIds(
     const choice = q.choices.find((c) => c.id === choiceId)
     if (!choice) return
     ids.forEach((id) => {
-      if (choice.score[id] >= 3) {
-        primaryPicks[id] += 1
-      }
       // Later questions (base notes / evening / legacy) carry deeper lasting identity weight
       recentWeight[id] += (choice.score[id] || 0) * (qIndex + 1)
     })
@@ -328,15 +340,7 @@ function findBestFragranceForGender(
     targetCollectionId = candidates[0].collection
   }
 
-  if (candidates.length === 1) {
-    return { fragrance: candidates[0], collectionId: targetCollectionId }
-  }
-
-  // 6. Within the chosen collection, pick based on adventurous vs intimate tilt
-  const adventurousTilt = scores.explorer + scores.icon
-  const intimateTilt = scores.charmer + scores.executive
-  const chosen = adventurousTilt > intimateTilt ? (candidates[1] ?? candidates[0]) : candidates[0]
-  return { fragrance: chosen, collectionId: targetCollectionId }
+  return { fragrance: pickScent(candidates, countPicks(sels ?? {}, questions ?? [])), collectionId: targetCollectionId }
 }
 
 function calculateResult(
@@ -364,15 +368,8 @@ function calculateResult(
   const effectiveSecondaryId = matchedCollectionId !== primaryId ? primaryId : secondaryId
   const secondary = collections.find((c) => c.id === effectiveSecondaryId) ?? collections[1] ?? primary
 
-  // Find complimentary secondary discovery vial from the secondary collection
-  const secondaryCandidates = products.filter(
-    (p) => p.collection === secondary.id && (p.gender === gender || (p.gender as string) === 'unisex'),
-  )
-  const secondaryDecantName = secondaryCandidates[0]?.name || secondary.name
+  const secondaryDecantName = pickTester(products, fragrance, rankArchetypeIds(scores, sels, questions)).name
 
-  const pLead = leadLine(primary).toLowerCase()
-  const pMood = primary.mood.toLowerCase()
-  const sMood = secondary.mood.toLowerCase()
   const top = fragrance.topNotes.slice(0, 2).join(' + ')
   const base = fragrance.baseNotes.slice(0, 2).join(' + ')
 
@@ -382,17 +379,16 @@ function calculateResult(
     secondaryDecantName,
     fragrance,
     characterTitle: t(`fz.char.${primary.id}`),
-    characterParagraph: t('fz.para', { pLead, pMood, sMood }),
+    characterParagraph: t('fz.para', { pMood: primary.mood, sMood: secondary.mood }),
     collectionWhy: t('fz.colWhy', {
       pName: primary.name,
-      pLead,
+      pLead: leadLine(primary),
       sName: secondary.name,
     }),
     fragranceWhy: t('fz.fragWhy', {
       fname: fragrance.name,
       top,
       base,
-      mood: pMood,
     }),
   }
 }
@@ -423,46 +419,47 @@ export function FindYourScntPage() {
     )
   }
 
+  /** Keeps a result in the address bar, so it survives a reload or a trip to the product page, and can be shared. */
+  function setResultParam(key: 'match' | 'answers', value: string | null) {
+    if (searchParams.get(key) === value) return
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
+      },
+      { replace: true, preventScrollReset: true },
+    )
+  }
+
   const [step, setStep] = useState(0)
   const [scores, setScores] = useState<Record<CollectionId, number>>(initialScores)
   const [selections, setSelections] = useState<Record<string, string>>({})
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([])
   const [quizGender, setQuizGender] = useState<ProductSummary['gender'] | null>(null)
   const [isMatching, setIsMatching] = useState(false)
-  const [matchingStage, setMatchingStage] = useState(0)
   const [copiedLink, setCopiedLink] = useState(false)
   const [selectedSize, setSelectedSize] = useState<'50ml' | '100ml'>('100ml')
   const [addedSuccess, setAddedSuccess] = useState(false)
   const quizCardRef = useRef<HTMLDivElement | null>(null)
 
-  const matchingStages = useMemo(
-    () => [
-      {
-        title: t('fz.matching.searchingProfiles'),
-        sub: t('fz.matching.searchingProfilesSub'),
-        stepLabel: t('fz.matching.step1'),
-      },
-      {
-        title: t('fz.matching.matchingCollection'),
-        sub: t('fz.matching.matchingCollectionSub'),
-        stepLabel: t('fz.matching.step2'),
-      },
-      {
-        title: t('fz.matching.matchingFragrance'),
-        sub: t('fz.matching.matchingFragranceSub'),
-        stepLabel: t('fz.matching.step3'),
-      },
-      {
-        title: t('fz.matching.finalizing'),
-        sub: t('fz.matching.finalizingSub'),
-        stepLabel: t('fz.matching.step4'),
-      },
-    ],
-    [t],
-  )
-
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
+    const shared = decodeAnswers(
+      new URLSearchParams(window.location.search).get('answers'),
+      FIND_YOUR_SCNT_BLUEPRINT,
+    )
+    if (shared) {
+      const questions = buildQuizQuestions(t, shared.mode)
+      setMode(shared.mode)
+      setQuizQuestions(questions)
+      setSelections(shared.selections)
+      setScores(recomputeScores(shared.selections, questions))
+      setQuizGender(shared.gender)
+      setStep(questions.length + 1)
+      return
+    }
     const restored = tryRestoreQuizSession(locale)
     if (restored) {
       const maxStep = restored.questions.length + 1
@@ -481,7 +478,7 @@ export function FindYourScntPage() {
     setScores(initialScores)
     setSelections({})
     setQuizGender(null)
-  }, [locale])
+  }, [locale, t])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   function selectMode(chosenMode: QuizMode) {
@@ -495,6 +492,7 @@ export function FindYourScntPage() {
     setSelections({})
     setQuizGender(null)
     setIsMatching(false)
+    trackFunnelAction('quiz_start', 'browse', { quiz: chosenMode })
     scrollElementToTop(quizCardRef.current, 84)
   }
 
@@ -526,9 +524,7 @@ export function FindYourScntPage() {
         isGenderStep ? genderStepIndex : 0,
       )
   const baseProgress = fullSteps > 0 ? Math.round((Math.min(progressPhase, fullSteps) / fullSteps) * 100) : 0
-  const progress = isMatching
-    ? Math.min(99, Math.round(86 + ((matchingStage + 1) / matchingStages.length) * 13))
-    : baseProgress
+  const progress = isMatching ? 99 : baseProgress
   const current = step < total ? quizQuestions[step] ?? null : null
 
   // 1. Result derivation
@@ -610,20 +606,11 @@ export function FindYourScntPage() {
   useEffect(() => {
     if (!isMatching) return
 
-    const t1 = setTimeout(() => setMatchingStage(1), 1200)
-    const t2 = setTimeout(() => setMatchingStage(2), 2400)
-    const t3 = setTimeout(() => setMatchingStage(3), 3600)
-    const t4 = setTimeout(() => {
+    const timer = setTimeout(() => {
       setIsMatching(false)
       setStep(doneStepIndex)
-    }, 4700)
-
-    return () => {
-      clearTimeout(t1)
-      clearTimeout(t2)
-      clearTimeout(t3)
-      clearTimeout(t4)
-    }
+    }, MATCHING_MS)
+    return () => clearTimeout(timer)
   }, [isMatching, doneStepIndex])
 
   function goToQuestion(targetStep: number) {
@@ -669,14 +656,20 @@ export function FindYourScntPage() {
     const nextSelections = { ...selections, [current.id]: choice.id }
     setSelections(nextSelections)
     setScores(recomputeScores(nextSelections, quizQuestions))
+    trackFunnelAction('quiz_step', 'browse', { quiz: mode, step: step + 1 })
     advanceFromCurrentQuestion()
   }
 
   function pickGender(gender: ProductSummary['gender']) {
     triggerHaptic()
+    if (!mode) return
     setQuizGender(gender)
     setIsMatching(true)
-    setMatchingStage(0)
+    setResultParam('answers', encodeAnswers({ mode, gender, selections }, FIND_YOUR_SCNT_BLUEPRINT))
+    trackFunnelAction('quiz_result', 'browse', {
+      quiz: mode,
+      result: calculateResult(scores, collections, products, t, gender, selections, quizQuestions)?.fragrance.id,
+    })
     scrollElementToTop(quizCardRef.current, 84)
   }
 
@@ -684,14 +677,6 @@ export function FindYourScntPage() {
     triggerHaptic()
     setStep(genderStepIndex)
     scrollElementToTop(quizCardRef.current, 84)
-  }
-
-  function handleFastTrackMatching() {
-    setIsMatching(false)
-    setStep(doneStepIndex)
-    if (quizCardRef.current) {
-      scrollElementToTop(quizCardRef.current, 84)
-    }
   }
 
   useEffect(() => {
@@ -736,7 +721,7 @@ export function FindYourScntPage() {
   function restart() {
     clearQuizSession()
     setIsMatching(false)
-    setMatchingStage(0)
+    setResultParam('answers', null)
     setStep(0)
     setScores(initialScores)
     setSelections({})
@@ -747,13 +732,19 @@ export function FindYourScntPage() {
   }
 
   function sharePersona() {
-    const url = window.location.href
+    if (!mode || !quizGender) return
+    const link = new URL(window.location.pathname, window.location.origin)
+    link.searchParams.set('mode', 'identity')
+    link.searchParams.set('answers', encodeAnswers({ mode, gender: quizGender, selections }, FIND_YOUR_SCNT_BLUEPRINT))
+    const url = link.href
     if (navigator.share) {
       navigator.share({
-        title: 'SCNT — Find Your Scent',
-        text: result
-          ? `My signature fragrance match is ${result.fragrance.name} from ${result.collection.name}!`
-          : 'Discover your signature scent!',
+        title: isAr ? 'SCNT — اعثر على عطرك' : 'SCNT — Find Your Scent',
+        text: !result
+          ? undefined
+          : isAr
+            ? `عطري المطابق هو ${result.fragrance.name} من مجموعة ${result.collection.name}!`
+            : `My signature fragrance match is ${result.fragrance.name} from ${result.collection.name}!`,
         url,
       }).catch(() => {})
     } else {
@@ -797,7 +788,7 @@ export function FindYourScntPage() {
 
   return (
     <Layout>
-      <section className="relative isolate overflow-hidden px-4 pb-20 pt-10 sm:px-8 sm:pt-14">
+      <section className="relative isolate overflow-hidden px-4 pb-20 pt-5 sm:px-8 sm:pt-14">
         {/* Dynamic ambient backdrop reflecting the user's emerging scent aura */}
         <div className="pointer-events-none absolute inset-0 -z-10 transition-colors duration-1000">
           <motion.div
@@ -812,24 +803,21 @@ export function FindYourScntPage() {
         <div className="mx-auto max-w-5xl">
           {/* Header & Kicker */}
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-scnt-border/80 bg-scnt-bg-elevated/75 px-3.5 py-1 text-xs uppercase tracking-[0.26em] text-scnt-text-muted backdrop-blur-md">
-              <EightPointStar size={11} className="text-scnt-text" />
-              <span>{t('fz.pageKicker')}</span>
-            </div>
-            <h1 className="mt-4 font-serif text-3xl font-medium tracking-tight text-scnt-text sm:text-5xl">
+            <h1 className="font-serif text-3xl font-medium tracking-tight text-scnt-text sm:text-5xl">
               {t('fz.pageTitle')}
             </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
-              {t('fz.pageSub')}
+            <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
+              {t(experienceMode === 'matcher' ? 'fz.pageSub.matcher' : 'fz.pageSub.identity')}
             </p>
           </div>
 
           {/* Elevated Segmented Dual-Mode Switcher */}
-          <div className="mt-8 flex items-center justify-center px-2">
+          <div className="mt-4 flex items-center justify-center px-2 sm:mt-8">
             <div className="relative inline-flex max-w-full items-center rounded-2xl border border-scnt-border/90 bg-scnt-bg-elevated/90 p-1.5 shadow-sm backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => handleSwitchExperience('matcher')}
+                aria-pressed={experienceMode === 'matcher'}
                 className={`relative z-10 cursor-pointer rounded-xl px-4 py-2.5 sm:px-6 sm:py-3 text-start transition-colors duration-200 ${
                   experienceMode === 'matcher' ? 'text-scnt-bg' : 'text-scnt-text-muted hover:text-scnt-text'
                 }`}
@@ -848,15 +836,15 @@ export function FindYourScntPage() {
                       className={experienceMode === 'matcher' ? 'text-scnt-bg' : 'text-scnt-text opacity-60'}
                     />
                     <span className="font-semibold text-xs sm:text-sm">
-                      {isAr ? 'أين وجهتك اليوم؟ (THE SCNT MATCHER)' : 'Where Are You Headed? (THE SCNT MATCHER)'}
+                      {isAr ? 'حسب المناسبة' : 'By occasion'}
                     </span>
                   </div>
                   <span
-                    className={`mt-0.5 block text-[0.62rem] sm:text-[0.68rem] tracking-wider uppercase ${
+                    className={`mt-0.5 hidden text-[0.62rem] sm:block sm:text-[0.68rem] tracking-wider uppercase ${
                       experienceMode === 'matcher' ? 'text-scnt-bg/85' : 'text-scnt-text-muted'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-1"><ZapIcon size={11} className="shrink-0 text-amber-400" /><span>{isAr ? '١٥ ثانية · حسب المناسبة والمشهد' : '15s · Outing & Scene Finder'}</span></span>
+                    <span className="inline-flex items-center gap-1"><ZapIcon size={11} className="shrink-0 text-amber-400" /><span>{isAr ? '٣ نقرات · ١٥ ثانية' : '3 taps · 15 seconds'}</span></span>
                   </span>
                 </div>
               </button>
@@ -864,6 +852,7 @@ export function FindYourScntPage() {
               <button
                 type="button"
                 onClick={() => handleSwitchExperience('identity')}
+                aria-pressed={experienceMode === 'identity'}
                 className={`relative z-10 cursor-pointer rounded-xl px-4 py-2.5 sm:px-6 sm:py-3 text-start transition-colors duration-200 ${
                   experienceMode === 'identity' ? 'text-scnt-bg' : 'text-scnt-text-muted hover:text-scnt-text'
                 }`}
@@ -882,15 +871,15 @@ export function FindYourScntPage() {
                       className={experienceMode === 'identity' ? 'text-scnt-bg' : 'text-scnt-text opacity-60'}
                     />
                     <span className="font-semibold text-xs sm:text-sm">
-                      {isAr ? 'اكتشف هويتك العطرية' : 'Find My Signature Identity'}
+                      {isAr ? 'حسب شخصيتك' : 'By personality'}
                     </span>
                   </div>
                   <span
-                    className={`mt-0.5 block text-[0.62rem] sm:text-[0.68rem] tracking-wider uppercase ${
+                    className={`mt-0.5 hidden text-[0.62rem] sm:block sm:text-[0.68rem] tracking-wider uppercase ${
                       experienceMode === 'identity' ? 'text-scnt-bg/85' : 'text-scnt-text-muted'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-1"><SparklesIcon size={11} className="shrink-0 text-scnt-accent" /><span>{isAr ? 'استشارة متكاملة · حسب الشخصية' : 'Bespoke · Personality Archetype'}</span></span>
+                    <span className="inline-flex items-center gap-1"><SparklesIcon size={11} className="shrink-0 text-scnt-accent" /><span>{isAr ? '٣ أو ٨ أسئلة' : '3 or 8 questions'}</span></span>
                   </span>
                 </div>
               </button>
@@ -898,12 +887,15 @@ export function FindYourScntPage() {
           </div>
 
           {experienceMode === 'matcher' ? (
-            <ScntMatcher />
+            <ScntMatcher
+              initialMatch={searchParams.get('match')}
+              onMatchChange={(match) => setResultParam('match', match)}
+            />
           ) : (
             /* Main Quiz Container */
             <div
               ref={quizCardRef}
-              className="relative mx-auto mt-8 sm:mt-10 max-w-4.5xl rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/75 p-5 shadow-[0_20px_80px_-40px_rgba(42,38,34,0.4)] backdrop-blur-md sm:p-8"
+              className="relative mx-auto mt-5 sm:mt-10 max-w-4.5xl rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/75 p-5 shadow-[0_20px_80px_-40px_rgba(42,38,34,0.4)] backdrop-blur-md sm:p-8"
             >
               {/* INITIAL SCREEN: Mode Selector */}
               {!mode && !isMatching && !isResultStep ? (
@@ -1101,178 +1093,11 @@ export function FindYourScntPage() {
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                         className="mt-4 py-4 sm:py-6"
-                        role="status"
-                        aria-live="polite"
                       >
-                        {/* Central animated luxury motif */}
-                        <div className="relative mx-auto flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-                          <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(184,155,94,0.22),transparent_70%)] blur-xl" />
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 11, repeat: Infinity, ease: 'linear' }}
-                            className="absolute inset-0 rounded-full border border-dashed border-scnt-border"
-                          />
-                          <motion.div
-                            animate={{ scale: [0.94, 1.05, 0.94], opacity: [0.35, 0.7, 0.35] }}
-                            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                            className="absolute inset-2.5 rounded-full border border-scnt-border/80 bg-scnt-bg/50 shadow-[0_0_24px_rgba(184,155,94,0.12)]"
-                          />
-                          <div className="relative text-scnt-text">
-                            <motion.div
-                              animate={{ rotate: [0, 90, 180, 270, 360], scale: [1, 1.1, 1] }}
-                              transition={{
-                                rotate: { duration: 8, repeat: Infinity, ease: 'linear' },
-                                scale: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
-                              }}
-                            >
-                              <EightPointStar size={34} />
-                            </motion.div>
-                          </div>
-                        </div>
-
-                        {/* Progressive matching title and description */}
-                        <div className="mt-6 min-h-[90px] text-center sm:min-h-[96px]">
-                          <AnimatePresence mode="wait">
-                            <motion.div
-                              key={matchingStage}
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -10 }}
-                              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                            >
-                              <h2 className="font-serif text-2xl font-medium tracking-tight text-scnt-text sm:text-3xl">
-                                {matchingStages[matchingStage]?.title}
-                              </h2>
-                              <p className="mx-auto mt-2 max-w-xl text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
-                                {matchingStages[matchingStage]?.sub}
-                              </p>
-                            </motion.div>
-                          </AnimatePresence>
-                        </div>
-
-                        {/* Micro-visualizer reflecting each analysis phase */}
-                        <div className="mt-4 flex min-h-[58px] items-center justify-center">
-                          <AnimatePresence mode="wait">
-                            {matchingStage === 0 ? (
-                              <motion.div
-                                key="stage-0"
-                                initial={{ opacity: 0, scale: 0.96 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.96 }}
-                                transition={{ duration: 0.3 }}
-                                className="flex flex-wrap items-center justify-center gap-2"
-                              >
-                                {(isAr
-                                  ? ['الطاقة والحضور', 'إيقاع اليوم', 'ملمس الأسلوب', 'الأجواء والغموض']
-                                  : ['Aura & Energy', 'Lifestyle Rhythm', 'Style Texture', 'Atmosphere']
-                                ).map((trait, i) => (
-                                  <span
-                                    key={trait}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-scnt-border/80 bg-scnt-bg/60 px-3 py-1.5 text-xs text-scnt-text-muted"
-                                  >
-                                    <span
-                                      className="h-1.5 w-1.5 rounded-full bg-scnt-text/60 animate-pulse"
-                                      style={{ animationDelay: `${i * 200}ms` }}
-                                    />
-                                    {trait}
-                                  </span>
-                                ))}
-                              </motion.div>
-                            ) : matchingStage === 1 ? (
-                              <motion.div
-                                key="stage-1"
-                                initial={{ opacity: 0, scale: 0.96 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.96 }}
-                                transition={{ duration: 0.3 }}
-                                className="grid w-full max-w-lg grid-cols-2 gap-2 sm:grid-cols-4"
-                              >
-                                {(['executive', 'explorer', 'charmer', 'icon'] as CollectionId[]).map((colId) => {
-                                  const col = collections.find((c) => c.id === colId)
-                                  const colName = col?.name ?? colId
-                                  const scoreVal = scores[colId] || 0
-                                  const maxScore = Math.max(1, ...Object.values(scores))
-                                  const pct = Math.round((scoreVal / maxScore) * 100)
-                                  return (
-                                    <div key={colId} className="rounded-xl border border-scnt-border/70 bg-scnt-bg/50 p-2.5 text-center">
-                                      <p className="truncate text-[0.68rem] font-medium uppercase tracking-wider text-scnt-text-muted">
-                                        {colName}
-                                      </p>
-                                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-scnt-border/50">
-                                        <motion.div
-                                          className="h-full rounded-full bg-gradient-to-r from-[rgba(122,143,163,0.85)] to-[rgba(184,155,94,0.9)]"
-                                          initial={{ width: 0 }}
-                                          animate={{ width: `${Math.max(25, pct)}%` }}
-                                          transition={{ duration: 0.6, ease: 'easeOut' }}
-                                        />
-                                      </div>
-                                    </div>
-                                  )
-                                })}
-                              </motion.div>
-                            ) : matchingStage === 2 ? (
-                              <motion.div
-                                key="stage-2"
-                                initial={{ opacity: 0, scale: 0.96 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.96 }}
-                                transition={{ duration: 0.3 }}
-                                className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
-                              >
-                                {[
-                                  {
-                                    tier: isAr ? 'النوتات الافتتاحية' : 'Top Notes',
-                                    detail: result?.fragrance.topNotes.slice(0, 2).join(' · ') || (isAr ? 'نفحات منعشة' : 'Fresh Accords'),
-                                  },
-                                  {
-                                    tier: isAr ? 'قلب العطر' : 'Heart Notes',
-                                    detail: result?.fragrance.heartNotes?.slice(0, 2).join(' · ') || (isAr ? 'عطري متوازن' : 'Harmonic Accords'),
-                                  },
-                                  {
-                                    tier: isAr ? 'القاعدة العطرية' : 'Base Notes',
-                                    detail: result?.fragrance.baseNotes.slice(0, 2).join(' · ') || (isAr ? 'أخشاب وعنبر' : 'Deep Woods & Amber'),
-                                  },
-                                ].map((noteTier) => (
-                                  <div
-                                    key={noteTier.tier}
-                                    className="min-w-[120px] max-w-[170px] rounded-xl border border-scnt-border/70 bg-scnt-bg/50 px-3.5 py-2 text-center"
-                                  >
-                                    <span className="text-[0.65rem] uppercase tracking-wider text-scnt-text-muted">{noteTier.tier}</span>
-                                    <p className="mt-1 truncate text-xs font-medium text-scnt-text">{noteTier.detail}</p>
-                                  </div>
-                                ))}
-                              </motion.div>
-                            ) : (
-                              <motion.div
-                                key="stage-3"
-                                initial={{ opacity: 0, scale: 0.96 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.96 }}
-                                transition={{ duration: 0.3 }}
-                                className="flex items-center justify-center"
-                              >
-                                <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(184,155,94,0.45)] bg-[rgba(184,155,94,0.1)] px-4 py-2 text-xs font-medium text-scnt-text">
-                                  <span className="relative flex h-2 w-2">
-                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[rgba(184,155,94,0.7)] opacity-75" />
-                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[rgba(184,155,94,1)]" />
-                                  </span>
-                                  <span>{isAr ? 'تم العثور على التطابق المثالي' : 'Perfect Fragrance Match Found'}</span>
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-
-                        {/* Fast-Track skip button */}
-                        <div className="mt-6 flex justify-center">
-                          <button
-                            type="button"
-                            onClick={handleFastTrackMatching}
-                            className="text-xs text-scnt-text-muted underline underline-offset-4 hover:text-scnt-text transition cursor-pointer"
-                          >
-                            {t('fz.fastTrack')}
-                          </button>
-                        </div>
+                        <StarLoader label={t('fz.matching')} />
+                        <h2 className="mt-4 text-center font-serif text-2xl font-medium tracking-tight text-scnt-text sm:text-3xl">
+                          {t('fz.matching')}
+                        </h2>
                       </motion.div>
                     ) : isGenderStep ? (
                       /* REFINED GENDER / PROFILE SELECTION STEP WITH LUXURY VECTOR ICONS */
@@ -1634,15 +1459,15 @@ export function FindYourScntPage() {
                             {/* Olfactory pyramid pills */}
                             <div className="mt-4 flex flex-wrap gap-2 pt-2 border-t border-scnt-border/50">
                               <span className="rounded-full border border-scnt-border/70 bg-scnt-bg/60 px-2.5 py-1 text-[0.68rem] text-scnt-text-muted">
-                                <strong>Top:</strong> {result.fragrance.topNotes.slice(0, 2).join(', ')}
+                                <strong>{isAr ? 'المقدمة:' : 'Top:'}</strong> {result.fragrance.topNotes.slice(0, 2).join(isAr ? '، ' : ', ')}
                               </span>
                               {result.fragrance.heartNotes && result.fragrance.heartNotes.length > 0 && (
                                 <span className="rounded-full border border-scnt-border/70 bg-scnt-bg/60 px-2.5 py-1 text-[0.68rem] text-scnt-text-muted">
-                                  <strong>Heart:</strong> {result.fragrance.heartNotes.slice(0, 2).join(', ')}
+                                  <strong>{isAr ? 'القلب:' : 'Heart:'}</strong> {result.fragrance.heartNotes.slice(0, 2).join(isAr ? '، ' : ', ')}
                                 </span>
                               )}
                               <span className="rounded-full border border-scnt-border/70 bg-scnt-bg/60 px-2.5 py-1 text-[0.68rem] text-scnt-text-muted">
-                                <strong>Base:</strong> {result.fragrance.baseNotes.slice(0, 2).join(', ')}
+                                <strong>{isAr ? 'القاعدة:' : 'Base:'}</strong> {result.fragrance.baseNotes.slice(0, 2).join(isAr ? '، ' : ', ')}
                               </span>
                             </div>
                           </div>
@@ -1684,7 +1509,7 @@ export function FindYourScntPage() {
                               }`}
                             >
                               <div className="flex items-center justify-between">
-                                <span className="font-semibold text-sm">50ml</span>
+                                <span className="font-semibold text-sm">{isAr ? '٥٠ مل' : '50ml'}</span>
                                 <span className="text-xs font-semibold">{formatEgp(500, locale)}</span>
                               </div>
                               <p
@@ -1706,7 +1531,7 @@ export function FindYourScntPage() {
                               }`}
                             >
                               <div className="flex items-center justify-between">
-                                <span className="font-semibold text-sm">100ml</span>
+                                <span className="font-semibold text-sm">{isAr ? '١٠٠ مل' : '100ml'}</span>
                                 <span className="text-xs font-semibold">{formatEgp(750, locale)}</span>
                               </div>
                               <p

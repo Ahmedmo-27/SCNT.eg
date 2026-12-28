@@ -2,23 +2,18 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { EightPointStar } from '../ui/EightPointStar'
+import { StarLoader } from '../ui/StarLoader'
 import { CheckIcon } from '../icons'
 import { Button } from '../ui/Button'
 import { CuratedExperienceCard } from './CuratedExperienceCard'
-import {
-  scntMatcherData,
-  getFragrance,
-  getMacroCategory,
-  getEventsForCategory,
-  getEvent,
-  type GenderAudience,
-  type MatcherEvent,
-  type FragranceCatalogueEntry,
-} from '../../data/scntMatcherData'
+import { trackFunnelAction } from '../analytics/VisitTracker'
+import type { GenderAudience } from '../../data/scntMatcherData'
 import { useCatalog } from '../../context/CatalogContext'
 import { useCartStore } from '../../store/cartStore'
 import { useI18n } from '../../i18n/I18nContext'
 import { formatEgp } from '../../lib/formatEgp'
+import { decodeMatch, encodeMatch, matcherContent } from '../../lib/matcherContent'
+import { MATCHING_MS } from '../../lib/quizMatch'
 import { webpSrc } from '../../lib/webpSrc'
 
 function scrollElementToTop(element: HTMLElement | null, offset = 84) {
@@ -37,81 +32,42 @@ type MatcherStep = 'radar' | 'scene' | 'instinct' | 'reveal'
 type BottleSize = '50ml' | '100ml'
 
 interface ScntMatcherProps {
-  onRestartRequest?: () => void
   embedded?: boolean
+  /** A result code from the address bar, to open on that result. */
+  initialMatch?: string | null
+  /** Called with the code of the result on screen, or null when there is none. */
+  onMatchChange?: (match: string | null) => void
 }
 
-export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
+export function ScntMatcher({ embedded = false, initialMatch = null, onMatchChange }: ScntMatcherProps) {
   const { t, locale } = useI18n()
   const isAr = locale === 'ar'
   const { products } = useCatalog()
   const addItem = useCartStore((s) => s.addItem)
+  const content = useMemo(() => matcherContent(locale), [locale])
 
-  // Top-level Audience Toggle: 'for_him' | 'for_her'
-  const [audience, setAudience] = useState<GenderAudience>('for_him')
-
-  // State Machine Step
-  const [step, setStep] = useState<MatcherStep>('radar')
+  const [saved] = useState(() => decodeMatch(initialMatch))
+  const [audience, setAudience] = useState<GenderAudience>(saved?.audience ?? 'for_him')
+  const [step, setStep] = useState<MatcherStep>(saved ? 'reveal' : 'radar')
   const [isMatching, setIsMatching] = useState(false)
-  const [matchingStage, setMatchingStage] = useState(0)
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('sweat-motion')
-  const [selectedEventId, setSelectedEventId] = useState<string>('ev-01-gym')
-  const [chosenSide, setChosenSide] = useState<'optionA' | 'optionB'>('optionA')
-  const [isSwapped, setIsSwapped] = useState<boolean>(false)
+  const [selectedEventId, setSelectedEventId] = useState(saved?.eventId ?? '')
+  const [selectedCategoryId, setSelectedCategoryId] = useState(
+    () => content.events.find((e) => e.id === saved?.eventId)?.categoryId ?? '',
+  )
+  const [side, setSide] = useState<'a' | 'b'>(saved?.side ?? 'a')
   const [selectedSize, setSelectedSize] = useState<BottleSize>('100ml')
   const [addedSuccess, setAddedSuccess] = useState<boolean>(false)
   const [bundleAddedSuccess, setBundleAddedSuccess] = useState<boolean>(false)
   const matcherTransitionRef = useRef<HTMLDivElement | null>(null)
 
-  const matchingStages = useMemo(
-    () => [
-      {
-        title: t('fz.matching.searchingProfiles'),
-        sub: t('fz.matching.searchingProfilesSub'),
-        stepLabel: t('fz.matching.step1'),
-      },
-      {
-        title: t('fz.matching.matchingCollection'),
-        sub: t('fz.matching.matchingCollectionSub'),
-        stepLabel: t('fz.matching.step2'),
-      },
-      {
-        title: t('fz.matching.matchingFragrance'),
-        sub: t('fz.matching.matchingFragranceSub'),
-        stepLabel: t('fz.matching.step3'),
-      },
-      {
-        title: t('fz.matching.finalizing'),
-        sub: t('fz.matching.finalizingSub'),
-        stepLabel: t('fz.matching.step4'),
-      },
-    ],
-    [t],
-  )
-
   useEffect(() => {
     if (!isMatching) return
-
-    const t1 = setTimeout(() => setMatchingStage(1), 1100)
-    const t2 = setTimeout(() => setMatchingStage(2), 2200)
-    const t3 = setTimeout(() => setMatchingStage(3), 3300)
-    const t4 = setTimeout(() => {
+    const timer = setTimeout(() => {
       setIsMatching(false)
       setStep('reveal')
-    }, 4400)
-
-    return () => {
-      clearTimeout(t1)
-      clearTimeout(t2)
-      clearTimeout(t3)
-      clearTimeout(t4)
-    }
+    }, MATCHING_MS)
+    return () => clearTimeout(timer)
   }, [isMatching])
-
-  function handleFastTrackMatching() {
-    setIsMatching(false)
-    setStep('reveal')
-  }
 
   useEffect(() => {
     if (step === 'reveal' && matcherTransitionRef.current) {
@@ -125,99 +81,58 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
     }
   }, [step])
 
+  const match = step === 'reveal' ? encodeMatch({ eventId: selectedEventId, audience, side }) : null
+  useEffect(() => {
+    onMatchChange?.(match)
+    // Only a new result is reported; the parent passes a new function on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [match])
+
   // Current selections
-  const activeCategory = useMemo(() => getMacroCategory(selectedCategoryId), [selectedCategoryId])
-  const activeEvent = useMemo(() => getEvent(selectedEventId) ?? scntMatcherData.events[0], [selectedEventId])
-  const categoryEvents = useMemo(() => getEventsForCategory(selectedCategoryId), [selectedCategoryId])
+  const activeCategory = content.categories.find((c) => c.id === selectedCategoryId)
+  const activeEvent = content.events.find((e) => e.id === selectedEventId) ?? content.events[0]
+  const categoryEvents = content.events.filter((e) => e.categoryId === selectedCategoryId)
 
-  // Resolve fragrance IDs based on audience (handling herOverride dynamically)
-  const effectiveOptionA = useMemo(() => {
-    if (audience === 'for_her' && activeEvent.herOverride) {
-      return {
-        fragranceId: activeEvent.herOverride.optionAFragranceId,
-        pitch: activeEvent.herOverride.optionAPitch,
-        buttonLabel: activeEvent.optionA.buttonLabel,
-        vibeTag: activeEvent.optionA.vibeTag,
-      }
-    }
-    return activeEvent.optionA
-  }, [audience, activeEvent])
-
-  const effectiveOptionB = useMemo(() => {
-    if (audience === 'for_her' && activeEvent.herOverride) {
-      return {
-        fragranceId: activeEvent.herOverride.optionBFragranceId,
-        pitch: activeEvent.herOverride.optionBPitch,
-        buttonLabel: activeEvent.optionB.buttonLabel,
-        vibeTag: activeEvent.optionB.vibeTag,
-      }
-    }
-    return activeEvent.optionB
-  }, [audience, activeEvent])
-
-  // Resolve Primary and Runner-Up Fragrances
-  const initialPrimaryId = chosenSide === 'optionA' ? effectiveOptionA.fragranceId : effectiveOptionB.fragranceId
-  const initialRunnerUpId = chosenSide === 'optionA' ? effectiveOptionB.fragranceId : effectiveOptionA.fragranceId
-
-  const primaryFragranceKey = isSwapped ? initialRunnerUpId : initialPrimaryId
-  const runnerUpFragranceKey = isSwapped ? initialPrimaryId : initialRunnerUpId
-
-  const primaryFragrance: FragranceCatalogueEntry = useMemo(
-    () => getFragrance(primaryFragranceKey) ?? scntMatcherData.fragranceCatalogue['azure-code'],
-    [primaryFragranceKey]
-  )
-  const runnerUpFragrance: FragranceCatalogueEntry = useMemo(
-    () => getFragrance(runnerUpFragranceKey) ?? scntMatcherData.fragranceCatalogue['cobalt-drive'],
-    [runnerUpFragranceKey]
-  )
-
-  // Contextual pitch for the primary choice
-  const primaryPitch = useMemo(() => {
-    if (primaryFragranceKey === effectiveOptionA.fragranceId) return effectiveOptionA.pitch
-    return effectiveOptionB.pitch
-  }, [primaryFragranceKey, effectiveOptionA, effectiveOptionB])
+  // The option they tapped is the match, and the other one is the runner-up
+  const options = activeEvent[audience]
+  const primaryOption = options[side]
+  const primaryFragranceKey = primaryOption.fragranceId
+  const runnerUpFragranceKey = options[side === 'a' ? 'b' : 'a'].fragranceId
+  const primaryFragrance = content.fragrances[primaryFragranceKey]
+  const runnerUpFragrance = content.fragrances[runnerUpFragranceKey]
 
   // Look up catalog API products for pricing and MongoDB apiId
-  const primaryCatalogProduct = useMemo(
-    () => products.find((p) => p.id === primaryFragranceKey),
-    [products, primaryFragranceKey]
-  )
-  const runnerUpCatalogProduct = useMemo(
-    () => products.find((p) => p.id === runnerUpFragranceKey),
-    [products, runnerUpFragranceKey]
-  )
+  const primaryCatalogProduct = products.find((p) => p.id === primaryFragranceKey)
+  const runnerUpCatalogProduct = products.find((p) => p.id === runnerUpFragranceKey)
 
   // Step 1: Handle Macro Category Selection
   function handleSelectCategory(catId: string) {
     setSelectedCategoryId(catId)
-    const available = getEventsForCategory(catId)
-    if (available.length > 0) {
-      setSelectedEventId(available[0].eventId)
-    }
+    setSelectedEventId('')
+    trackFunnelAction('quiz_start', 'browse', { quiz: 'matcher' })
     setTimeout(() => {
       setStep('scene')
     }, 320)
   }
 
   // Step 2: Handle Event Scene Selection
-  function handleSelectEvent(event: MatcherEvent) {
-    setSelectedEventId(event.eventId)
-    setIsSwapped(false)
+  function handleSelectEvent(eventId: string) {
+    setSelectedEventId(eventId)
     setAddedSuccess(false)
     setBundleAddedSuccess(false)
+    trackFunnelAction('quiz_step', 'browse', { quiz: 'matcher', step: 1 })
     setTimeout(() => {
       setStep('instinct')
     }, 280)
   }
 
   // Step 3: Handle Instinct Binary Selection
-  function handleSelectOption(side: 'optionA' | 'optionB') {
-    setChosenSide(side)
-    setIsSwapped(false)
+  function handleSelectOption(chosen: 'a' | 'b') {
+    setSide(chosen)
     setAddedSuccess(false)
     setBundleAddedSuccess(false)
     setIsMatching(true)
-    setMatchingStage(0)
+    trackFunnelAction('quiz_result', 'browse', { quiz: 'matcher', result: options[chosen].fragranceId })
     if (matcherTransitionRef.current) {
       scrollElementToTop(matcherTransitionRef.current, 84)
     }
@@ -225,16 +140,16 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
 
   // Handle 1-Click Swap
   function handleSwap() {
-    setIsSwapped((prev) => !prev)
+    setSide((prev) => (prev === 'a' ? 'b' : 'a'))
     setAddedSuccess(false)
   }
 
   // Reset to Step 1
   function handleReset() {
     setIsMatching(false)
-    setMatchingStage(0)
     setStep('radar')
-    setIsSwapped(false)
+    setSelectedCategoryId('')
+    setSelectedEventId('')
     setAddedSuccess(false)
     setBundleAddedSuccess(false)
     if (matcherTransitionRef.current) {
@@ -330,24 +245,16 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
   const currentStepIndex = stepsList.findIndex((s) => s.id === step)
 
   return (
-    <div className={`relative w-full ${embedded ? 'py-4' : 'py-8'}`}>
-      {/* Editorial Header & Top Audience Pill Toggle */}
+    <div className={`relative w-full ${embedded ? 'py-4' : 'py-5 sm:py-8'}`}>
+      {/* Audience Pill Toggle & Steps */}
       <div className="mx-auto max-w-4xl text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-scnt-border/80 bg-scnt-bg-elevated/80 px-3.5 py-1 text-[0.68rem] sm:text-xs font-semibold uppercase tracking-[0.28em] text-scnt-text-muted backdrop-blur-md">
-          <EightPointStar size={10} className="text-scnt-text" />
-          <span>{scntMatcherData.matcherMeta.title}</span>
-        </div>
-
-        <h2 className="mt-3 font-serif text-2xl font-medium tracking-tight text-scnt-text sm:text-4xl">
-          {isAr ? '٣ نقرات. ١٥ ثانية. حدد وجهتك — نضمن لك عطرك وعينتك التجريبية.' : scntMatcherData.matcherMeta.subtitle}
-        </h2>
-
         {/* Audience Pill Toggle: For Him | For Her */}
-        <div className="mt-6 flex items-center justify-center">
+        <div className="flex items-center justify-center">
           <div className="relative inline-flex items-center rounded-full border border-scnt-border/90 bg-scnt-bg-elevated/90 p-1 shadow-sm backdrop-blur-md">
             <button
               type="button"
               onClick={() => setAudience('for_him')}
+              aria-pressed={audience === 'for_him'}
               className={`relative z-10 cursor-pointer rounded-full px-5 py-2 text-xs font-semibold tracking-wider transition-colors duration-200 ${
                 audience === 'for_him' ? 'text-scnt-bg' : 'text-scnt-text-muted hover:text-scnt-text'
               }`}
@@ -359,11 +266,12 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                   transition={{ type: 'spring', stiffness: 450, damping: 35 }}
                 />
               )}
-              <span className="relative z-10">{isAr ? 'المجموعة الرجالية (For Him)' : 'For Him'}</span>
+              <span className="relative z-10">{isAr ? 'رجالي' : 'For Him'}</span>
             </button>
             <button
               type="button"
               onClick={() => setAudience('for_her')}
+              aria-pressed={audience === 'for_her'}
               className={`relative z-10 cursor-pointer rounded-full px-5 py-2 text-xs font-semibold tracking-wider transition-colors duration-200 ${
                 audience === 'for_her' ? 'text-scnt-bg' : 'text-scnt-text-muted hover:text-scnt-text'
               }`}
@@ -375,15 +283,15 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                   transition={{ type: 'spring', stiffness: 450, damping: 35 }}
                 />
               )}
-              <span className="relative z-10">{isAr ? 'المجموعة النسائية (For Her · The Icon)' : 'For Her (The Icon)'}</span>
+              <span className="relative z-10">{isAr ? 'نسائي' : 'For Her'}</span>
             </button>
           </div>
         </div>
 
         {/* Modern Interactive Stepper Bar */}
-        <div className="mt-8 flex items-center justify-center">
+        <div className={`mt-5 items-center justify-center sm:mt-8 sm:flex ${step === 'radar' && !isMatching ? 'hidden' : 'flex'}`}>
           <nav
-            aria-label="Matcher progress"
+            aria-label={isAr ? 'خطوات الاختيار' : 'Matcher progress'}
             className="flex items-center gap-1.5 sm:gap-3 rounded-2xl border border-scnt-border/80 bg-scnt-bg-elevated/70 px-3 py-2 sm:px-5 sm:py-2.5 backdrop-blur-md shadow-sm"
           >
             {stepsList.map((st, idx) => {
@@ -397,6 +305,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                     type="button"
                     disabled={!canClick}
                     onClick={() => setStep(st.id)}
+                    aria-label={t(st.labelKey)}
                     className={`group flex items-center gap-1.5 sm:gap-2 rounded-xl px-2.5 py-1 text-xs transition-all duration-200 ${
                       isActive
                         ? 'bg-scnt-text text-scnt-bg font-semibold shadow-xs'
@@ -434,9 +343,9 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
       </div>
 
       {/* Main Conversational Transition Area */}
-      <div ref={matcherTransitionRef} className="mx-auto mt-8 max-w-4xl">
+      <div ref={matcherTransitionRef} className="mx-auto mt-5 max-w-4xl sm:mt-8">
         <AnimatePresence mode="wait">
-          {/* MATCHING ANIMATION (Exact match with Find My Signature Identity) */}
+          {/* MATCHING ANIMATION */}
           {isMatching && (
             <motion.div
               key="matcher-matching"
@@ -445,201 +354,11 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="mt-4 py-8 sm:py-12"
-              role="status"
-              aria-live="polite"
             >
-              {/* Central animated luxury motif */}
-              <div className="relative mx-auto flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-                <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(184,155,94,0.22),transparent_70%)] blur-xl" />
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 11, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-0 rounded-full border border-dashed border-scnt-border"
-                />
-                <motion.div
-                  animate={{ scale: [0.94, 1.05, 0.94], opacity: [0.35, 0.7, 0.35] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute inset-2.5 rounded-full border border-scnt-border/80 bg-scnt-bg/50 shadow-[0_0_24px_rgba(184,155,94,0.12)]"
-                />
-                <div className="relative text-scnt-text">
-                  <motion.div
-                    animate={{ rotate: [0, 90, 180, 270, 360], scale: [1, 1.1, 1] }}
-                    transition={{
-                      rotate: { duration: 8, repeat: Infinity, ease: 'linear' },
-                      scale: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
-                    }}
-                  >
-                    <EightPointStar size={34} />
-                  </motion.div>
-                </div>
-              </div>
-
-              {/* Progressive matching title and description */}
-              <div className="mt-6 min-h-[90px] text-center sm:min-h-[96px]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={matchingStage}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <h2 className="font-serif text-2xl font-medium tracking-tight text-scnt-text sm:text-3xl">
-                      {matchingStages[matchingStage]?.title}
-                    </h2>
-                    <p className="mx-auto mt-2 max-w-xl text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
-                      {matchingStages[matchingStage]?.sub}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Micro-visualizer reflecting each analysis phase */}
-              <div className="mt-4 flex min-h-[58px] items-center justify-center">
-                <AnimatePresence mode="wait">
-                  {matchingStage === 0 ? (
-                    <motion.div
-                      key="stage-0"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.3 }}
-                      className="flex flex-wrap items-center justify-center gap-2"
-                    >
-                      {[
-                        activeCategory?.label || (isAr ? 'المجال العام' : 'Macro Atmosphere'),
-                        activeEvent?.title || (isAr ? 'المشهد' : 'Scene'),
-                        chosenSide === 'optionA' ? effectiveOptionA.vibeTag : effectiveOptionB.vibeTag,
-                        audience === 'for_her'
-                          ? isAr
-                            ? 'المجموعة النسائية'
-                            : 'For Her'
-                          : isAr
-                            ? 'المجموعة الرجالية'
-                            : 'For Him',
-                      ].map((trait, i) => (
-                        <span
-                          key={trait}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-scnt-border/80 bg-scnt-bg/60 px-3 py-1.5 text-xs text-scnt-text-muted"
-                        >
-                          <span
-                            className="h-1.5 w-1.5 rounded-full bg-scnt-text/60 animate-pulse"
-                            style={{ animationDelay: `${i * 200}ms` }}
-                          />
-                          {trait}
-                        </span>
-                      ))}
-                    </motion.div>
-                  ) : matchingStage === 1 ? (
-                    <motion.div
-                      key="stage-1"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.3 }}
-                      className="grid w-full max-w-lg grid-cols-2 gap-2 sm:grid-cols-4"
-                    >
-                      {[
-                        {
-                          id: 'executive',
-                          name: isAr ? 'ذا إكزكتيف' : 'The Executive',
-                          pct: primaryFragrance.collection === 'THE EXECUTIVE' ? 94 : 35,
-                        },
-                        {
-                          id: 'explorer',
-                          name: isAr ? 'ذا إكسبلورر' : 'The Explorer',
-                          pct: primaryFragrance.collection === 'THE EXPLORER' ? 95 : 38,
-                        },
-                        {
-                          id: 'charmer',
-                          name: isAr ? 'ذا تشارمر' : 'The Charmer',
-                          pct: primaryFragrance.collection === 'THE CHARMER' ? 96 : 40,
-                        },
-                        {
-                          id: 'icon',
-                          name: isAr ? 'ذا آيكون' : 'The Icon',
-                          pct: primaryFragrance.collection === 'THE ICON' ? 97 : 42,
-                        },
-                      ].map((col) => (
-                        <div key={col.id} className="rounded-xl border border-scnt-border/70 bg-scnt-bg/50 p-2.5 text-center">
-                          <p className="truncate text-[0.68rem] font-medium uppercase tracking-wider text-scnt-text-muted">
-                            {col.name}
-                          </p>
-                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-scnt-border/50">
-                            <motion.div
-                              className="h-full rounded-full bg-gradient-to-r from-[rgba(122,143,163,0.85)] to-[rgba(184,155,94,0.9)]"
-                              initial={{ width: 0 }}
-                              animate={{ width: `${col.pct}%` }}
-                              transition={{ duration: 0.6, ease: 'easeOut' }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </motion.div>
-                  ) : matchingStage === 2 ? (
-                    <motion.div
-                      key="stage-2"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.3 }}
-                      className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
-                    >
-                      {[
-                        {
-                          tier: isAr ? 'النوتات الافتتاحية' : 'Top Accords',
-                          detail: primaryFragrance.keyNotes.slice(0, 2).join(' · '),
-                        },
-                        {
-                          tier: isAr ? 'قلب العطر' : 'Heart Notes',
-                          detail: primaryFragrance.keyNotes[2] || primaryFragrance.keyNotes[1],
-                        },
-                        {
-                          tier: isAr ? 'القاعدة العطرية' : 'Base Sillage',
-                          detail: primaryFragrance.keyNotes.slice(-2).join(' · '),
-                        },
-                      ].map((noteTier) => (
-                        <div
-                          key={noteTier.tier}
-                          className="min-w-[120px] max-w-[170px] rounded-xl border border-scnt-border/70 bg-scnt-bg/50 px-3.5 py-2 text-center"
-                        >
-                          <span className="text-[0.65rem] uppercase tracking-wider text-scnt-text-muted">{noteTier.tier}</span>
-                          <p className="mt-1 truncate text-xs font-medium text-scnt-text">{noteTier.detail}</p>
-                        </div>
-                      ))}
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="stage-3"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.3 }}
-                      className="flex items-center justify-center"
-                    >
-                      <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(184,155,94,0.45)] bg-[rgba(184,155,94,0.1)] px-4 py-2 text-xs font-medium text-scnt-text">
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[rgba(184,155,94,0.7)] opacity-75" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-[rgba(184,155,94,1)]" />
-                        </span>
-                        <span>{isAr ? 'تم العثور على التطابق المثالي' : 'Perfect Fragrance Match Found'}</span>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* Fast-Track skip button */}
-              <div className="mt-6 flex justify-center">
-                <button
-                  type="button"
-                  onClick={handleFastTrackMatching}
-                  className="inline-flex items-center gap-1.5 text-xs text-scnt-text-muted hover:text-scnt-text transition-colors cursor-pointer underline-offset-4 hover:underline"
-                >
-                  <span>{t('fz.fastTrack')}</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </button>
-              </div>
+              <StarLoader label={t('fz.matching')} />
+              <h2 className="mt-4 text-center font-serif text-2xl font-medium tracking-tight text-scnt-text sm:text-3xl">
+                {t('fz.matching')}
+              </h2>
             </motion.div>
           )}
 
@@ -654,17 +373,14 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
               className="space-y-6"
             >
               <div className="text-center">
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-scnt-text-muted">
-                  {isAr ? 'الخطوة الأولى: أين وجهتك اليوم؟' : 'Step 1 — Tap The Radar'}
-                </p>
-                <h3 className="mt-1 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
-                  {isAr ? 'اختر الأجواء العامة ليومك أو مناسبتك' : 'Select Your Scene Atmosphere'}
-                </h3>
+                <h2 className="mt-1 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
+                  {isAr ? 'أين وجهتك اليوم؟' : 'Where are you headed?'}
+                </h2>
               </div>
 
               {/* 6 Macro Category Cards - 2-Col Mobile (3 rows) -> 2-Col Tablet -> 3-Col Desktop */}
               <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 lg:gap-5">
-                {scntMatcherData.macroCategories.map((cat) => {
+                {content.categories.map((cat) => {
                   const isSelected = selectedCategoryId === cat.id
                   return (
                     <article
@@ -778,9 +494,9 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                   <p className="text-xs font-semibold uppercase tracking-[0.24em] text-scnt-text-muted">
                     {isAr ? `المجال: ${activeCategory?.label}` : `Category: ${activeCategory?.label}`}
                   </p>
-                  <h3 className="mt-1 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
+                  <h2 className="mt-1 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
                     {isAr ? 'حدد مناسبتك المحددة بالتفصيل' : 'Select Your Exact Outing'}
-                  </h3>
+                  </h2>
                 </div>
                 <button
                   type="button"
@@ -795,17 +511,17 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
               {/* 4 Outing Cards */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {categoryEvents.map((ev) => {
-                  const isSelected = selectedEventId === ev.eventId
+                  const isSelected = selectedEventId === ev.id
                   return (
                     <article
-                      key={ev.eventId}
-                      onClick={() => handleSelectEvent(ev)}
+                      key={ev.id}
+                      onClick={() => handleSelectEvent(ev.id)}
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault()
-                          handleSelectEvent(ev)
+                          handleSelectEvent(ev.id)
                         }
                       }}
                       className={`group relative cursor-pointer overflow-hidden rounded-2xl border p-5 text-start transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-scnt-text/40 ${
@@ -824,7 +540,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                         </span>
                       </div>
                       <p className="mt-2 text-xs leading-relaxed text-scnt-text-muted">
-                        {ev.conciergePrompt}
+                        {ev.prompt}
                       </p>
                     </article>
                   )
@@ -849,9 +565,9 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                   <EightPointStar size={10} className="text-scnt-text" />
                   <span>{activeEvent.title}</span>
                 </div>
-                <h3 className="mt-3 font-serif text-xl sm:text-2xl font-medium text-scnt-text">
-                  &ldquo;{activeEvent.conciergePrompt}&rdquo;
-                </h3>
+                <h2 className="mt-3 font-serif text-xl sm:text-2xl font-medium text-scnt-text">
+                  &ldquo;{activeEvent.prompt}&rdquo;
+                </h2>
                 <p className="mt-2 text-xs text-scnt-text-muted">
                   {isAr
                     ? 'اختر بناءً على إحساسك العفوي بالرائحة — سنكشف العطر ومطابقه في الخطوة التالية.'
@@ -860,171 +576,92 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
               </div>
 
               {/* Side-by-Side Binary Split: Option A vs Option B */}
-              {(() => {
-                const fragOptA = getFragrance(effectiveOptionA.fragranceId)
-                const fragOptB = getFragrance(effectiveOptionB.fragranceId)
-                return (
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    {/* Option A Vibe Card */}
-                    <motion.article
-                      onClick={() => handleSelectOption('optionA')}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          handleSelectOption('optionA')
-                        }
-                      }}
-                      whileHover={{ scale: 1.015 }}
-                      whileTap={{ scale: 0.985 }}
-                      className="group relative flex flex-col cursor-pointer overflow-hidden rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/90 text-start shadow-sm transition-all duration-300 hover:border-scnt-text/60 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-scnt-text/40"
-                    >
-                      {/* High-Fidelity Fragrance Vibe Hero Header */}
-                      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-scnt-bg/50">
-                        <img
-                          src={`/matcher/vibes/${effectiveOptionA.fragranceId}-sm.webp`}
-                          alt={effectiveOptionA.vibeTag}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-106"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/35" />
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                {(['a', 'b'] as const).map((id) => {
+                  const option = options[id]
+                  const fragrance = content.fragrances[option.fragranceId]
+                  return (
+                <motion.article
+                  key={id}
+                  onClick={() => handleSelectOption(id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      handleSelectOption(id)
+                    }
+                  }}
+                  whileHover={{ scale: 1.015 }}
+                  whileTap={{ scale: 0.985 }}
+                  className="group relative flex flex-col cursor-pointer overflow-hidden rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/90 text-start shadow-sm transition-all duration-300 hover:border-scnt-text/60 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-scnt-text/40"
+                >
+                  {/* High-Fidelity Fragrance Vibe Hero Header */}
+                  <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-scnt-bg/50">
+                    <img
+                      src={option.imageUrl ?? `/matcher/vibes/${option.fragranceId}-sm.webp`}
+                      alt={option.vibeTag}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-106"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/35" />
 
-                        {/* Floating Badges */}
-                        <div className="absolute inset-x-4 top-4 flex items-center justify-between pointer-events-none">
-                          <span className="rounded-full border border-white/25 bg-black/60 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-md">
-                            {effectiveOptionA.vibeTag}
-                          </span>
-                          <span className="rounded-full border border-white/25 bg-black/50 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-white/90 backdrop-blur-md">
-                            Side A
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                        <div>
-                          {fragOptA?.collection && (
-                            <span className="text-[0.68rem] uppercase tracking-wider text-scnt-text-muted font-medium">
-                              {fragOptA.collection}
-                            </span>
-                          )}
-                          <h4 className="mt-1 font-serif text-xl sm:text-2xl font-medium text-scnt-text group-hover:text-scnt-text">
-                            {effectiveOptionA.buttonLabel}
-                          </h4>
-
-                          <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
-                            {effectiveOptionA.pitch}
-                          </p>
-
-                          {/* Olfactory Accord Chips */}
-                          {fragOptA?.keyNotes && (
-                            <div className="mt-4 flex flex-wrap gap-1.5">
-                              {fragOptA.keyNotes.slice(0, 3).map((note) => (
-                                <span
-                                  key={note}
-                                  className="rounded-full border border-scnt-border/60 bg-scnt-bg/80 px-2.5 py-0.5 text-[0.62rem] font-medium text-scnt-text-muted backdrop-blur-xs"
-                                >
-                                  {note}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="mt-6 flex items-center justify-between border-t border-scnt-border/50 pt-3.5">
-                          <span className="text-xs text-scnt-text-muted font-medium">
-                            {isAr ? 'اضغط لاختيار هذا المسار' : 'Tap to lock this vibe'}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-scnt-text px-3.5 py-1.5 text-xs font-semibold text-scnt-bg shadow-sm transition group-hover:bg-scnt-text/90">
-                            <span>{isAr ? 'اختيار' : 'Select'}</span>
-                            <span aria-hidden="true">{isAr ? '←' : '→'}</span>
-                          </span>
-                        </div>
-                      </div>
-                    </motion.article>
-
-                    {/* Option B Vibe Card */}
-                    <motion.article
-                      onClick={() => handleSelectOption('optionB')}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          handleSelectOption('optionB')
-                        }
-                      }}
-                      whileHover={{ scale: 1.015 }}
-                      whileTap={{ scale: 0.985 }}
-                      className="group relative flex flex-col cursor-pointer overflow-hidden rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/90 text-start shadow-sm transition-all duration-300 hover:border-scnt-text/60 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-scnt-text/40"
-                    >
-                      {/* High-Fidelity Fragrance Vibe Hero Header */}
-                      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-scnt-bg/50">
-                        <img
-                          src={`/matcher/vibes/${effectiveOptionB.fragranceId}-sm.webp`}
-                          alt={effectiveOptionB.vibeTag}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-106"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/35" />
-
-                        {/* Floating Badges */}
-                        <div className="absolute inset-x-4 top-4 flex items-center justify-between pointer-events-none">
-                          <span className="rounded-full border border-white/25 bg-black/60 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-md">
-                            {effectiveOptionB.vibeTag}
-                          </span>
-                          <span className="rounded-full border border-white/25 bg-black/50 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-white/90 backdrop-blur-md">
-                            Side B
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                        <div>
-                          {fragOptB?.collection && (
-                            <span className="text-[0.68rem] uppercase tracking-wider text-scnt-text-muted font-medium">
-                              {fragOptB.collection}
-                            </span>
-                          )}
-                          <h4 className="mt-1 font-serif text-xl sm:text-2xl font-medium text-scnt-text group-hover:text-scnt-text">
-                            {effectiveOptionB.buttonLabel}
-                          </h4>
-
-                          <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
-                            {effectiveOptionB.pitch}
-                          </p>
-
-                          {/* Olfactory Accord Chips */}
-                          {fragOptB?.keyNotes && (
-                            <div className="mt-4 flex flex-wrap gap-1.5">
-                              {fragOptB.keyNotes.slice(0, 3).map((note) => (
-                                <span
-                                  key={note}
-                                  className="rounded-full border border-scnt-border/60 bg-scnt-bg/80 px-2.5 py-0.5 text-[0.62rem] font-medium text-scnt-text-muted backdrop-blur-xs"
-                                >
-                                  {note}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="mt-6 flex items-center justify-between border-t border-scnt-border/50 pt-3.5">
-                          <span className="text-xs text-scnt-text-muted font-medium">
-                            {isAr ? 'اضغط لاختيار هذا المسار' : 'Tap to lock this vibe'}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-scnt-text px-3.5 py-1.5 text-xs font-semibold text-scnt-bg shadow-sm transition group-hover:bg-scnt-text/90">
-                            <span>{isAr ? 'اختيار' : 'Select'}</span>
-                            <span aria-hidden="true">{isAr ? '←' : '→'}</span>
-                          </span>
-                        </div>
-                      </div>
-                    </motion.article>
+                    {/* Floating Badges */}
+                    <div className="absolute inset-x-4 top-4 flex items-center justify-between pointer-events-none">
+                      <span className="rounded-full border border-white/25 bg-black/60 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-md">
+                        {option.vibeTag}
+                      </span>
+                      <span className="rounded-full border border-white/25 bg-black/50 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-white/90 backdrop-blur-md">
+                        {isAr ? (id === 'a' ? 'الخيار أ' : 'الخيار ب') : `Side ${id.toUpperCase()}`}
+                      </span>
+                    </div>
                   </div>
-                )
-              })()}
+
+                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                    <div>
+                      {fragrance.collection && (
+                        <span className="text-[0.68rem] uppercase tracking-wider text-scnt-text-muted font-medium">
+                          {fragrance.collection}
+                        </span>
+                      )}
+                      <h3 className="mt-1 font-serif text-xl sm:text-2xl font-medium text-scnt-text group-hover:text-scnt-text">
+                        {option.buttonLabel}
+                      </h3>
+
+                      <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
+                        {option.pitch}
+                      </p>
+
+                      {/* Olfactory Accord Chips */}
+                      {fragrance.keyNotes && (
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {fragrance.keyNotes.slice(0, 3).map((note) => (
+                            <span
+                              key={note}
+                              className="rounded-full border border-scnt-border/60 bg-scnt-bg/80 px-2.5 py-0.5 text-[0.62rem] font-medium text-scnt-text-muted backdrop-blur-xs"
+                            >
+                              {note}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between border-t border-scnt-border/50 pt-3.5">
+                      <span className="text-xs text-scnt-text-muted font-medium">
+                        {isAr ? 'اضغط لاختيار هذا المسار' : 'Tap to lock this vibe'}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-scnt-text px-3.5 py-1.5 text-xs font-semibold text-scnt-bg shadow-sm transition group-hover:bg-scnt-text/90">
+                        <span>{isAr ? 'اختيار' : 'Select'}</span>
+                        <span aria-hidden="true">{isAr ? '←' : '→'}</span>
+                      </span>
+                    </div>
+                  </div>
+                </motion.article>
+                  )
+                })}
+              </div>
             </motion.div>
           )}
 
@@ -1067,9 +704,9 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-3xl font-medium text-scnt-text">
+                    <h2 className="font-serif text-3xl font-medium text-scnt-text">
                       {primaryFragrance.name}
-                    </h3>
+                    </h2>
 
                     {/* Collection Divider Authenticity */}
                     <div className="my-1 flex items-center">
@@ -1081,7 +718,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                     </div>
 
                     <p className="text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
-                      {primaryPitch}
+                      {primaryOption.pitch}
                     </p>
 
                     {/* Key Notes Pills */}
@@ -1114,7 +751,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-sm">50ml</span>
+                        <span className="font-semibold text-sm">{isAr ? '٥٠ مل' : '50ml'}</span>
                         <span className="text-xs font-semibold">{formatEgp(500, locale)}</span>
                       </div>
                       <p
@@ -1122,7 +759,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                           selectedSize === '50ml' ? 'text-scnt-bg/80' : 'text-scnt-text-muted'
                         }`}
                       >
-                        {isAr ? 'عطر إكستري دو بارفان' : 'Eau de Parfum'}
+                        {isAr ? 'أو دو بارفان' : 'Eau de Parfum'}
                       </p>
                     </button>
 
@@ -1136,7 +773,7 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-sm">100ml</span>
+                        <span className="font-semibold text-sm">{isAr ? '١٠٠ مل' : '100ml'}</span>
                         <span className="text-xs font-semibold">{formatEgp(750, locale)}</span>
                       </div>
                       <p
@@ -1184,11 +821,11 @@ export function ScntMatcher({ embedded = false }: ScntMatcherProps) {
                     <EightPointStar size={9} />
                     <span>{isAr ? 'عرض الزجاجتين مع شحن مجاني داخل القاهرة' : 'Free Cairo Shipping Bundle'}</span>
                   </div>
-                  <h4 className="mt-1 font-serif text-lg sm:text-xl font-medium text-scnt-text">
+                  <h3 className="mt-1 font-serif text-lg sm:text-xl font-medium text-scnt-text">
                     {isAr
                       ? `امتلك جانبي اللحظة: كلا الزجاجتين ١٠٠ مل (${primaryFragrance.name} + ${runnerUpFragrance.name})`
                       : `Own Both Sides of the Moment: Both 100ml Bottles (${primaryFragrance.name} + ${runnerUpFragrance.name})`}
-                  </h4>
+                  </h3>
                   <p className="mt-1 text-xs text-scnt-text-muted">
                     {isAr
                       ? '١,٥٠٠ ج.م فقط مع شحن مجاني داخل القاهرة وتجربة العينات المسبقة.'

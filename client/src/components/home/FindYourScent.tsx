@@ -28,15 +28,15 @@ export function FindYourScent() {
       >
         <p className="mb-3 inline-flex items-center justify-center gap-2 text-xs uppercase tracking-[0.3em] text-scnt-text-muted">
           <EightPointStar size={10} className="text-scnt-text" />
-          <span>{isAr ? 'العثور على عطرك المثالي' : 'Dual-Mode Fragrance Finder'}</span>
+          <span>{isAr ? 'اعثر على عطرك' : 'Find your SCNT'}</span>
         </p>
         <h2 className="font-serif text-3xl font-medium tracking-tight text-scnt-text sm:text-5xl">
-          {isAr ? 'مساران لاختيار عطرك. دون أي تردد.' : 'Two paths to lock in your scent. Zero guesswork.'}
+          {isAr ? 'محتار أي عطر يناسبك؟ دعنا نساعدك.' : 'Not sure which one is you? Let us help.'}
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
           {isAr
-            ? 'سواء كنت تريد مطابقة عطرك لمناسبة محددة في ١٥ ثانية، أو ترغب في رحلة استشارية عميقة تكشف هويتك العطرية عبر المجموعات الأربع.'
-            : 'Whether you want a 15-second outing match for your exact moment, or a bespoke atelier journey mapping your identity archetype across our four collections.'}
+            ? 'اختر حسب المناسبة، أو حسب شخصيتك. وفي الحالتين ستجد عطراً يناسبك.'
+            : 'Choose by where you are going, or by who you are. Either way, you get a perfume that fits.'}
         </p>
       </motion.div>
 
@@ -64,19 +64,18 @@ export function FindYourScent() {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-scnt-border/80 bg-scnt-bg/80 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-scnt-text">
                 <ZapIcon size={12} className="text-amber-400 shrink-0" />
-                <span>{isAr ? '١٥ ثانية · حسب المناسبة' : '15s · Outing & Scene Finder'}</span>
+                <span>{isAr ? 'حوالي ١٥ ثانية' : 'About 15 seconds'}</span>
               </span>
-              <span className="text-xs font-semibold text-scnt-text-muted">Mode 01</span>
             </div>
 
             <h3 className="mt-5 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
-              {isAr ? 'أين وجهتك اليوم؟ (THE SCNT MATCHER)' : 'Where Are You Headed? (THE SCNT MATCHER)'}
+              {isAr ? 'عطر يناسب المناسبة' : 'Find a scent for an occasion'}
             </h3>
 
             <p className="mt-3 text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
               {isAr
-                ? 'صالة الألعاب، موعد عشاء، قيادة ساحلية بالساحل أو السخنة، أو زفاف رسمي. ٣ نقرات دون أي كتابة — نحدد زجاجتك الكاملة مع عينة استكشافية إضافية مجاناً.'
-                : 'Gym sessions, client boardrooms, coastal drives, or candlelit dates. 3 taps, zero typing. Locks in your full bottle plus complimentary discovery decants.'}
+                ? 'الجيم، اجتماع عمل، مشوار للساحل أو موعد عشاء. ٣ نقرات ونرشح لك زجاجة، ومعها عينتان مجانيتان في العبوة.'
+                : 'The gym, a meeting, a drive to the coast or a dinner date. Three taps and we suggest a bottle, with two free testers in the package.'}
             </p>
           </div>
 
@@ -86,7 +85,7 @@ export function FindYourScent() {
               variant="primary"
               className="w-full py-3 text-xs sm:text-sm font-semibold sm:w-auto"
             >
-              <span>{isAr ? 'فتح المحرك التفاعلي' : 'Launch SCNT Matcher'}</span>
+              <span>{isAr ? 'اختر المناسبة' : 'Choose an occasion'}</span>{' '}
               <span aria-hidden="true">{isAr ? '←' : '→'}</span>
             </Button>
             <Button
@@ -95,8 +94,8 @@ export function FindYourScent() {
               className="w-full py-3 text-xs font-medium sm:w-auto"
             >
               {inlineOpen
-                ? isAr ? 'إغلاق المعاينة' : 'Hide Live Preview'
-                : isAr ? 'تجربة سريعة هنا' : 'Try Live Here'}
+                ? isAr ? 'إغلاق' : 'Close'
+                : isAr ? 'جرّبها هنا' : 'Try it here'}
             </Button>
           </div>
         </article>
@@ -117,19 +116,18 @@ export function FindYourScent() {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-scnt-border/80 bg-scnt-bg/80 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-scnt-text">
                 <GemIcon size={12} className="text-cyan-400 shrink-0" />
-                <span>{isAr ? 'استشارة حسية متكاملة' : 'Bespoke · Identity Atelier'}</span>
+                <span>{isAr ? 'اختبار الشخصية' : 'Personality quiz'}</span>
               </span>
-              <span className="text-xs font-semibold text-scnt-text-muted">Mode 02</span>
             </div>
 
             <h3 className="mt-5 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
-              {isAr ? 'اكتشف هويتك العطرية الخاصة' : 'Find My Signature Identity'}
+              {isAr ? 'عطر يناسب شخصيتك' : 'Find a scent for your personality'}
             </h3>
 
             <p className="mt-3 text-xs sm:text-sm leading-relaxed text-scnt-text-muted">
               {isAr
-                ? 'رحلة استشارية تحلل حضورك الشخصي، وطاقتك، ونمط حياتك لتربطك بالمجموعة الأقرب إليك: إكزكتيف، إكسبلورر، تشارمر، أو آيكون مع تحليل دقيق لنوتات الهرم العطري.'
-                : 'Our comprehensive personality profiling engine. Decodes your presence across The Executive, The Explorer, The Charmer, and The Icon to pinpoint your enduring signature.'}
+                ? 'أجب عن بعض الأسئلة عن شخصيتك وأسلوبك، ونرشح لك المجموعة الأقرب إليك: إكزكتيف، إكسبلورر، تشارمر، أو آيكون.'
+                : 'Answer a few questions about you and your style. We match you to one of our four collections: The Executive, The Explorer, The Charmer or The Icon.'}
             </p>
           </div>
 
@@ -139,7 +137,7 @@ export function FindYourScent() {
               variant="outline"
               className="w-full py-3 text-xs sm:text-sm font-semibold hover:bg-scnt-bg sm:w-auto"
             >
-              <span>{isAr ? 'بدء استشارة الهوية' : 'Start Identity Atelier'}</span>
+              <span>{isAr ? 'ابدأ الاختبار' : 'Start the quiz'}</span>{' '}
               <span aria-hidden="true">{isAr ? '←' : '→'}</span>
             </Button>
           </div>
@@ -158,7 +156,7 @@ export function FindYourScent() {
           >
             <div className="flex items-center justify-between border-b border-scnt-border/50 pb-4 mb-4">
               <span className="text-xs font-semibold uppercase tracking-wider text-scnt-text-muted">
-                {isAr ? 'معاينة حية فورية' : 'Live Interactive Matcher'}
+                {isAr ? 'عطر يناسب المناسبة' : 'Find a scent for an occasion'}
               </span>
               <button
                 type="button"
