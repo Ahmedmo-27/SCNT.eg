@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { useInView } from 'framer-motion'
+import { motion, useInView } from 'framer-motion'
 import { useCatalog } from '../../context/CatalogContext'
 import { perfumeTint } from '../../data/collectionThemes'
 import { useI18n } from '../../i18n/I18nContext'
@@ -31,7 +31,12 @@ export function CircleRewards() {
   return (
     <section className="relative bg-scnt-bg-muted/80 px-5 py-24 sm:px-8 sm:py-28">
       <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        >
           <p className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-scnt-text-muted">
             <EightPointStar size={11} className="opacity-60" />
             {t('circle.title')}
@@ -49,9 +54,14 @@ export function CircleRewards() {
               {t('home.circle.join')}
             </Button>
           )}
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        >
           <ul ref={rewardsRef} className="grid gap-10 sm:grid-cols-[1.35fr_1fr] sm:gap-8">
             <li>
               <DiscoveryCard
@@ -92,7 +102,7 @@ export function CircleRewards() {
               {t('home.circle.faq')}
             </Link>
           </p>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

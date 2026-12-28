@@ -10,7 +10,7 @@ const p = (text) => `<p>${esc(text)}</p>`
 const faqHtml = (items) => items.map((i) => `<h3>${esc(i.question)}</h3>${p(i.answer)}`).join('')
 
 // Fades in only when the app is slow to start, so fast visits never see it flash.
-const STYLE = `<style>.pre{max-width:44rem;margin:0 auto;padding:4rem 1.25rem;line-height:1.6;animation:pre .3s 1.5s both}.pre :is(h1,h2){font-family:'Cormorant Garamond',serif;font-size:1.75rem;margin-top:1.5rem}.pre h3{font-weight:500;margin-top:1rem}.pre a{text-decoration:underline}@keyframes pre{from{opacity:0}}</style>`
+const STYLE = `<style>.pre{max-width:44rem;margin:0 auto;padding:4rem 1.25rem;line-height:1.6;animation:pre .3s 4s both}.pre :is(h1,h2){font-family:'Cormorant Garamond',serif;font-size:1.75rem;margin-top:1.5rem}.pre h3{font-weight:500;margin-top:1rem}.pre a{text-decoration:underline}@keyframes pre{from{opacity:0}}</style>`
 
 // Words that the app has no copy for, because only these plain pages use them.
 const LABELS = {

@@ -204,7 +204,7 @@ export function ProductPage() {
           buildFaqSchema(quickAnswers),
         ]}
       />
-      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+      <div key={product.id} className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
         <nav className="mb-10 text-xs text-scnt-text-muted">
           <Link to="/" className="hover:text-scnt-text">
             {t('product.breadcrumb.home')}

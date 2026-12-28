@@ -51,6 +51,30 @@
       />
     </noscript>
     <title>House of SCNT | SCNT.eg Fragrances</title>
+    <style>
+      /* Loading star until the app starts. Prerendered text (.pre) takes over if that is slow. */
+      #root:empty::before,
+      #root:has(> .pre)::before {
+        content: '✶';
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 2rem;
+        color: #6b635a;
+        animation: boot 1.8s ease-in-out infinite;
+      }
+      #root:has(> .pre)::before {
+        animation: boot 1.8s ease-in-out infinite, boot-out 0.3s 4s forwards;
+      }
+      @keyframes boot {
+        0%, 100% { opacity: 0.2; }
+        50% { opacity: 0.8; }
+      }
+      @keyframes boot-out {
+        to { opacity: 0; visibility: hidden; }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

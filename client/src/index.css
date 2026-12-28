@@ -164,6 +164,22 @@
     animation: scnt-mega-in 0.55s ease forwards;
   }
 
+  @keyframes scnt-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  /* Page blocks fade in when they mount, including when they replace a loader.
+     `backwards` leaves no transform behind, which would trap fixed bars and modals. */
+  @media (prefers-reduced-motion: no-preference) {
+    main > *,
+    .animate-scnt-enter {
+      animation: scnt-enter var(--duration-scnt) var(--ease-scnt) backwards;
+    }
+  }
+
   /* Utility to hide scrollbars while preserving scroll functionality */
   .no-scrollbar::-webkit-scrollbar {
     display: none;

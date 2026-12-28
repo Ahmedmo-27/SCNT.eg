@@ -8,6 +8,7 @@ import { cancelMyOrder, fetchMyOrders, type OrderLine, type UserOrder } from '..
 import { Card } from '../components/ui/Card'
 import { CircleCard } from '../components/loyalty/CircleCard'
 import { EightPointStar } from '../components/ui/EightPointStar'
+import { StarLoader } from '../components/ui/StarLoader'
 import { EGYPT_GOVERNORATES, getCitiesForGovernorate, locationOptions } from '../data/egyptLocations'
 import { useI18n } from '../i18n/I18nContext'
 import type { Locale } from '../i18n/types'
@@ -356,7 +357,7 @@ export function ProfilePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-scnt-text-muted">{t('profile.details')}</p>
 
             {loadStatus === 'loading' ? (
-              <p className="mt-4 text-sm text-scnt-text-muted">{t('profile.loading')}</p>
+              <StarLoader className="py-10" label={t('profile.loading')} />
             ) : loadStatus === 'error' && !profile ? (
               <div className="mt-4 space-y-3">
                 <p className="text-sm text-scnt-text-muted">{t('profile.loadErr')}</p>
@@ -492,7 +493,7 @@ export function ProfilePage() {
               </form>
             ) : profile ? (
               <>
-                <div className="mt-4 space-y-3 text-sm text-scnt-text-muted">
+                <div className="animate-scnt-enter mt-4 space-y-3 text-sm text-scnt-text-muted">
                   <p>
                     <span className="text-scnt-text">{t('profile.viewName')}</span> {profile.full_name}
                   </p>
@@ -544,7 +545,7 @@ export function ProfilePage() {
             </div>
 
             {ordersStatus === 'loading' ? (
-              <p className="mt-6 text-sm text-scnt-text-muted">{t('profile.ordersLoading')}</p>
+              <StarLoader className="py-10" label={t('profile.ordersLoading')} />
             ) : ordersStatus === 'error' ? (
               <div className="mt-6 space-y-3">
                 <p className="text-sm text-scnt-text-muted">{t('profile.ordersErr')}</p>
@@ -557,7 +558,7 @@ export function ProfilePage() {
                 </button>
               </div>
             ) : orders.length === 0 ? (
-              <div className="mt-6 rounded-xl border border-dashed border-scnt-border/80 bg-scnt-bg-muted/25 px-5 py-10 text-center">
+              <div className="animate-scnt-enter mt-6 rounded-xl border border-dashed border-scnt-border/80 bg-scnt-bg-muted/25 px-5 py-10 text-center">
                 <p className="text-sm text-scnt-text-muted">{t('profile.noOrdersSub')}</p>
                 <Link
                   to="/shop"
@@ -567,7 +568,7 @@ export function ProfilePage() {
                 </Link>
               </div>
             ) : (
-              <ul className="mt-4 space-y-4">
+              <ul className="animate-scnt-enter mt-4 space-y-4">
                 {orders.map((order) => (
                   <li
                     key={order._id}

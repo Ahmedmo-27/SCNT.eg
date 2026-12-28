@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { Route, Routes, useLocation } from 'react-router-dom'
+import { Layout } from './components/layout/Layout'
 import { StarLoader } from './components/ui/StarLoader'
 import { BrandIntroTransition } from './components/transition/BrandIntroTransition'
 import { Seo } from './components/seo/Seo'
@@ -127,7 +128,13 @@ export default function App() {
         <BrandIntroTransition />
         <PromotionalModal />
 
-        <Suspense fallback={<StarLoader className="py-24" label="Loading page" />}>
+        <Suspense
+          fallback={
+            <Layout hideFooter>
+              <StarLoader className="min-h-[70svh] justify-center" label="Loading page" />
+            </Layout>
+          }
+        >
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<ShopAllPage />} />

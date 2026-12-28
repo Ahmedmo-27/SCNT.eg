@@ -19,7 +19,13 @@ export function FindYourScent() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-scnt-border/80 to-transparent" />
 
       {/* Header */}
-      <div className="mx-auto max-w-3xl text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-40px' }}
+        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        className="mx-auto max-w-3xl text-center"
+      >
         <p className="mb-3 inline-flex items-center justify-center gap-2 text-xs uppercase tracking-[0.3em] text-scnt-text-muted">
           <EightPointStar size={10} className="text-scnt-text" />
           <span>{isAr ? 'العثور على عطرك المثالي' : 'Dual-Mode Fragrance Finder'}</span>
@@ -32,10 +38,16 @@ export function FindYourScent() {
             ? 'سواء كنت تريد مطابقة عطرك لمناسبة محددة في ١٥ ثانية، أو ترغب في رحلة استشارية عميقة تكشف هويتك العطرية عبر المجموعات الأربع.'
             : 'Whether you want a 15-second outing match for your exact moment, or a bespoke atelier journey mapping your identity archetype across our four collections.'}
         </p>
-      </div>
+      </motion.div>
 
       {/* Dual Entry Cards */}
-      <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-40px' }}
+        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2"
+      >
         {/* Path 1: THE SCNT MATCHER */}
         <article className="group relative overflow-hidden rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/70 p-6 sm:p-8 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-scnt-text/40 hover:shadow-[0_20px_50px_-25px_rgba(42,38,34,0.3)] flex flex-col justify-between">
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -132,7 +144,7 @@ export function FindYourScent() {
             </Button>
           </div>
         </article>
-      </div>
+      </motion.div>
 
       {/* Optional Inline Live Matcher Drawer */}
       <AnimatePresence>

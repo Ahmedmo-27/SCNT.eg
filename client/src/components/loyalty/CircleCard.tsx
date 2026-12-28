@@ -89,7 +89,7 @@ export function CircleCard({ refreshKey }: { refreshKey?: unknown }) {
 
   return (
     <Card asMotion={false} className="mt-8 p-6 sm:p-8">
-      <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1.6fr]">
+      <div className="animate-scnt-enter grid items-center gap-8 lg:grid-cols-[1.1fr_1.6fr]">
         <div>
           {title}
           <h2 className="mt-3 text-balance font-serif text-3xl leading-tight text-scnt-text sm:text-4xl">{headline}</h2>

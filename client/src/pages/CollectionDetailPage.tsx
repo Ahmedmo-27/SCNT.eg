@@ -76,7 +76,7 @@ export function CollectionDetailPage() {
           ], locale),
         ]}
       />
-      <SectionScrollProvider activeSectionIndex={activeSectionIndex}>
+      <SectionScrollProvider key={c.id} activeSectionIndex={activeSectionIndex}>
         <FullPageScroller
           stepperLabel={c.name}
           sections={[
