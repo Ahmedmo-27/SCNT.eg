@@ -12,6 +12,7 @@ import { getStoredAuthToken } from '../lib/authStorage'
 import { fetchProfile, type AuthUser } from '../services/authApi'
 import { fetchServerCart, replaceServerCart, updateCartContact } from '../services/cartApi'
 import { createOrder } from '../services/ordersApi'
+import { CircleNudge } from '../components/loyalty/CircleNudge'
 import { DiscoveryCard } from '../components/loyalty/DiscoveryCard'
 import { RewardPicker } from '../components/loyalty/RewardPicker'
 import { perfumeTint } from '../data/collectionThemes'
@@ -473,16 +474,19 @@ export function CheckoutPage() {
             >
               <h2 className="font-serif text-2xl text-scnt-text">{t('checkout.delivery')}</h2>
               {!authed ? (
-                <p className="mt-2 text-sm text-scnt-text-muted">
-                  {t('checkout.guestNote')}{' '}
-                  <Link
-                    to="/login"
-                    state={{ from: '/checkout' }}
-                    className="text-scnt-text underline underline-offset-4"
-                  >
-                    {t('checkout.login')}
-                  </Link>
-                </p>
+                <>
+                  <p className="mt-2 text-sm text-scnt-text-muted">
+                    {t('checkout.guestNote')}{' '}
+                    <Link
+                      to="/login"
+                      state={{ from: '/checkout' }}
+                      className="text-scnt-text underline underline-offset-4"
+                    >
+                      {t('checkout.login')}
+                    </Link>
+                  </p>
+                  <CircleNudge amount={subtotal - discount} returnTo="/checkout" className="mt-4" />
+                </>
               ) : null}
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">

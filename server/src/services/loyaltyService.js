@@ -162,6 +162,8 @@ const getAdminOverview = async () => {
 };
 
 module.exports = {
+  POINTS_PER_EGP,
+  REWARDS,
   calculatePoints,
   tallyPoints,
   getSummary,

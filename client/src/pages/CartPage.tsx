@@ -4,6 +4,7 @@ import { Layout } from '../components/layout/Layout'
 import { Button } from '../components/ui/Button'
 import { EightPointStar } from '../components/ui/EightPointStar'
 import { StarDivider } from '../components/ui/StarDivider'
+import { CircleNudge } from '../components/loyalty/CircleNudge'
 import { ExitIntentModal } from '../components/cart/ExitIntentModal'
 import { useI18n } from '../i18n/I18nContext'
 import { formatEgp } from '../lib/formatEgp'
@@ -383,6 +384,8 @@ export function CartPage() {
               </dl>
 
               <p className="mt-5 text-xs text-scnt-text-muted">{t('cart.shipNote')}</p>
+
+              <CircleNudge amount={subtotal - discount} returnTo="/cart" className="mt-5" />
 
               <div className="mt-7 flex flex-col gap-3">
                 <Button to="/checkout" className="w-full">

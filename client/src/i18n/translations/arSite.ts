@@ -58,6 +58,17 @@ export const arSite: Record<string, string> = {
   'hero.explore': 'استكشف المجموعات',
   'hero.findLink': 'اعثر على عطرك',
 
+  'home.circle.title': 'اشترِ زجاجة واحدة، واختر ثلاثة عطور هدية مع طلبك القادم.',
+  'home.circle.body':
+    'كل جنيه تنفقه على العطور يمنحك نقطة واحدة، فزجاجة واحدة تكفي لهديتك الأولى. واصل جمع النقاط لتحصل على زجاجة ٥٠ مل هدية منا.',
+  'home.circle.setDesc': 'ثلاثة عطور ٣ مل من اختيارك، هدية منا',
+  'home.circle.bottleDesc': 'زجاجة ٥٠ مل من اختيارك بقيمة {{price}}',
+  'home.circle.terms':
+    'تُحسب النقاط على ما تدفعه بعد الخصومات ودون الشحن، وتصلك عند شحن طلبك. مكافأة واحدة لكل طلب، ولا تُجمع مع كود خصم.',
+  'home.circle.faq': 'كيف يعمل البرنامج',
+  'home.circle.join': 'انضم مجاناً',
+  'home.circle.see': 'اعرض نقاطي',
+
   'home.fc.loading': 'جارٍ تحميل المجموعات',
   'home.fc.kicker': 'المجموعات',
   'home.fc.title': 'أربع هويات. دار واحدة.',
@@ -297,7 +308,7 @@ export const arSite: Record<string, string> = {
 
   'login.kicker': 'مرحباً بعودتك',
   'login.title': 'تسجيل الدخول',
-  'login.sub': 'سجّل الدخول لعرض ملفك وطلباتك والعناوين المحفوظة.',
+  'login.sub': 'سجّل الدخول لعرض نقاطك ومكافآتك وطلباتك.',
   'login.email': 'البريد الإلكتروني',
   'login.password': 'كلمة المرور',
   'login.phEmail': 'you@example.com',
@@ -339,7 +350,7 @@ export const arSite: Record<string, string> = {
 
   'reg.kicker': 'انضم إلى SCNT.eg',
   'reg.title': 'إنشاء حساب',
-  'reg.sub': 'أنشئ حساباً لإدارة الطلبات وتخصيص رحلتك العطرية.',
+  'reg.sub': 'كل جنيه تنفقه على العطور يمنحك نقطة. ٤٠٠ نقطة تمنحك ثلاثة عطور ٣ مل من اختيارك، هدية مع طلبك القادم.',
   'reg.step': 'الخطوة {{n}} من ٢',
   'reg.fullName': 'الاسم الكامل',
   'reg.phName': 'اسمك الكامل',
@@ -432,6 +443,9 @@ export const arSite: Record<string, string> = {
 
   'circle.title': 'SCNT Circle',
   'circle.how': 'كل جنيه تنفقه على العطور يمنحك نقطة واحدة.',
+  'circle.nudgeSet': 'يمنحك {{n}} نقطة، تكفي لثلاثة عطور ٣ مل من اختيارك هدية مع طلبك القادم.',
+  'circle.nudge': 'يمنحك {{n}} نقطة في SCNT Circle.',
+  'circle.nudgeJoin': 'أنشئ حساباً مجانياً لتجمعها.',
   'circle.start': 'عطرك القادم يبدأ بملء هذه الزجاجات.',
   'circle.toSet': 'تفصلك {{n}} نقطة عن مجموعة الاكتشاف.',
   'circle.setReady': 'مجموعة الاكتشاف جاهزة لك.',

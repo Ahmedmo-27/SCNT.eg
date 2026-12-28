@@ -58,6 +58,17 @@ export const enSite: Record<string, string> = {
   'hero.explore': 'Explore collections',
   'hero.findLink': 'Find your SCNT',
 
+  'home.circle.title': 'Buy one bottle. Choose three scents, free with your next order.',
+  'home.circle.body':
+    'Every EGP 1 you spend on fragrance earns 1 point, so a single bottle already covers your first gift. Keep going and a 50ml is on us.',
+  'home.circle.setDesc': 'Three 3ml scents you choose, free',
+  'home.circle.bottleDesc': 'A 50ml you choose, worth {{price}}',
+  'home.circle.terms':
+    'Points count what you pay after discounts, without shipping, and arrive when your order ships. One reward per order, not combined with a promo code.',
+  'home.circle.faq': 'How it works',
+  'home.circle.join': 'Join free',
+  'home.circle.see': 'See my points',
+
   'home.fc.loading': 'Loading collections',
   'home.fc.kicker': 'Collections',
   'home.fc.title': 'Four identities. One house.',
@@ -302,7 +313,7 @@ export const enSite: Record<string, string> = {
 
   'login.kicker': 'Welcome Back',
   'login.title': 'Login',
-  'login.sub': 'Sign in to view your profile, orders, and saved addresses.',
+  'login.sub': 'Sign in to see your points, rewards, and orders.',
   'login.email': 'Email',
   'login.password': 'Password',
   'login.phEmail': 'you@example.com',
@@ -344,7 +355,7 @@ export const enSite: Record<string, string> = {
 
   'reg.kicker': 'Join SCNT.eg',
   'reg.title': 'Create Account',
-  'reg.sub': 'Create an account to manage orders and personalize your fragrance journey.',
+  'reg.sub': 'Every EGP 1 on fragrance earns 1 point. 400 points gets you three 3ml scents you choose, free with your next order.',
   'reg.step': 'Step {{n}} of 2',
   'reg.fullName': 'Full name',
   'reg.phName': 'Your full name',
@@ -437,6 +448,9 @@ export const enSite: Record<string, string> = {
 
   'circle.title': 'SCNT Circle',
   'circle.how': 'Every EGP 1 you spend on fragrance earns 1 point.',
+  'circle.nudgeSet': 'Earns {{n}} points: enough for three 3ml scents you choose, free with your next order.',
+  'circle.nudge': 'Earns {{n}} points in SCNT Circle.',
+  'circle.nudgeJoin': 'Create a free account to collect them.',
   'circle.start': 'Your next fragrance starts filling these.',
   'circle.toSet': '{{n}} points to your discovery set.',
   'circle.setReady': 'Your discovery set is ready.',

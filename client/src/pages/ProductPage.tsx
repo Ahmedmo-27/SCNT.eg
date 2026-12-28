@@ -9,6 +9,7 @@ import type { ApiProduct, ProductSummary } from '../types/catalog'
 import { Button } from '../components/ui/Button'
 import { EightPointStar } from '../components/ui/EightPointStar'
 import { StarRating } from '../components/ui/StarRating'
+import { CircleNudge } from '../components/loyalty/CircleNudge'
 import { ScentPyramid } from '../components/product/ScentPyramid'
 import { ProductImageCarousel } from '../components/product/ProductImageCarousel'
 import { ProductRecommendations } from '../components/product/ProductRecommendations'
@@ -403,6 +404,7 @@ export function ProductPage() {
                   })}
                 </p>
               </div>
+              <CircleNudge amount={currentPrice} returnTo={path} className="mt-4" />
               <Link
                 to={`/review?product=${product.id}`}
                 className="mt-4 inline-flex items-center gap-1.5 text-sm text-scnt-text-muted transition-colors duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] hover:text-scnt-text"
