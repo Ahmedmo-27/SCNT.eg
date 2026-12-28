@@ -22,20 +22,33 @@ const {
 /** Loopback and private network addresses, also when written as IPv6 (::ffff:127.0.0.1). */
 const LOCAL_IP = /^(::1$|(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.))/i;
 
+/** A page on localhost or a private network address. */
+const LOCAL_URL = /^https?:\/\/(localhost|\[::1\]|127\.[\d.]+|10\.[\d.]+|192\.168\.[\d.]+|172\.(1[6-9]|2\d|3[01])\.[\d.]+)(:\d+)?(\/|$)/i;
+
+/** Visits from development: a local address or source, or the Claude app's browser, which also tests the live site. */
+const DEV_VISIT = [{ ip: LOCAL_IP }, { referrer: LOCAL_URL }, { userAgent: / Claude\/\d/ }];
+/** Also every browser that has signed in as admin, for its signed-out visits. */
+const STAFF_VISIT = [...DEV_VISIT, { isAdmin: true }];
+
 /**
- * Leaves out local development. Goes by visitor because the visit the server adds for an order has no IP.
- * shortcut: reads every kept visit's IP, store a local flag on each visit when that gets slow.
+ * Leaves out development, and staff unless admin visits were asked for. Goes by visitor because the visit the server adds for an order has no IP or browser,
+ * and the Claude app's browser poses as a phone when it tests the mobile layout.
+ * shortcut: reads every kept visit, store a dev flag on each visit when that gets slow.
  */
-const excludeLocal = async () => ({
-  $nor: [{ visitorId: { $in: await Visit.distinct("visitorId", { ip: LOCAL_IP }) } }],
+const excludeStaff = async (excludeAdmin = true) => ({
+  $nor: [{ visitorId: { $in: await Visit.distinct("visitorId", { $or: excludeAdmin ? STAFF_VISIT : DEV_VISIT }) } }],
 });
+
+/** Quiz progress events. They are not page views, so only the quiz report counts them. */
+const QUIZ_ACTION = /^quiz_/;
 
 /**
  * Helper to build common date, admin & local development filters
  */
 async function buildFilter(query = {}) {
-  const filter = await excludeLocal();
   const excludeAdmin = query.excludeAdmin !== "false";
+  const filter = await excludeStaff(excludeAdmin);
+  filter.action = { $not: QUIZ_ACTION };
   const excludeBots = query.excludeBots !== "false";
 
   if (excludeAdmin) {
@@ -99,7 +112,9 @@ const trackVisit = asyncHandler(async (req, res) => {
   const userAgent = String(req.headers["user-agent"] || "").slice(0, 500);
   const ip = getClientIp(req);
   const { device, browser, os, isBot } = parseUserAgent(userAgent);
-  const referrer = String(req.body?.referrer || "").trim().slice(0, 500);
+  // A local site that uses the live API has a public IP, so keep its origin as the source
+  const origin = String(req.headers.origin || "");
+  const referrer = LOCAL_URL.test(origin) ? origin : String(req.body?.referrer || "").trim().slice(0, 500);
   const referrerDomain = normalizeReferrerDomain(referrer);
 
   const isAdmin = req.user?.role === "admin";
@@ -171,6 +186,7 @@ const getAnalyticsOverview = asyncHandler(async (req, res) => {
   const baseFilter = {
     isAdmin: filter.isAdmin,
     isBot: filter.isBot,
+    action: filter.action,
     $nor: filter.$nor,
   };
 
@@ -330,6 +346,47 @@ const getAnalyticsTrend = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Admin: How far visitors get in each scent quiz, and which scents it gives them
+ */
+const getQuizReport = asyncHandler(async (req, res) => {
+  const { filter } = await buildFilter(req.query);
+
+  const rows = await Visit.aggregate([
+    { $match: { ...filter, action: QUIZ_ACTION } },
+    {
+      $group: {
+        _id: {
+          quiz: "$metadata.quiz",
+          action: "$action",
+          step: "$metadata.step",
+          result: "$metadata.result",
+        },
+        visitors: { $addToSet: "$visitorId" },
+      },
+    },
+  ]);
+
+  const quizzes = ["matcher", "express", "full"].map((quiz) => {
+    const own = rows.filter((row) => row._id.quiz === quiz);
+    const visitors = (action, step) =>
+      new Set(own.filter((row) => row._id.action === action && (!step || row._id.step === step)).flatMap((row) => row.visitors)).size;
+    const lastStep = { matcher: 1, express: 3, full: 8 }[quiz];
+    return {
+      quiz,
+      started: visitors("quiz_start"),
+      steps: Array.from({ length: lastStep }, (_, i) => visitors("quiz_step", i + 1)),
+      finished: visitors("quiz_result"),
+      results: own
+        .filter((row) => row._id.action === "quiz_result" && row._id.result)
+        .map((row) => ({ scent: String(row._id.result), visitors: row.visitors.length }))
+        .sort((a, b) => b.visitors - a.visitors),
+    };
+  });
+
+  res.status(200).json(successResponse(quizzes));
+});
+
+/**
  * Admin: Top visited pages
  */
 const getTopPages = asyncHandler(async (req, res) => {
@@ -432,7 +489,7 @@ const getDeviceBreakdown = asyncHandler(async (req, res) => {
  */
 const getRealtimeVisits = asyncHandler(async (req, res) => {
   const excludeAdmin = req.query.excludeAdmin !== "false";
-  const filter = await excludeLocal();
+  const filter = await excludeStaff(excludeAdmin);
   if (excludeAdmin) filter.isAdmin = { $ne: true };
 
   const page = Math.max(1, Number(req.query.page || 1));
@@ -856,11 +913,11 @@ const getActiveCarts = asyncHandler(async (req, res) => {
 
   // A customer's cart has no visitor id, so it goes by the session that last changed it.
   // Browsers that block storage all share "anonymous_session".
-  const localSessions = await Visit.distinct("sessionId", { ip: LOCAL_IP, sessionId: { $ne: "anonymous_session" } });
-  const { $nor } = await excludeLocal();
+  const staffSessions = await Visit.distinct("sessionId", { $or: STAFF_VISIT, sessionId: { $ne: "anonymous_session" } });
+  const { $nor } = await excludeStaff();
 
   const result = await cartRepository.findAllCartsWithItems({
-    exclude: [...$nor, { sessionId: { $in: localSessions } }],
+    exclude: [...$nor, { sessionId: { $in: staffSessions } }],
     status,
     type,
     search,
@@ -1339,6 +1396,7 @@ module.exports = {
   trackVisit,
   getAnalyticsOverview,
   getAnalyticsTrend,
+  getQuizReport,
   getTopPages,
   getTopReferrers,
   getDeviceBreakdown,

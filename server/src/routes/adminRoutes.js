@@ -34,6 +34,7 @@ router.put("/expenses/products/:id/oil-price", expenseController.updateProductOi
 // Platform Analytics & Visit Tracking
 router.get("/analytics/overview", analyticsController.getAnalyticsOverview);
 router.get("/analytics/trend", analyticsController.getAnalyticsTrend);
+router.get("/analytics/quiz", analyticsController.getQuizReport);
 router.get("/analytics/top-pages", analyticsController.getTopPages);
 router.get("/analytics/referrers", analyticsController.getTopReferrers);
 router.get("/analytics/devices", analyticsController.getDeviceBreakdown);

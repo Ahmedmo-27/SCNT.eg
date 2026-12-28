@@ -24,7 +24,7 @@ describe("Traffic source reports", () => {
     await visit("buyer", adLink("a1"), { createdAt: LAST_WEEK });
     await visit("buyer", adLink("a2"), { createdAt: new Date(LAST_WEEK.getTime() + 60_000) });
     await visit("buyer", "/find-your-scnt", { stage: "cart_view", action: "add_to_cart" });
-    await visit("looker", adLink("a1"));
+    await visit("looker", adLink("a1"), { referrer: "https://localhost.example.com/" });
     // Came from the bio link and later an ad, so counts as paid only.
     await visit("both", "/?utm_content=link_in_bio&fbclid=y");
     await visit("both", adLink("a1"));
@@ -34,6 +34,18 @@ describe("Traffic source reports", () => {
     await visit("dev", adLink("a1"), { ip: "::1" });
     await visit("dev", "/order-confirmation/1", { stage: "order_placed", action: "order_placed", ip: null });
     await visit("dev-lan", "/", { ip: "::ffff:192.168.1.5" });
+    // The owner's browser, signed in as admin once and signed out since.
+    await visit("dev-admin", "/admin", { ip: "41.0.0.1", isAdmin: true });
+    await visit("dev-admin", "/", { ip: "41.0.0.1" });
+    await visit("dev-referrer", "/", { ip: "41.0.0.1", referrer: "http://localhost:5173/admin" });
+    await testClient.post(
+      "/api/analytics/visit",
+      { visitorId: "dev-origin", sessionId: "s-dev-origin", path: "/" },
+      { origin: "http://localhost:5173", "x-forwarded-for": "41.0.0.1", "user-agent": "Mozilla/5.0 Chrome/156.0.0.0" }
+    );
+    // The Claude app's browser on the live site, first as itself and then posing as a phone.
+    await visit("dev-claude", "/", { ip: "41.0.0.1", userAgent: "Mozilla/5.0 (KHTML, like Gecko) Claude/20.3155.1 Chrome/156.0.8078.159 Safari/537.36 MSIX" });
+    await visit("dev-claude", "/cart", { ip: "41.0.0.1", stage: "cart_view", userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/156.0.0.0 Mobile Safari/537.36" });
     const order = (visitorId, total, status) => ({ visitorId, total, status, createdAt: new Date() });
     await Order.collection.insertMany([
       order("buyer", 750, "PENDING"),
@@ -65,9 +77,16 @@ describe("Traffic source reports", () => {
 
   it("leaves local development out of the visit totals and the live stream", async () => {
     expect(await report("overview", "range=today")).toMatchObject({ uniqueVisitors: 5, todayUniqueVisitors: 5, activeNow: 5 });
+    expect(await Visit.countDocuments({ visitorId: "dev-origin", ip: "41.0.0.1" })).toBe(1);
     const { items } = await report("realtime", "limit=100");
     expect(items).toHaveLength(8);
     expect(items.some((v) => v.visitorId.startsWith("dev"))).toBe(false);
+  });
+
+  it("still shows admin visits when asked", async () => {
+    expect((await report("overview", "range=today&excludeAdmin=false")).uniqueVisitors).toBe(6);
+    const { items } = await report("realtime", "limit=100&excludeAdmin=false");
+    expect(items.filter((v) => v.visitorId.startsWith("dev")).map((v) => v.visitorId)).toEqual(["dev-admin", "dev-admin"]);
   });
 
   it("leaves local development out of the active carts", async () => {
@@ -86,6 +105,25 @@ describe("Traffic source reports", () => {
     await Cart.deleteMany({});
     expect(carts.map((c) => c.promoCode).sort()).toEqual(["GUEST", "MEMBER", "NOSTORAGE"]);
     expect(pagination.total).toBe(3);
+  });
+
+  it("reports quiz progress without counting it as page views", async () => {
+    const before = (await report("overview", "range=today")).totalPageviews;
+    const quiz = (visitorId, action, metadata, extra) => visit(visitorId, "/find-your-scnt", { action, metadata, ...extra });
+    await quiz("looker", "quiz_start", { quiz: "matcher" });
+    await quiz("looker", "quiz_step", { quiz: "matcher", step: 1 });
+    await quiz("looker", "quiz_result", { quiz: "matcher", result: "deep-horizon" });
+    await quiz("direct", "quiz_start", { quiz: "matcher" });
+    await quiz("direct", "quiz_start", { quiz: "matcher" });
+    await quiz("dev", "quiz_start", { quiz: "matcher" }, { ip: "::1" });
+    const [matcher, express] = await report("quiz", "range=today");
+    const after = (await report("overview", "range=today")).totalPageviews;
+    await Visit.deleteMany({ action: /^quiz_/ });
+    expect(matcher).toEqual({
+      quiz: "matcher", started: 2, steps: [1], finished: 1, results: [{ scent: "deep-horizon", visitors: 1 }],
+    });
+    expect(express).toMatchObject({ started: 0, steps: [0, 0, 0], finished: 0 });
+    expect(after).toBe(before);
   });
 
   it("counts a page once however it was linked", async () => {

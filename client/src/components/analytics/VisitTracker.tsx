@@ -58,11 +58,17 @@ export function VisitTracker() {
   useEffect(() => {
     const currentPath = `${location.pathname}${location.search}`
 
+    // A quiz result written to the address bar is not a new page view.
+    const query = new URLSearchParams(location.search)
+    query.delete('match')
+    query.delete('answers')
+    const trackedPath = `${location.pathname}?${query}`
+
     // Avoid duplicate immediate hits on same route
-    if (lastTrackedPathRef.current === currentPath) {
+    if (lastTrackedPathRef.current === trackedPath) {
       return
     }
-    lastTrackedPathRef.current = currentPath
+    lastTrackedPathRef.current = trackedPath
 
     // The two email links carry a private token in the address, which these trackers would send on.
     if (!/^\/(admin|verify-email|reset-password)/.test(location.pathname)) startMarketing()

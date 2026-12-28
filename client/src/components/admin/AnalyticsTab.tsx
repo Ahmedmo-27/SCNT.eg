@@ -8,13 +8,17 @@ import {
   fetchTopReferrers,
   fetchDeviceBreakdown,
   fetchRealtimeVisits,
+  fetchQuizReport,
   type AnalyticsOverview,
   type TrendPoint,
   type TopPage,
   type TopReferrer,
   type DeviceBreakdown,
   type RealtimeVisit,
+  type QuizReport,
 } from '../../services/adminAnalyticsApi'
+
+const QUIZ_NAMES = { matcher: 'By occasion', express: 'Personality, 3 questions', full: 'Personality, 8 questions' }
 
 function formatNumber(num: number): string {
   return new Intl.NumberFormat('en-US').format(num || 0)
@@ -70,6 +74,7 @@ export function AnalyticsTab() {
   const [topPages, setTopPages] = useState<TopPage[]>([])
   const [referrers, setReferrers] = useState<TopReferrer[]>([])
   const [devices, setDevices] = useState<DeviceBreakdown | null>(null)
+  const [quizzes, setQuizzes] = useState<QuizReport[]>([])
   const [realtime, setRealtime] = useState<RealtimeVisit[]>([])
   const [realtimePage, setRealtimePage] = useState(1)
   const [realtimeLimit, setRealtimeLimit] = useState(20)
@@ -109,12 +114,13 @@ export function AnalyticsTab() {
     try {
       setLoading(true)
       setError(null)
-      const [ovData, trendData, pagesData, refData, devData, rtData] = await Promise.all([
+      const [ovData, trendData, pagesData, refData, devData, quizData, rtData] = await Promise.all([
         fetchAnalyticsOverview(range, excludeAdmin),
         fetchAnalyticsTrend(range, excludeAdmin),
         fetchTopPages(range, excludeAdmin),
         fetchTopReferrers(range, excludeAdmin),
         fetchDeviceBreakdown(range, excludeAdmin),
+        fetchQuizReport(range, excludeAdmin),
         fetchRealtimeVisits({ page: 1, limit: realtimeLimit, excludeAdmin }),
       ])
 
@@ -123,6 +129,7 @@ export function AnalyticsTab() {
       setTopPages(pagesData)
       setReferrers(refData)
       setDevices(devData)
+      setQuizzes(quizData)
       setRealtime(rtData.items)
       setRealtimePagination(rtData.pagination)
       setRealtimePage(1)
@@ -451,6 +458,37 @@ export function AnalyticsTab() {
           )}
         </Card>
       </div>
+
+      {/* Scent quizzes */}
+      <Card asMotion={false} className="p-5">
+        <h3 className="text-sm font-semibold uppercase tracking-wider">Find Your SCNT</h3>
+        <p className="mb-4 text-xs text-scnt-text-muted">Visitors who reached each step, and the scents they were given</p>
+        <div className="grid gap-6 lg:grid-cols-3">
+          {quizzes.map((quiz) => (
+            <div key={quiz.quiz} className="space-y-2 text-xs">
+              <p className="font-semibold text-scnt-text">{QUIZ_NAMES[quiz.quiz]}</p>
+              {[
+                ['Started', quiz.started] as const,
+                ...quiz.steps.map((visitors, i) => [quiz.quiz === 'matcher' ? 'Picked a scene' : `Answered question ${i + 1}`, visitors] as const),
+                ['Got a result', quiz.finished] as const,
+              ].map(([label, visitors]) => (
+                <div key={label} className="flex items-center justify-between">
+                  <span>{label}</span>
+                  <span className="font-mono font-medium">
+                    {formatNumber(visitors)}
+                    {quiz.started ? ` (${Math.min(100, Math.round((visitors / quiz.started) * 100))}%)` : ''}
+                  </span>
+                </div>
+              ))}
+              {quiz.results.length ? (
+                <p className="border-t border-scnt-border/60 pt-2 text-scnt-text-muted">
+                  {quiz.results.map((r) => `${r.scent.replace(/-/g, ' ')} ${formatNumber(r.visitors)}`).join(' · ')}
+                </p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </Card>
 
       {/* Tech & Device Breakdown */}
       <div className="grid gap-6 lg:grid-cols-3">

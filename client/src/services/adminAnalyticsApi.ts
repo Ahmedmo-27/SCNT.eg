@@ -446,6 +446,24 @@ export function fetchAnalyticsTrend(range = '7d', excludeAdmin = true): Promise<
   )
 }
 
+export type QuizReport = {
+  quiz: 'matcher' | 'express' | 'full'
+  started: number
+  /** Visitors who answered each question, in order. */
+  steps: number[]
+  finished: number
+  results: Array<{ scent: string; visitors: number }>
+}
+
+/**
+ * Admin: Fetch how far visitors get in each scent quiz
+ */
+export function fetchQuizReport(range = '7d', excludeAdmin = true): Promise<QuizReport[]> {
+  return apiGetDataAuthed<QuizReport[]>(
+    `/admin/analytics/quiz?range=${encodeURIComponent(range)}&excludeAdmin=${excludeAdmin}`
+  )
+}
+
 /**
  * Admin: Fetch top visited pages
  */
