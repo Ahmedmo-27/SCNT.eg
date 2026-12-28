@@ -150,6 +150,18 @@ export type FunnelMetrics = {
   range: string
 }
 
+export type TrafficSource = 'all' | 'paid' | 'bio' | 'other'
+
+export type AdPerformance = {
+  source: string
+  campaign: string
+  ad: string
+  visitors: number
+  carts: number
+  orders: number
+  revenue: number
+}
+
 export type CustomerJourneySession = {
   sessionId: string
   visitorId: string
@@ -194,6 +206,7 @@ export type CustomerJourneysParams = {
   range?: string
   stage?: string
   type?: string
+  source?: TrafficSource
   search?: string
   excludeAdmin?: boolean
 }
@@ -567,12 +580,25 @@ export function clearOldLogs(olderThanDays: number): Promise<{ deletedCount: num
 /**
  * Admin: Fetch Funnel Metrics & Conversion Rates
  */
-export function fetchFunnelMetrics(range = '7d', excludeAdmin = true): Promise<FunnelMetrics> {
+export function fetchFunnelMetrics(
+  range = '7d',
+  excludeAdmin = true,
+  source: TrafficSource = 'all'
+): Promise<FunnelMetrics> {
   const query = new URLSearchParams({
     range,
     excludeAdmin: String(excludeAdmin),
+    source,
   })
   return apiGetDataAuthed<FunnelMetrics>(`/admin/analytics/funnel?${query.toString()}`)
+}
+
+/**
+ * Admin: Fetch visitors, carts, orders and revenue for each paid ad
+ */
+export function fetchAdPerformance(range = '7d', excludeAdmin = true): Promise<AdPerformance[]> {
+  const query = new URLSearchParams({ range, excludeAdmin: String(excludeAdmin) })
+  return apiGetDataAuthed<AdPerformance[]>(`/admin/analytics/ads?${query.toString()}`)
 }
 
 /**
@@ -585,6 +611,7 @@ export function fetchCustomerJourneys(params: CustomerJourneysParams = {}): Prom
   if (params.range) query.set('range', params.range)
   if (params.stage && params.stage !== 'all') query.set('stage', params.stage)
   if (params.type && params.type !== 'all') query.set('type', params.type)
+  if (params.source) query.set('source', params.source)
   if (params.search) query.set('search', params.search)
   if (params.excludeAdmin !== undefined) query.set('excludeAdmin', String(params.excludeAdmin))
 

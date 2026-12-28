@@ -53,6 +53,26 @@ function buildFilter(query = {}) {
   return { filter, startDate, range, now };
 }
 
+/** Meta adds utm_medium=paid to ad links, and Instagram adds utm_content=link_in_bio to the profile link. */
+const PAID_PATH = /[?&]utm_medium=paid(&|$)/;
+const BIO_PATH = /[?&]utm_content=link_in_bio(&|$)/;
+
+/**
+ * Limits the filter to one traffic source. Only the landing page carries the tag, so this follows the visitor,
+ * not the page, and looks past the date range: someone who clicked an ad last week still counts as paid today.
+ * shortcut: reads every kept visit's path, store the source on each visit when that gets slow.
+ */
+async function applySource(filter, source) {
+  if (!["paid", "bio", "other"].includes(source)) return;
+  const paid = await Visit.distinct("visitorId", { path: PAID_PATH });
+  if (source === "paid") {
+    filter.visitorId = { $in: paid };
+    return;
+  }
+  const bio = await Visit.distinct("visitorId", { path: BIO_PATH });
+  filter.visitorId = source === "bio" ? { $in: bio, $nin: paid } : { $nin: [...paid, ...bio] };
+}
+
 /**
  * Ingest visit from frontend
  */
@@ -307,7 +327,8 @@ const getTopPages = asyncHandler(async (req, res) => {
     { $match: filter },
     {
       $group: {
-        _id: "$path",
+        // Without the query, or every ad click counts as its own page
+        _id: { $first: { $split: ["$path", "?"] } },
         title: { $last: "$title" },
         pageviews: { $sum: 1 },
         visitorsSet: { $addToSet: "$visitorId" },
@@ -434,6 +455,9 @@ const getRealtimeVisits = asyncHandler(async (req, res) => {
  */
 const getFunnelMetrics = asyncHandler(async (req, res) => {
   const { filter, startDate } = buildFilter(req.query);
+  await applySource(filter, req.query.source);
+  const orderFilter = { createdAt: { $gte: startDate }, status: { $ne: "CANCELLED" } };
+  if (filter.visitorId) orderFilter.visitorId = filter.visitorId;
 
   const [
     allVisitors,
@@ -482,7 +506,7 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
 
     // Order aggregates for verified revenue
     Order.aggregate([
-      { $match: { createdAt: { $gte: startDate }, status: { $ne: "CANCELLED" } } },
+      { $match: orderFilter },
       {
         $group: {
           _id: null,
@@ -558,6 +582,53 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
   );
 });
 
+/**
+ * Admin: Visitors, carts, orders and revenue for each paid ad. A visitor belongs to the last ad they clicked.
+ */
+const getAdPerformance = asyncHandler(async (req, res) => {
+  const { filter, startDate } = buildFilter(req.query);
+
+  const clicks = await Visit.aggregate([
+    { $match: { path: PAID_PATH } },
+    { $sort: { createdAt: 1 } },
+    { $group: { _id: "$visitorId", path: { $last: "$path" } } },
+  ]);
+  const visitorId = { $in: clicks.map((c) => c._id) };
+
+  const [visitors, cartVisitors, orders] = await Promise.all([
+    Visit.distinct("visitorId", { ...filter, visitorId }),
+    Visit.distinct("visitorId", {
+      ...filter,
+      visitorId,
+      stage: { $in: ["cart_view", "checkout_start", "order_placed"] },
+    }),
+    Order.aggregate([
+      { $match: { visitorId, createdAt: { $gte: startDate }, status: { $ne: "CANCELLED" } } },
+      { $group: { _id: "$visitorId", count: { $sum: 1 }, revenue: { $sum: "$total" } } },
+    ]),
+  ]);
+
+  const active = new Set(visitors);
+  const carted = new Set(cartVisitors);
+  const ordersByVisitor = new Map(orders.map((o) => [o._id, o]));
+  const ads = new Map();
+  for (const { _id, path } of clicks) {
+    const order = ordersByVisitor.get(_id);
+    if (!active.has(_id) && !order) continue;
+    const params = new URLSearchParams(path.split("?")[1]);
+    const [source, campaign, ad] = ["utm_source", "utm_campaign", "utm_content"].map((key) => params.get(key) || "");
+    const key = JSON.stringify([source, campaign, ad]);
+    if (!ads.has(key)) ads.set(key, { source, campaign, ad, visitors: 0, carts: 0, orders: 0, revenue: 0 });
+    const row = ads.get(key);
+    row.visitors += 1;
+    if (carted.has(_id)) row.carts += 1;
+    row.orders += order?.count || 0;
+    row.revenue += order?.revenue || 0;
+  }
+
+  res.status(200).json(successResponse([...ads.values()].sort((a, b) => b.visitors - a.visitors)));
+});
+
 /** Buying phases from lowest to highest; a session counts as the highest one it reached. */
 const JOURNEY_PHASES = [
   { highestStage: "browse", outcomeStatus: "browsing" },
@@ -572,6 +643,7 @@ const JOURNEY_PHASES = [
  */
 const getCustomerJourneys = asyncHandler(async (req, res) => {
   const { filter } = buildFilter(req.query);
+  await applySource(filter, req.query.source);
 
   const page = Math.max(1, Number(req.query.page || 1));
   const limit = Math.min(100, Math.max(1, Number(req.query.limit || 20)));
@@ -1254,6 +1326,7 @@ module.exports = {
   getDeviceBreakdown,
   getRealtimeVisits,
   getFunnelMetrics,
+  getAdPerformance,
   getCustomerJourneys,
   getSessionJourneyTimeline,
   getActiveCarts,

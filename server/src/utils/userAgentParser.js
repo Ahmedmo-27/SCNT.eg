@@ -37,7 +37,7 @@ function parseDevice(userAgent = "") {
 
   // Tablets
   if (
-    /ipad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk/i.test(
+    /ipad|tablet|(^(?!.*mobile).*android)|(windows(?!.*phone)(.*touch))|kindle|playbook|silk/i.test(
       ua
     )
   ) {

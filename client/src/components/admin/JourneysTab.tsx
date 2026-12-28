@@ -3,10 +3,13 @@ import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 import { CartIcon, TagIcon, CloseIcon } from '../icons'
 import {
+  fetchAdPerformance,
   fetchFunnelMetrics,
   fetchCustomerJourneys,
   fetchSessionJourneyTimeline,
+  type AdPerformance,
   type FunnelMetrics,
+  type TrafficSource,
   type CustomerJourneySession,
   type SessionJourneyDetails,
 } from '../../services/adminAnalyticsApi'
@@ -74,6 +77,7 @@ const STAGE_LABELS: Record<string, { label: string; badgeClass: string }> = {
 
 export function JourneysTab() {
   const [range, setRange] = useState<'today' | '7d' | '30d' | '90d'>('7d')
+  const [source, setSource] = useState<TrafficSource>('all')
   const [stageFilter, setStageFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
   const [search, setSearch] = useState('')
@@ -81,6 +85,7 @@ export function JourneysTab() {
   const [excludeAdmin, setExcludeAdmin] = useState(true)
 
   const [funnel, setFunnel] = useState<FunnelMetrics | null>(null)
+  const [ads, setAds] = useState<AdPerformance[]>([])
   const [sessions, setSessions] = useState<CustomerJourneySession[]>([])
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1, limit: 20 })
   const [loading, setLoading] = useState(true)
@@ -94,10 +99,24 @@ export function JourneysTab() {
 
   const loadFunnel = useCallback(async () => {
     try {
-      const data = await fetchFunnelMetrics(range, excludeAdmin)
+      const data = await fetchFunnelMetrics(range, excludeAdmin, source)
       setFunnel(data)
     } catch {
       // ignore
+    }
+  }, [range, excludeAdmin, source])
+
+  useEffect(() => {
+    let stale = false
+    fetchAdPerformance(range, excludeAdmin)
+      .then((data) => {
+        if (!stale) setAds(data)
+      })
+      .catch(() => {
+        if (!stale) setAds([])
+      })
+    return () => {
+      stale = true
     }
   }, [range, excludeAdmin])
 
@@ -112,6 +131,7 @@ export function JourneysTab() {
           range,
           stage: stageFilter,
           type: typeFilter,
+          source,
           search,
           excludeAdmin,
         })
@@ -124,7 +144,7 @@ export function JourneysTab() {
         setSessionsLoading(false)
       }
     },
-    [page, range, stageFilter, typeFilter, search, excludeAdmin]
+    [page, range, stageFilter, typeFilter, source, search, excludeAdmin]
   )
 
   useEffect(() => {
@@ -181,6 +201,18 @@ export function JourneysTab() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Traffic source"
+            value={source}
+            onChange={(e) => setSource(e.target.value as TrafficSource)}
+            className="rounded-lg border border-scnt-border/60 bg-scnt-bg px-3 py-2 text-xs text-scnt-text"
+          >
+            <option value="all">All traffic</option>
+            <option value="paid">Paid ads</option>
+            <option value="bio">Instagram bio link</option>
+            <option value="other">Other traffic</option>
+          </select>
+
           {/* Range Picker */}
           <div className="flex rounded-lg border border-scnt-border/60 bg-scnt-bg-elevated/40 p-1 text-xs">
             {(['today', '7d', '30d', '90d'] as const).map((r) => (
@@ -266,6 +298,46 @@ export function JourneysTab() {
                 )}
               </div>
             ))}
+          </div>
+        </Card>
+      ) : null}
+
+      {/* Results per paid ad */}
+      {ads.length > 0 && (source === 'all' || source === 'paid') ? (
+        <Card asMotion={false} className="overflow-hidden p-0">
+          <div className="border-b border-scnt-border/60 px-5 py-3.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-scnt-text-muted">Paid Ads</h3>
+            <p className="mt-0.5 text-xs text-scnt-text-muted/80">
+              Each visitor counts towards the last ad they clicked. Match the IDs in Meta Ads Manager.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-scnt-border/40 bg-scnt-bg-elevated/40 text-scnt-text-muted">
+                <tr>
+                  <th className="py-3 px-4 font-medium">Source</th>
+                  <th className="py-3 px-4 font-medium">Campaign</th>
+                  <th className="py-3 px-4 font-medium">Ad</th>
+                  <th className="py-3 px-4 text-right font-medium">Visitors</th>
+                  <th className="py-3 px-4 text-right font-medium">Carts</th>
+                  <th className="py-3 px-4 text-right font-medium">Orders</th>
+                  <th className="py-3 px-4 text-right font-medium">Revenue</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-scnt-border/30">
+                {ads.map((row) => (
+                  <tr key={`${row.source}|${row.campaign}|${row.ad}`}>
+                    <td className="py-3 px-4">{row.source || '-'}</td>
+                    <td className="py-3 px-4 font-mono">{row.campaign || '-'}</td>
+                    <td className="py-3 px-4 font-mono">{row.ad || '-'}</td>
+                    <td className="py-3 px-4 text-right">{row.visitors}</td>
+                    <td className="py-3 px-4 text-right">{row.carts}</td>
+                    <td className="py-3 px-4 text-right">{row.orders}</td>
+                    <td className="py-3 px-4 text-right">{formatEgp(row.revenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </Card>
       ) : null}

@@ -39,6 +39,7 @@ router.get("/analytics/referrers", analyticsController.getTopReferrers);
 router.get("/analytics/devices", analyticsController.getDeviceBreakdown);
 router.get("/analytics/realtime", analyticsController.getRealtimeVisits);
 router.get("/analytics/funnel", analyticsController.getFunnelMetrics);
+router.get("/analytics/ads", analyticsController.getAdPerformance);
 router.get("/analytics/journeys", analyticsController.getCustomerJourneys);
 router.get("/analytics/journeys/:sessionId", analyticsController.getSessionJourneyTimeline);
 router.get("/analytics/carts", analyticsController.getActiveCarts);
