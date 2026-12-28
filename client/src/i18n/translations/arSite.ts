@@ -53,8 +53,9 @@ export const arSite: Record<string, string> = {
   'hero.badge': 'دار SCNT',
   'hero.title1': 'ليس مجرد عطر.',
   'hero.title2': 'بل هوية.',
-  'hero.body':
-    'عطور مستوحاة من روائح تحبها. كل عبوة تشمل عينتين مجانيتين ٣ مل، لتتأكد قبل أن تفتح الزجاجة.',
+  'hero.body': 'عطور مستوحاة من روائح تحبها. جرّب عطرك أولاً، وتأكد قبل أن تفتح الزجاجة.',
+  'hero.offer': 'عينتان مجانيتان ٣ مل في كل عبوة',
+  'hero.imageAlt': 'زجاجتا عطر Amber Rush وDeep Horizon من SCNT.eg على حجر تحت ضوء الشمس',
   'hero.explore': 'استكشف المجموعات',
   'hero.findLink': 'اعثر على عطرك',
 

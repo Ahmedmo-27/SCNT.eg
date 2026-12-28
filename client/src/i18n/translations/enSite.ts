@@ -53,8 +53,9 @@ export const enSite: Record<string, string> = {
   'hero.badge': 'House of SCNT',
   'hero.title1': 'Not just a scent.',
   'hero.title2': 'An identity.',
-  'hero.body':
-    'Perfumes inspired by scents you already love. Every package includes two free 3ml testers, so you can be sure before you open the bottle.',
+  'hero.body': 'Perfumes inspired by scents you already love. Try yours first, and be sure before you open the bottle.',
+  'hero.offer': 'Two free 3ml testers in every package',
+  'hero.imageAlt': 'Amber Rush and Deep Horizon perfume bottles by SCNT.eg on sunlit stone',
   'hero.explore': 'Explore collections',
   'hero.findLink': 'Find your SCNT',
 

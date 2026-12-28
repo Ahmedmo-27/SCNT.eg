@@ -115,7 +115,7 @@ function buildPages(locale, { schema, mappers, answers, seo, site, paths, copy }
 
   const pages = {
     '/': () => ({
-      html: `<h1>${esc(`${t('hero.badge')}: ${t('hero.title1')} ${t('hero.title2')}`)}</h1>${p(t('hero.body'))}<h2>${esc(t('home.fc.title'))}</h2>${collectionList}<h2>${label.fragrances}</h2>${productList(products)}<h2>${esc(t('home.circle.title'))}</h2>${p(t('home.circle.body'))}${p(t('home.circle.terms'))}<h2>${esc(t('home.hiw.title'))}</h2>${[1, 2, 3].map((n) => p(t(`home.hiw.step${n}b`))).join('')}`,
+      html: `<h1>${esc(`${t('hero.badge')}: ${t('hero.title1')} ${t('hero.title2')}`)}</h1>${p(t('hero.body'))}${p(t('hero.offer'))}<h2>${esc(t('home.fc.title'))}</h2>${collectionList}<h2>${label.fragrances}</h2>${productList(products)}<h2>${esc(t('home.circle.title'))}</h2>${p(t('home.circle.body'))}${p(t('home.circle.terms'))}<h2>${esc(t('home.hiw.title'))}</h2>${[1, 2, 3].map((n) => p(t(`home.hiw.step${n}b`))).join('')}`,
     }),
     '/shop': () => ({ html: `<h1>${esc(t('shop.title'))}</h1>${p(t('shop.sub'))}${productList(products)}` }),
     '/shop/women': () => genderPage('female'),

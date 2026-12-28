@@ -179,3 +179,15 @@
   outline: 2px solid var(--color-scnt-text);
   outline-offset: 1px;
 }
+
+/* Safari pulls joined Arabic letters apart when they are letter-spaced. Unlayered to win over tracking-*. */
+html[dir='rtl'] [class*='tracking-']:not([dir='ltr'], [dir='ltr'] *) {
+  letter-spacing: normal;
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px. */
+@media (pointer: coarse) {
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+    font-size: 16px;
+  }
+}

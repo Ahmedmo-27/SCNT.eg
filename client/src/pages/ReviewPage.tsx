@@ -85,8 +85,6 @@ export function ReviewPage() {
         review: review.trim(),
         guestName: guestName.trim(),
       })
-      // Store promo code in sessionStorage
-      sessionStorage.setItem('appliedPromoCode', 'REVIEW20')
       setShowThankYou(true)
       // Reset form fields immediately
       setRating(0)

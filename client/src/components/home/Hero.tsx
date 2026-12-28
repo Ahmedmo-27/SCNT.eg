@@ -1,197 +1,136 @@
-import { useRef } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useI18n } from '../../i18n/I18nContext'
 import { Button } from '../ui/Button'
 import { EightPointStar } from '../ui/EightPointStar'
 
-const headlineContainer = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.25, delayChildren: 0.1 },
-  },
-}
+const ease = [0.22, 1, 0.36, 1] as const
 
-const headlineLine = {
-  hidden: { opacity: 0, y: 30, filter: 'blur(8px)' },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 1.4, ease: [0.22, 1, 0.36, 1] as const },
-  },
+// Continues the photo's wall and stone (sampled from its edges) across the full width.
+const SCENE =
+  'lg:bg-[linear-gradient(180deg,#cbbca6_0%,#d0c1ab_30%,#d6c7b1_52%,#cbbaa3_66%,#dccdb8_68%,#e4d7c5_82%,#dccbb7_100%)]'
+
+// Link areas over each bottle, in percent of the photo.
+const BOTTLES = [
+  { name: 'Amber Rush', to: '/product/amber-rush', area: 'left-[13%] top-[7%] h-[81%] w-[39%]' },
+  { name: 'Deep Horizon', to: '/product/deep-horizon', area: 'left-[53%] top-[9%] h-[73%] w-[36%]' },
+]
+
+const LEAF_ANGLES = [4, 14, 23, 33, 42, 52, 62, 73, 85]
+
+function PalmShadow({ still }: { still: boolean }) {
+  return (
+    <div
+      className="pointer-events-none absolute -top-24 -start-20 hidden w-[50%] max-w-[660px] opacity-[0.12] lg:block rtl:-scale-x-100"
+      aria-hidden
+    >
+      {/* The blur sits inside the moving layer, so the browser only paints it once. */}
+      <motion.div
+        className="will-change-transform"
+        style={{ originX: 0, originY: 0 }}
+        animate={still ? undefined : { rotate: [-2, 2.5] }}
+        transition={{ duration: 7, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
+      >
+        <svg viewBox="0 0 600 600" className="w-full text-scnt-text blur-[8px]">
+          {LEAF_ANGLES.map((angle, i) => (
+            <path
+              key={angle}
+              d="M0 0 C 170 -26, 380 -20, 560 0 C 380 16, 170 18, 0 0 Z"
+              transform={`rotate(${angle}) scale(${1 - (i % 3) * 0.12})`}
+              fill="currentColor"
+            />
+          ))}
+        </svg>
+      </motion.div>
+    </div>
+  )
 }
 
 export function Hero() {
   const { t } = useI18n()
-  const ref = useRef<HTMLElement>(null)
   const reduceMotion = useReducedMotion()
-  
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end start'],
+
+  const rise = (delay: number) => ({
+    initial: reduceMotion ? false : { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.85, delay, ease },
   })
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '25%'])
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.05])
-
-  const floatProps = (duration: number, delay = 0) =>
-    reduceMotion
-      ? {}
-      : {
-          animate: { y: [0, -6, 0], rotate: [0, 4, 0] },
-          transition: {
-            duration,
-            repeat: Infinity,
-            ease: 'easeInOut' as const,
-            delay,
-          },
-        }
-
-  const floatPropsAlt = (duration: number, delay = 0) =>
-    reduceMotion
-      ? {}
-      : {
-          animate: { y: [0, 5, 0], rotate: [0, -5, 0] },
-          transition: {
-            duration,
-            repeat: Infinity,
-            ease: 'easeInOut' as const,
-            delay,
-          },
-        }
 
   return (
     <section
-      ref={ref}
-      className="relative min-h-[min(88vh,900px)] overflow-hidden px-5 pb-28 pt-20 sm:px-8 sm:pb-36 sm:pt-28"
+      className={`relative overflow-hidden px-5 pb-12 sm:px-8 lg:h-[min(calc(100svh-var(--scnt-header-h,5.5rem)),680px)] lg:min-h-[540px] lg:pb-0 ${SCENE}`}
     >
-      <motion.picture 
-        className="pointer-events-none absolute inset-0 z-0 origin-top"
-        style={{ y, scale }}
-        initial={{ scale: 1.1, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 2.5, ease: 'easeOut' }}
-      >
-        <source srcSet="/Hero%20Section%20Image.webp" type="image/webp" />
-        <img
-          src="/Hero%20Section%20Image.png"
-          alt=""
-          fetchPriority="high"
-          className="h-full w-full object-cover object-center"
-          aria-hidden="true"
-        />
-      </motion.picture>
-      <div className="pointer-events-none absolute inset-0 z-0 bg-scnt-bg/40" aria-hidden="true" />
+      <PalmShadow still={!!reduceMotion} />
+
+      <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col lg:flex-row lg:items-center">
+        <div className="relative z-20 text-center lg:max-w-[23rem] lg:text-start xl:max-w-[30rem]">
+          <h1 className="font-serif text-[2.75rem] font-medium leading-[1.05] tracking-[-0.02em] text-scnt-text text-balance sm:text-6xl lg:text-5xl xl:text-7xl">
+            <motion.span {...rise(0.05)} className="block">
+              {t('hero.title1')}
+            </motion.span>
+            <motion.span {...rise(0.2)} className="block font-normal italic rtl:not-italic">
+              {t('hero.title2')}
+            </motion.span>
+          </h1>
+
+          <motion.p
+            {...rise(0.32)}
+            className="mx-auto mt-4 max-w-md text-base leading-relaxed text-scnt-text/85 sm:text-lg lg:mx-0 lg:mt-5"
+          >
+            {t('hero.body')}
+          </motion.p>
+
+          <motion.div
+            {...rise(0.42)}
+            className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+          >
+            <Button to="/collections">{t('hero.explore')}</Button>
+            <Button to="/find-your-scnt" variant="outline">
+              {t('hero.findLink')}
+            </Button>
+          </motion.div>
+
+          <motion.p
+            {...rise(0.5)}
+            className="mt-5 flex items-center justify-center gap-2.5 text-sm font-medium text-scnt-text lg:justify-start"
+          >
+            <EightPointStar size={12} className="shrink-0" />
+            {t('hero.offer')}
+          </motion.p>
+        </div>
+
+        <div className="relative order-first -mx-5 aspect-[1500/1370] sm:mx-auto sm:w-full sm:max-w-[560px] lg:absolute lg:inset-y-0 lg:-end-8 lg:order-none lg:mx-0 lg:w-auto lg:max-w-none xl:-end-16">
+          <img
+            src="/hero-artwork.webp"
+            alt={t('hero.imageAlt')}
+            width={1400}
+            height={1279}
+            fetchPriority="high"
+            className="h-full w-full mask-b-from-80% sm:mask-x-from-88% lg:mask-b-from-100%"
+          />
+          {BOTTLES.map((b, i) => (
+            <Link key={b.to} to={b.to} className={`group absolute z-20 flex justify-center rounded-2xl ${b.area}`}>
+              <motion.span {...rise(0.7 + i * 0.15)} className="h-fit">
+                <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-scnt-bg-elevated/90 px-3 py-1.5 text-xs font-medium text-scnt-text shadow-[0_6px_20px_-8px_rgba(42,38,34,0.5)] transition-colors duration-300 group-hover:bg-scnt-text group-hover:text-scnt-bg">
+                  {b.name}
+                  <span className="rtl:-scale-x-100" aria-hidden>
+                    →
+                  </span>
+                </span>
+              </motion.span>
+            </Link>
+          ))}
+        </div>
+      </div>
+
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-44 bg-gradient-to-b from-transparent via-scnt-bg-muted/60 to-scnt-bg-muted"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#ece6dd] to-transparent"
         aria-hidden
       />
-
-      <motion.div
-        className="pointer-events-none absolute left-[10%] top-[28%] z-0 text-scnt-text/[0.15]"
-        initial={{ y: 0, rotate: 0 }}
-        {...floatProps(14)}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-scnt-bg-muted"
         aria-hidden
-      >
-        <EightPointStar size={16} />
-      </motion.div>
-      <motion.div
-        className="pointer-events-none absolute right-[12%] top-[36%] z-0 text-scnt-text/[0.12]"
-        initial={{ y: 0, rotate: 0 }}
-        {...floatPropsAlt(17, 1.2)}
-        aria-hidden
-      >
-        <EightPointStar size={12} />
-      </motion.div>
-      <motion.div
-        className="pointer-events-none absolute bottom-[32%] left-[8%] z-0 text-collection-icon/[0.2] sm:left-[14%]"
-        initial={{ y: 0, rotate: 0 }}
-        {...floatPropsAlt(19, 2.4)}
-        aria-hidden
-      >
-        <EightPointStar size={10} />
-      </motion.div>
-
-      <div className="relative z-10 mx-auto flex min-h-[min(52vh,540px)] max-w-3xl flex-col justify-center rounded-2xl px-6 py-8 text-center sm:px-8 sm:py-10 bg-scnt-bg/75 backdrop-blur-md">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-10 flex justify-center"
-        >
-          <span className="inline-flex items-center gap-3 rounded-full border border-scnt-border/70 bg-scnt-bg-elevated/35 px-5 py-2.5 text-scnt-text-muted shadow-[0_8px_32px_-12px_var(--color-scnt-shadow)] backdrop-blur-sm">
-            <EightPointStar size={10} className="text-collection-icon/50" />
-            <span className="text-[0.7rem] font-normal uppercase tracking-[0.38em]">{t('hero.badge')}</span>
-            <EightPointStar size={10} className="text-collection-icon/50" />
-          </span>
-        </motion.div>
-
-        <motion.h1
-          variants={headlineContainer}
-          initial="hidden"
-          animate="show"
-          className="font-serif text-[2.5rem] font-medium leading-[1.05] tracking-[-0.02em] text-scnt-text [text-shadow:0_2px_48px_rgba(42,38,34,0.07)] sm:text-5xl md:text-[3.45rem] text-balance"
-        >
-          <motion.span variants={headlineLine} className="block">
-            {t('hero.title1')}
-          </motion.span>
-          <motion.span
-            variants={headlineLine}
-            className="mt-5 block font-serif text-[1.4rem] font-normal leading-snug tracking-normal text-scnt-text-muted sm:text-[1.85rem] md:text-[2.05rem]"
-          >
-            <span className="italic text-scnt-text/85">{t('hero.title2')}</span>
-          </motion.span>
-        </motion.h1>
-
-        <motion.div
-          initial={{ opacity: 0, scaleX: 0.35 }}
-          animate={{ opacity: 1, scaleX: 1 }}
-          transition={{
-            duration: 1,
-            delay: 0.35,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="mx-auto mt-10 h-px w-[min(200px,42vw)] origin-center bg-gradient-to-r from-transparent via-collection-icon/35 to-transparent"
-          aria-hidden
-        />
-
-        <motion.p
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.85,
-            delay: 0.42,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="mx-auto mt-10 max-w-lg text-base leading-relaxed text-scnt-text-muted sm:text-lg"
-        >
-          {t('hero.body')}
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.8,
-            delay: 0.52,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="mt-14 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5"
-        >
-          <Button to="/collections">{t('hero.explore')}</Button>
-          <Link
-            to="/find-your-scnt"
-            className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border border-scnt-border/90 bg-scnt-bg-elevated/60 px-8 py-3 text-sm font-medium tracking-wide text-scnt-text shadow-[0_6px_24px_-10px_var(--color-scnt-shadow)] transition-[background-color,box-shadow,border-color] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-scnt-border hover:bg-scnt-bg-elevated hover:shadow-[0_12px_36px_-14px_var(--color-scnt-shadow)]"
-          >
-            <span
-              className="pointer-events-none absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/18 to-transparent opacity-0 transition-[transform,opacity] duration-[950ms] ease-out group-hover:translate-x-[120%] group-hover:opacity-100"
-              aria-hidden
-            />
-            <span className="relative z-[1]">{t('hero.findLink')}</span>
-          </Link>
-        </motion.div>
-      </div>
+      />
     </section>
   )
 }

@@ -18,7 +18,11 @@ export function ExitIntentModal() {
     if (items.length === 0) return
 
     const STORAGE_KEY = 'scnt_exit_modal_shown'
-    if (sessionStorage.getItem(STORAGE_KEY)) return
+    try {
+      if (sessionStorage.getItem(STORAGE_KEY)) return
+    } catch {
+      return // storage blocked: the once-per-session limit cannot be kept
+    }
 
     const handleMouseLeave = (e: MouseEvent) => {
       // Trigger when mouse moves towards upper boundary (desktop browser exit intent)

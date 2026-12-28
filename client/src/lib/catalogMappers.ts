@@ -126,7 +126,8 @@ export function mapApiProductToSummary(p: ApiProduct, locale: Locale = 'en'): Pr
   const accent = safeHex(pop?.themeColor ?? '', '#8a9caf')
   const ar = productAr(p, locale)
   const desc = (ar?.description?.trim() ? ar.description : (p.description ?? '')).trim()
-  const parts = desc.split(/(?<=[.!?])\s+/).filter(Boolean)
+  // No regex lookbehind: Safari before 16.4 fails to parse the whole bundle.
+  const parts = desc.replace(/([.!?])\s+/g, '$1\0').split('\0').filter(Boolean)
   const vibeSentence = parts[0] ?? (desc.length > 0 ? desc.slice(0, 140) : taglineFallback(pop, locale))
   const lifestyleLine = parts[1] ?? vibeSentence
   const topNotes = ar?.topNotes?.length ? ar.topNotes : (p.topNotes ?? [])
