@@ -23,21 +23,24 @@ const cell = {
   },
 }
 
+/** Chosen by hand, best seller first. */
+const BEST_SELLERS = ['amber-rush', 'azure-code', 'deep-horizon', 'golden-bloom']
+
 export function BestSellers() {
   const { t } = useI18n()
   const { products, loading } = useCatalog()
-  const list = products.slice(0, 4)
+  const list = BEST_SELLERS.flatMap((id) => products.find((p) => p.id === id) ?? [])
 
   if (loading) {
     return (
-      <section className="relative px-5 py-32 sm:px-8 sm:py-40 lg:px-24">
+      <section className="relative px-5 pb-24 pt-14 sm:px-8 sm:pb-32 sm:pt-20 lg:px-24">
         <StarLoader className="py-16" label={t('home.bs.loading')} />
       </section>
     )
   }
 
   return (
-    <section className="relative px-5 py-32 sm:px-8 sm:py-40 lg:px-24">
+    <section className="relative px-5 pb-24 pt-14 sm:px-8 sm:pb-32 sm:pt-20 lg:px-24">
       <div className="pointer-events-none absolute inset-x-8 top-0 hidden h-px bg-gradient-to-r from-transparent via-scnt-border/70 to-transparent sm:block" />
 
       <div className="mx-auto max-w-6xl">

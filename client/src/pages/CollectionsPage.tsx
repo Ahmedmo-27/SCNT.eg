@@ -52,6 +52,7 @@ export function CollectionsPage() {
                     ctaTo={hero?.ctaTo}
                     accent={c.accent}
                     imageSrc={hero?.imageSrc}
+                    mobileImageSrc={c.coverImage}
                     productImageSrc={hero?.productImageSrc}
                     imageAlt=""
                     flip={idx % 2 === 1}

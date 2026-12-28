@@ -92,9 +92,9 @@ export function Hero() {
 
           <motion.p
             {...rise(0.5)}
-            className="mt-5 flex items-center justify-center gap-2.5 text-sm font-medium text-scnt-text lg:justify-start"
+            className="mt-5 flex items-center justify-center gap-2.5 text-sm font-medium text-scnt-text text-balance lg:justify-start"
           >
-            <EightPointStar size={12} className="shrink-0" />
+            <EightPointStar size={12} className="hidden shrink-0 sm:block" />
             {t('hero.offer')}
           </motion.p>
         </div>

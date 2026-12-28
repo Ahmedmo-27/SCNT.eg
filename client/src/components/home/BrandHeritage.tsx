@@ -39,7 +39,7 @@ export function BrandHeritage() {
           <motion.img
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.8, ease: 'easeOut' }}
-            src="/Brand%20Heritage.webp"
+            src="/brand-heritage.webp"
             alt="Macro photography of raw ingredients"
             className="relative z-10 block h-full w-full object-cover transition-transform duration-[1.5s] ease-[var(--ease-scnt)] group-hover:scale-105"
             loading="lazy"

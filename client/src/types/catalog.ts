@@ -136,9 +136,9 @@ export type ProductSummary = {
   topNotes: string[]
   heartNotes: string[]
   baseNotes: string[]
+  /** The description after its first sentence, which is `vibeSentence`. Empty when there is only one. */
   emotionalStory: string
   vibeSentence: string
-  lifestyleLine: string
   format: string
   volume: string
   sizes: ProductSizeOption[]

@@ -12,21 +12,24 @@ PNGS = [
     *PUBLIC.glob("Products/*.png"),
     *PUBLIC.glob("collections/covers/*.png"),
     PUBLIC / "Hero Section Image.png",
-    PUBLIC / "Brand Heritage.png",
 ]
 
 
-def save(src: Path, dest: Path) -> None:
+def save(src: Path, dest: Path, max_width: int | None = None, quality: int = 82) -> None:
     if dest.exists():
         return
     with Image.open(src) as im:
         mode = "RGBA" if im.mode == "RGBA" or "transparency" in im.info else "RGB"
-        im.convert(mode).save(dest, "WEBP", quality=82, method=6)
+        im = im.convert(mode)
+        if max_width:
+            im.thumbnail((max_width, im.height), Image.LANCZOS)
+        im.save(dest, "WEBP", quality=quality, method=6)
     print(f"{src.stat().st_size // 1024:>6} KB -> {dest.stat().st_size // 1024:>4} KB  {dest.name}")
 
 
 for png in PNGS:
     save(png, png.with_suffix(".webp"))
+save(PUBLIC / "brand-heritage.png", PUBLIC / "brand-heritage.webp", max_width=1000, quality=60)
 
 # These were saved as large JPEGs under a .webp name.
 for old in PUBLIC.glob("matcher/vibes/*.webp"):

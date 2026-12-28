@@ -12,10 +12,10 @@ export function Home() {
   return (
     <Layout>
       <Hero />
+      <BestSellers />
       <FeaturedCollections />
       <BrandHeritage />
       <ShopByGender />
-      <BestSellers />
       <CircleRewards />
       <FindYourScent />
       <HowItWorks />

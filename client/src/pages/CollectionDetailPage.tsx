@@ -91,6 +91,7 @@ export function CollectionDetailPage() {
                   body={`${collectionPersonaLine(c, t)}\n\n${headlineBody.head}\n${headlineBody.body}`.trim()}
                   accent={c.accent}
                   imageSrc={c.mainImage || c.coverImage}
+                  mobileImageSrc={c.coverImage}
                   productImageSrc={c.clearBackground_Image}
                   imageAlt=""
                 />

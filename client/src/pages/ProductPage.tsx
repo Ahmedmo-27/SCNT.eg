@@ -401,7 +401,8 @@ export function ProductPage() {
                   {t('product.deliveryLine', {
                     fee: formatEgp(SHIPPING_FEE_EGP, locale),
                     min: formatEgp(FREE_SHIPPING_MIN_EGP, locale),
-                  })}
+                  })}{' '}
+                  {t('product.deliveryTime')}
                 </p>
               </div>
               <CircleNudge amount={currentPrice} returnTo={path} className="mt-4" />
@@ -426,32 +427,37 @@ export function ProductPage() {
                 </svg>
                 {t('product.leaveReview')}
               </Link>
-              {product.rating !== undefined && product.rating > 0 && (
-                <div className="mt-8 border-t border-scnt-border/90 pt-4">
-                  <div className="flex items-center gap-2">
-                    <StarRating rating={product.rating} size="md" />
-                    <span className="text-xs text-scnt-text-muted uppercase tracking-wider">
-                      {product.reviews && product.reviews[0]?.guestName
-                        ? product.reviews[0].guestName
-                        : t('review.guest')}
-                    </span>
-                  </div>
-                  {product.reviews && product.reviews.length > 0 && (
-                    <p className="mt-3 text-sm italic text-scnt-text/80">"{product.reviews[0].review}"</p>
-                  )}
-                </div>
-              )}
+              {/* shortcut: lists every review, add paging when a product has dozens. */}
+              {product.reviews && product.reviews.length > 0 ? (
+                <ul className="mt-8 divide-y divide-scnt-border/60 border-t border-scnt-border/90">
+                  {product.reviews.map((r) => (
+                    <li key={r._id} className="py-4">
+                      <div className="flex items-center gap-2">
+                        <StarRating rating={r.rating} size="md" />
+                        <span className="text-xs text-scnt-text-muted uppercase tracking-wider">
+                          {r.guestName || t('review.guest')}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-sm italic text-scnt-text/80">"{r.review}"</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               <p className="mt-4 text-xs tracking-wide text-scnt-text-muted">
                 {t('product.concHint')}
               </p>
             </div>
 
             <div className={`mt-8 ${cardShell}`}>
-              <p className="text-xs uppercase tracking-[0.28em] text-scnt-text-muted">{t('product.scentStory')}</p>
-              <p className="mt-4 text-base leading-relaxed text-scnt-text sm:text-[1.05rem]">
-                {product.emotionalStory}
-              </p>
-              <div className="mt-5 rounded-xl border border-scnt-accent/30 bg-scnt-accent/10 p-4">
+              {product.emotionalStory ? (
+                <>
+                  <p className="text-xs uppercase tracking-[0.28em] text-scnt-text-muted">{t('product.scentStory')}</p>
+                  <p className="mb-5 mt-4 text-base leading-relaxed text-scnt-text sm:text-[1.05rem]">
+                    {product.emotionalStory}
+                  </p>
+                </>
+              ) : null}
+              <div className="rounded-xl border border-scnt-accent/30 bg-scnt-accent/10 p-4">
                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-scnt-accent">
                   {t('product.olfactoryTribute')}
                 </span>
@@ -459,10 +465,6 @@ export function ProductPage() {
                   {t('product.inspiredByNote', { fragrance: product.inspiredBy })}
                 </p>
               </div>
-              <p className="mt-5 text-sm leading-relaxed text-scnt-text-muted">
-                <span className="text-scnt-text/80">{t('product.livesLike')} </span>
-                {product.lifestyleLine}
-              </p>
             </div>
 
           </div>

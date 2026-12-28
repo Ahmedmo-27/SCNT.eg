@@ -264,7 +264,7 @@ export function PromotionalModal({
           if (elapsed < DISMISS_TTL_MS) return
         }
 
-        // Show modal after delay to allow first-visit brand intro transition to finish
+        // Let the shopper see the page before the modal opens
         delayTimer = window.setTimeout(() => {
           if (isMounted) {
             setCampaign(active)

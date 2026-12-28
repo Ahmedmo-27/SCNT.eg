@@ -18,7 +18,7 @@ const products = [
     topNotes: ["Grapefruit", "Lemon", "Mint", "Pink Pepper"],
     heartNotes: ["Ginger", "Nutmeg", "Jasmine", "Iso E Super"],
     baseNotes: ["Incense", "Vetiver", "Cedar", "Sandalwood", "Patchouli", "Labdanum"],
-    description: "Clean, woody, slightly spicy; very versatile with a confident executive vibe.",
+    description: "Clean, woody, slightly spicy; very versatile with a confident executive vibe. It opens with grapefruit, lemon and mint, then ginger and nutmeg add a quiet spice. Cedar, sandalwood and incense settle in last: polished enough for the office, easy enough for the evening.",
     translations: {
       ar: {
         name: "أزور كود",
@@ -31,7 +31,7 @@ const products = [
         topNotes: ["الجريب فروت", "الليمون", "النعناع", "الفلفل الوردي"],
         heartNotes: ["الزنجبيل", "جوزة الطيب", "الياسمين", "أيزو إي سوبر"],
         baseNotes: ["البخور", "نجيل الهند", "خشب الأرز", "خشب الصندل", "الباتشولي", "اللابدانوم"],
-        description: "رائحة خشبية نظيفة وحارة قليلاً؛ متعددة الاستخدامات مع طابع تنفيذي واثق.",
+        description: "رائحة خشبية نظيفة وحارة قليلاً؛ متعددة الاستخدامات مع طابع تنفيذي واثق. يفتتح بالجريب فروت والليمون والنعناع، ثم يضيف الزنجبيل وجوزة الطيب لمسة حارة هادئة. ويستقر أخيراً على خشب الأرز والصندل والبخور: أنيق للعمل ومريح للمساء.",
       },
     },
   },
@@ -54,7 +54,7 @@ const products = [
     topNotes: ["Sea Notes", "Aquozone", "Bergamot", "Green Mandarin"],
     heartNotes: ["Rosemary", "Lavender", "Cypress", "Mastic (Lentisque)"],
     baseNotes: ["Mineral Notes", "Musk", "Patchouli", "Amber"],
-    description: "Fresh, marine, and aromatic with a deep mineral masculine dry-down.",
+    description: "Fresh, marine, and aromatic with a deep mineral masculine dry-down. Sea notes and green mandarin open it like the first breath of air by the water. Rosemary, lavender and cypress follow, then musk, patchouli and amber leave a warm mineral trail.",
     translations: {
       ar: {
         name: "ديب هورايزون",
@@ -67,7 +67,7 @@ const products = [
         topNotes: ["نسيم البحر", "أكوزون", "البرغموت", "اليوسفي الأخضر"],
         heartNotes: ["إكليل الجبل", "الخزامى", "السرو", "المستكة"],
         baseNotes: ["ملاحظات معدنية", "المسك", "الباتشولي", "العنبر"],
-        description: "رائحة بحرية منعشة وعطرية مع قاعدة معدنية ذكورية عميقة.",
+        description: "رائحة بحرية منعشة وعطرية مع قاعدة معدنية ذكورية عميقة. يفتتح بنسيم البحر واليوسفي الأخضر كأول نفس على الشاطئ. ثم يأتي إكليل الجبل والخزامى والسرو، ويترك المسك والباتشولي والعنبر أثراً معدنياً دافئاً.",
       },
     },
   },
@@ -90,7 +90,7 @@ const products = [
     topNotes: ["Apple", "Ginger", "Bergamot"],
     heartNotes: ["Sage", "Juniper Berries", "Geranium"],
     baseNotes: ["Amberwood", "Tonka Bean", "Cedar", "Vetiver", "Olibanum"],
-    description: "Fresh-sweet opening with a strong modern woody masculine base.",
+    description: "Fresh-sweet opening with a strong modern woody masculine base. Crisp apple, ginger and bergamot give it a bright start, with sage and juniper keeping it sharp. It dries down to amberwood, tonka bean and cedar, an easy step from day into night.",
     translations: {
       ar: {
         name: "كوبالت درايف",
@@ -103,7 +103,7 @@ const products = [
         topNotes: ["التفاح", "الزنجبيل", "البرغموت"],
         heartNotes: ["المريمية", "توت العرعر", "إبرة الراعي"],
         baseNotes: ["خشب العنبر", "فول التونكا", "خشب الأرز", "نجيل الهند", "اللبان"],
-        description: "افتتاحية منعشة وحلوة مع قاعدة خشبية ذكورية حديثة وقوية.",
+        description: "افتتاحية منعشة وحلوة مع قاعدة خشبية ذكورية حديثة وقوية. يبدأ بانتعاش التفاح والزنجبيل والبرغموت، وتحافظ المريمية والعرعر على حدّته. ثم يهدأ على خشب العنبر وفول التونكا وخشب الأرز، لينتقل معك بسهولة من النهار إلى الليل.",
       },
     },
   },
@@ -126,7 +126,7 @@ const products = [
     topNotes: ["Green Notes", "Watery Notes", "Mint", "Ginger"],
     heartNotes: ["Coconut", "Fig", "Salt"],
     baseNotes: ["Tonka Bean", "Sandalwood"],
-    description: "Fresh tropical air blended with creamy coconut and soft woods — vibrant, smooth, and effortlessly relaxed.",
+    description: "Fresh tropical air blended with creamy coconut and soft woods — vibrant, smooth, and effortlessly relaxed. Mint, ginger and green notes open it cool and watery. Coconut, fig and a touch of salt follow, then sandalwood and tonka bean keep it soft: made for summer days by the sea.",
     translations: {
       ar: {
         name: "تروبيكال دريفت",
@@ -139,7 +139,7 @@ const products = [
         topNotes: ["ملاحظات خضراء", "ملاحظات مائية", "النعناع", "الزنجبيل"],
         heartNotes: ["جوز الهند", "التين", "الملح"],
         baseNotes: ["فول التونكا", "خشب الصندل"],
-        description: "هواء استوائي منعش ممزوج بجوز الهند الكريمي والأخشاب الناعمة — حيوي، ناعم، ومريح بامتياز.",
+        description: "هواء استوائي منعش ممزوج بجوز الهند الكريمي والأخشاب الناعمة — حيوي، ناعم، ومريح بامتياز. يفتتح بالنعناع والزنجبيل ولمسات خضراء مائية منعشة. ثم يأتي جوز الهند والتين ورشة ملح، ويمنحه خشب الصندل وفول التونكا نعومة تناسب أيام الصيف على البحر.",
       },
     },
   },
@@ -162,7 +162,7 @@ const products = [
     topNotes: ["Lavender"],
     heartNotes: ["Iris", "Ambrette (Musk Mallow)", "Pear"],
     baseNotes: ["Vetiver", "Virginia Cedar"],
-    description: "Soft, powdery iris wrapped in a smooth woody base — intimate, elegant, and quietly seductive.",
+    description: "Soft, powdery iris wrapped in a smooth woody base — intimate, elegant, and quietly seductive. Lavender opens it gently before iris and pear bring a smooth, powdery heart. Vetiver and Virginia cedar keep it dry and refined, best worn close on quiet evenings.",
     translations: {
       ar: {
         name: "نوار فيلفيت",
@@ -175,7 +175,7 @@ const products = [
         topNotes: ["الخزامى"],
         heartNotes: ["السوسن", "أمبريت (مسك الخبازى)", "الكمثرى"],
         baseNotes: ["نجيل الهند", "خشب الأرز الفرجيني"],
-        description: "سوسن ناعم وبودري مغلف بقاعدة خشبية ناعمة — حميمي، أنيق، وجذاب بهدوء.",
+        description: "سوسن ناعم وبودري مغلف بقاعدة خشبية ناعمة — حميمي، أنيق، وجذاب بهدوء. تفتتحه الخزامى برقة قبل أن يمنحه السوسن والكمثرى قلباً ناعماً بودرياً. ويبقيه نجيل الهند وخشب الأرز الفرجيني جافاً وراقياً، وهو الأجمل في الأمسيات الهادئة.",
       },
     },
   },
@@ -198,7 +198,7 @@ const products = [
     topNotes: ["Pink Pepper", "Juniper", "Violet"],
     heartNotes: ["Toffee", "Cinnamon", "Lavender", "Sage"],
     baseNotes: ["Vanilla", "Tonka Bean", "Amber", "Suede"],
-    description: "Warm, sweet, and addictive — a rich amber-vanilla composition with a bold, magnetic presence.",
+    description: "Warm, sweet, and addictive — a rich amber-vanilla composition with a bold, magnetic presence. Pink pepper and juniper give a quick spark before toffee and cinnamon take over. Vanilla, tonka bean, amber and suede come last, a natural choice for cold nights and dinner dates.",
     translations: {
       ar: {
         name: "عنبر راش",
@@ -211,7 +211,7 @@ const products = [
         topNotes: ["الفلفل الوردي", "العرعر", "البنفسج"],
         heartNotes: ["التوفي", "القرفة", "الخزامى", "المريمية"],
         baseNotes: ["الفانيليا", "فول التونكا", "العنبر", "الجلد المدبوغ"],
-        description: "دافئ، حلو، وآسر — تركيبة غنية من العنبر والفانيليا مع حضور جريء وجذاب.",
+        description: "دافئ، حلو، وآسر — تركيبة غنية من العنبر والفانيليا مع حضور جريء وجذاب. يشعل الفلفل الوردي والعرعر البداية قبل أن يتولى التوفي والقرفة المشهد. ثم تأتي الفانيليا وفول التونكا والعنبر والجلد المدبوغ، وهو اختيار طبيعي لليالي الباردة ومواعيد العشاء.",
       },
     },
   },
@@ -235,7 +235,7 @@ const products = [
     topNotes: ["Black Currant", "Pear"],
     heartNotes: ["Iris", "Jasmine", "Orange Blossom"],
     baseNotes: ["Praline", "Vanilla", "Patchouli", "Tonka Bean"],
-    description: "Sweet, feminine, gourmand-floral signature.",
+    description: "Sweet, feminine, gourmand-floral signature. Black currant and pear open it bright and juicy, leading into iris, jasmine and orange blossom. Praline, vanilla and patchouli give it a warm, sweet finish for dinners and celebrations.",
     translations: {
       ar: {
         name: "جولدن بلوم",
@@ -248,7 +248,7 @@ const products = [
         topNotes: ["الكشمش الأسود", "الكمثرى"],
         heartNotes: ["السوسن", "الياسمين", "زهر البرتقال"],
         baseNotes: ["حلوى اللوز", "الفانيليا", "الباتشولي", "فول التونكا"],
-        description: "توقيع أنثوي، حلو، وغورماند زهري.",
+        description: "توقيع أنثوي، حلو، وغورماند زهري. يفتتح الكشمش الأسود والكمثرى العطر بإشراقة فاكهية، ثم يأتي السوسن والياسمين وزهر البرتقال. وتمنحه حلوى البرالين والفانيليا والباتشولي ختاماً دافئاً حلواً للعشاء والمناسبات.",
       },
     },
   },
@@ -272,7 +272,7 @@ const products = [
     topNotes: ["Lavender", "Mandarin Orange", "Black Currant", "Petitgrain"],
     heartNotes: ["Jasmine", "Orange Blossom"],
     baseNotes: ["Madagascar Vanilla", "Musk", "Cedar", "Ambergris"],
-    description: "Floral aromatic profile with bright citrus and a smooth vanilla-amber dry-down.",
+    description: "Floral aromatic profile with bright citrus and a smooth vanilla-amber dry-down. Lavender, mandarin and black currant open it fresh and clean. Jasmine and orange blossom bloom in the middle, then Madagascar vanilla, musk and cedar leave a soft, warm trail from day to evening.",
     translations: {
       ar: {
         name: "لوميير",
@@ -285,7 +285,7 @@ const products = [
         topNotes: ["الخزامى", "اليوسفي", "الكشمش الأسود", "البيتيتغرين"],
         heartNotes: ["الياسمين", "زهر البرتقال"],
         baseNotes: ["فانيليا مدغشقر", "المسك", "خشب الأرز", "الآمبرغريس"],
-        description: "مزيج عطري زهري مع حمضيات مشرقة وقاعدة ناعمة من الفانيليا والعنبر.",
+        description: "مزيج عطري زهري مع حمضيات مشرقة وقاعدة ناعمة من الفانيليا والعنبر. تفتتحه الخزامى واليوسفي والكشمش الأسود بنقاء وانتعاش. ثم يتفتح الياسمين وزهر البرتقال، وتترك فانيليا مدغشقر والمسك وخشب الأرز أثراً ناعماً دافئاً من النهار إلى المساء.",
       },
     },
   },

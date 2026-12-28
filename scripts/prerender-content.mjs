@@ -165,7 +165,7 @@ function buildPages(locale, { schema, mappers, answers, seo, site, paths, copy }
       delete productSchema.sku
       for (const offer of productSchema.offers) delete offer.availability
       return {
-        html: `<h1>${esc(x.name)}</h1>${p(`${label.by(x.format)} ${x.emotionalStory}`)}${faqHtml(items)}<h2>${label.returns}</h2>${p(t('home.hiw.step3b'))}<p>${label.moreFrom} ${link(`/collections/${c.id}`, c.name)}</p>`,
+        html: `<h1>${esc(x.name)}</h1>${p(`${label.by(x.format)} ${x.vibeSentence} ${x.emotionalStory}`.trim())}${faqHtml(items)}<h2>${label.returns}</h2>${p(t('home.hiw.step3b'))}<p>${label.moreFrom} ${link(`/collections/${c.id}`, c.name)}</p>`,
         jsonLd: [
           schema.buildBreadcrumbSchema([
             { name: t('product.breadcrumb.home'), path: '/' },

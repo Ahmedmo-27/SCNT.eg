@@ -129,7 +129,6 @@ export function mapApiProductToSummary(p: ApiProduct, locale: Locale = 'en'): Pr
   // No regex lookbehind: Safari before 16.4 fails to parse the whole bundle.
   const parts = desc.replace(/([.!?])\s+/g, '$1\0').split('\0').filter(Boolean)
   const vibeSentence = parts[0] ?? (desc.length > 0 ? desc.slice(0, 140) : taglineFallback(pop, locale))
-  const lifestyleLine = parts[1] ?? vibeSentence
   const topNotes = ar?.topNotes?.length ? ar.topNotes : (p.topNotes ?? [])
   const heartNotes = ar?.heartNotes?.length ? ar.heartNotes : (p.heartNotes ?? [])
   const baseNotes = ar?.baseNotes?.length ? ar.baseNotes : (p.baseNotes ?? [])
@@ -182,9 +181,8 @@ export function mapApiProductToSummary(p: ApiProduct, locale: Locale = 'en'): Pr
     topNotes,
     heartNotes,
     baseNotes,
-    emotionalStory: desc || vibeSentence,
+    emotionalStory: parts.slice(1).join(' '),
     vibeSentence,
-    lifestyleLine,
     format: 'Eau de Parfum',
     volume,
     sizes,

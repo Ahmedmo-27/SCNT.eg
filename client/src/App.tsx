@@ -3,7 +3,6 @@ import { MotionConfig } from 'framer-motion'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { StarLoader } from './components/ui/StarLoader'
-import { BrandIntroTransition } from './components/transition/BrandIntroTransition'
 import { Seo } from './components/seo/Seo'
 import { buildOrganizationSchema, buildWebsiteSchema } from './seo/schema'
 import { ROUTE_SEO } from './seo/pages'
@@ -125,7 +124,6 @@ export default function App() {
         <VisitTracker />
         <RouteScrollLock />
         <RouteSeo />
-        <BrandIntroTransition />
         <PromotionalModal />
 
         <Suspense

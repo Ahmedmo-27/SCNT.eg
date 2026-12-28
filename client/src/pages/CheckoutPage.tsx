@@ -406,6 +406,7 @@ export function CheckoutPage() {
           <dd>{formatEgp(total, locale)}</dd>
         </div>
       </dl>
+      <p className="mt-4 text-xs text-scnt-text-muted">{t('product.deliveryTime')}</p>
     </aside>
   )
 
@@ -418,7 +419,9 @@ export function CheckoutPage() {
         {placedOrder ? (
           <div className="mt-10 rounded-2xl border border-scnt-border bg-scnt-bg-elevated/55 p-8">
             <h2 className="font-serif text-3xl text-scnt-text">{t('checkout.placed')}</h2>
-            <p className="mt-3 max-w-xl text-scnt-text-muted">{t('checkout.thanks')}</p>
+            <p className="mt-3 max-w-xl text-scnt-text-muted">
+              {t('checkout.thanks')} {t('product.deliveryTime')}
+            </p>
             <p className="mt-4 text-sm text-scnt-text">
               <span className="text-scnt-text-muted">{t('checkout.ref')} </span>
               <span className="font-mono font-semibold">{orderRef(placedOrder.id)}</span>
@@ -662,6 +665,9 @@ export function CheckoutPage() {
                 </label>
               </div>
 
+              {/* On phones the summary sits above the button, so the total is seen before ordering. */}
+              <div className="mt-8 lg:hidden">{orderSummaryAside}</div>
+
               {error ? (
                 <p className="mt-4 text-sm text-red-700" role="alert">
                   {error}
@@ -681,7 +687,7 @@ export function CheckoutPage() {
               </div>
             </form>
 
-            {orderSummaryAside}
+            <div className="hidden lg:block">{orderSummaryAside}</div>
           </div>
         )}
       </div>

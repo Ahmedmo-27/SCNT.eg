@@ -39,11 +39,6 @@ export const enSite: Record<string, string> = {
   'header.contactUs': 'Contact us',
   'header.language': 'Language',
 
-  'transition.badge': 'House of SCNT',
-  'transition.tagline': 'Not just a scent. An identity.',
-  'transition.skip': 'Skip',
-  'transition.enter': 'Enter House',
-
   'footer.blurb':
     'Perfumes from Cairo, inspired by scents you already love. Two free 3ml testers in every package, so you can be sure.',
   'footer.shop': 'Shop',
@@ -54,7 +49,7 @@ export const enSite: Record<string, string> = {
   'hero.title1': 'Not just a scent.',
   'hero.title2': 'An identity.',
   'hero.body': 'Perfumes inspired by scents you already love. Try yours first, and be sure before you open the bottle.',
-  'hero.offer': 'Two free 3ml testers in every package',
+  'hero.offer': 'Cash on delivery\u00a0· Two free 3ml testers\u00a0· 14-day returns on sealed bottles',
   'hero.imageAlt': 'Amber Rush and Deep Horizon perfume bottles by SCNT.eg on sunlit stone',
   'hero.explore': 'Explore collections',
   'hero.findLink': 'Find your SCNT',
@@ -178,6 +173,7 @@ export const enSite: Record<string, string> = {
   'product.testerLine':
     'Every package includes two free 3ml testers, one of them this scent. Try it first: sealed bottles can be returned within 14 days of delivery.',
   'product.deliveryLine': 'Delivery is {{fee}}, or free in Cairo from {{min}}.',
+  'product.deliveryTime': 'Arrives in 1–3 working days in Cairo and Giza, 3–5 elsewhere in Egypt.',
   'product.addedToast': 'Added — yours to wear',
   'product.viewCart': 'View cart',
   'product.savedWishlist': 'Saved to wishlist',
@@ -188,7 +184,6 @@ export const enSite: Record<string, string> = {
   'product.inspiredByNote': 'Inspired by {{fragrance}}. Made by SCNT.eg, which is not affiliated with the original brand.',
   'product.faq.inspiredQuestion': 'What fragrance is {{name}} inspired by?',
   'product.faq.inspiredAnswer': '{{name}} is inspired by {{fragrance}}. It is made by SCNT.eg, which is not affiliated with the original brand. Every package includes a free 3ml tester of {{name}}, so you can try it before opening the bottle.',
-  'product.livesLike': 'Lives like this:',
   'product.formatEdp': 'Eau de Parfum',
   'product.size': 'Bottle size',
   'product.fromPrice': 'From {{price}}',
@@ -263,7 +258,7 @@ export const enSite: Record<string, string> = {
   'checkout.thanks':
     'Thank you for your order. Our team will contact you soon to confirm delivery details.',
   'checkout.ref': 'Reference',
-  'checkout.charged': 'Total charged',
+  'checkout.charged': 'To pay on delivery',
   'checkout.freeShip': 'Free',
   'checkout.incShip': '(includes shipping)',
   'checkout.viewOrders': 'View your orders',
@@ -514,7 +509,7 @@ export const enSite: Record<string, string> = {
     'Start with our Find your SCNT flow for a guided match, or explore collections by mood and character. Notes listed on each product page describe how a scent opens and dries down — useful if you already know ingredients you love.',
   'faq.q3': 'Do you ship across Egypt?',
   'faq.a3':
-    'Yes. Delivery is a flat EGP 80 anywhere in Egypt, and free in Cairo on orders of EGP 1,500 or more. You pay cash on delivery. Delivery times may vary by city. You will receive tracking or dispatch details with your order confirmation when available.',
+    'Yes. Delivery is a flat EGP 80 anywhere in Egypt, and free in Cairo on orders of EGP 1,500 or more. You pay cash on delivery. Orders arrive in 1–3 working days in Cairo and Giza, and 3–5 working days in other governorates. You will receive tracking or dispatch details with your order confirmation when available.',
   'faq.q4': 'What is your returns or exchange policy?',
   'faq.a4':
     'Each full bottle package ships with a thank you card and 2 complimentary decants — including one matching your purchased scent so you can wear and test it first. Returns are only accepted when the full bottle is still sealed and unopened — once the main bottle is opened, it cannot be returned. Use the matching decant to decide before breaking the seal. Both decants and the thank you card are yours to keep. Eligible unopened bottles may be returned within 14 days of delivery (postmark deadline), with full refund of the purchase price and return shipping covered for accepted returns. Defective or incorrect shipments are handled separately — contact us with your order details.',

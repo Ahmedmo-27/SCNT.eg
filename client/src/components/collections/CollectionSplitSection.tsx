@@ -10,6 +10,8 @@ type Props = {
   ctaTo?: string
   accent?: string
   imageSrc?: string
+  /** Replaces `imageSrc` on phones, where the copy covers the image. Use one without words in it. */
+  mobileImageSrc?: string
   productImageSrc?: string
   imageAlt?: string
   /** When true, flips image/text sides on large screens. */
@@ -25,6 +27,7 @@ export function CollectionSplitSection({
   ctaTo,
   accent,
   imageSrc,
+  mobileImageSrc,
   productImageSrc,
   imageAlt = '',
   flip = false,
@@ -76,6 +79,9 @@ export function CollectionSplitSection({
                 <div className="relative h-full w-full overflow-hidden md:overflow-visible">
                   {imageSrc ? (
                     <picture>
+                      {mobileImageSrc ? (
+                        <source media="(max-width: 767px)" srcSet={webpSrc(mobileImageSrc) ?? mobileImageSrc} />
+                      ) : null}
                       <source srcSet={webpSrc(imageSrc)} type="image/webp" />
                       <img
                         src={imageSrc}

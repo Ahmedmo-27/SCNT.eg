@@ -6,7 +6,7 @@ const publicDir = fileURLToPath(new URL('../client/public/', import.meta.url))
 const pngs = ['Products', 'collections/covers'].flatMap((dir) =>
   readdirSync(publicDir + dir).filter((f) => f.endsWith('.png')).map((f) => `${dir}/${f}`),
 )
-pngs.push('Hero Section Image.png', 'Brand Heritage.png')
+pngs.push('Hero Section Image.png', 'brand-heritage.png')
 
 const missing = pngs.filter((f) => !existsSync(publicDir + f.replace(/\.png$/, '.webp')))
 if (missing.length) {
