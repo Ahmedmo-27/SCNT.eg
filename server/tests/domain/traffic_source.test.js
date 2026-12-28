@@ -1,5 +1,6 @@
 const testClient = require("../helpers/testClient");
 const { getAdminAuth } = require("../helpers/authHelper");
+const Cart = require("../../src/models/Cart");
 const Order = require("../../src/models/Order");
 const Visit = require("../../src/models/Visit");
 
@@ -28,12 +29,17 @@ describe("Traffic source reports", () => {
     await visit("both", "/?utm_content=link_in_bio&fbclid=y");
     await visit("both", adLink("a1"));
     await visit("bio", "/?utm_source=ig&utm_medium=social&utm_content=link_in_bio");
-    await visit("direct", "/");
+    await visit("direct", "/", { ip: "172.64.0.1" });
+    // Local development: must not show up in any report, nor its order.
+    await visit("dev", adLink("a1"), { ip: "::1" });
+    await visit("dev", "/order-confirmation/1", { stage: "order_placed", action: "order_placed", ip: null });
+    await visit("dev-lan", "/", { ip: "::ffff:192.168.1.5" });
     const order = (visitorId, total, status) => ({ visitorId, total, status, createdAt: new Date() });
     await Order.collection.insertMany([
       order("buyer", 750, "PENDING"),
       order("looker", 999, "CANCELLED"),
       order("direct", 500, "PENDING"),
+      order("dev", 300, "PENDING"),
     ]);
   });
   afterAll(() => Promise.all([Visit.deleteMany({}), Order.deleteMany({})]));
@@ -55,6 +61,31 @@ describe("Traffic source reports", () => {
       source: "ig", campaign: "c1", ad, visitors, carts, orders, revenue,
     });
     expect(await report("ads", "range=today")).toEqual([row("a1", 2, 0, 0, 0), row("a2", 1, 1, 1, 750)]);
+  });
+
+  it("leaves local development out of the visit totals and the live stream", async () => {
+    expect(await report("overview", "range=today")).toMatchObject({ uniqueVisitors: 5, todayUniqueVisitors: 5, activeNow: 5 });
+    const { items } = await report("realtime", "limit=100");
+    expect(items).toHaveLength(8);
+    expect(items.some((v) => v.visitorId.startsWith("dev"))).toBe(false);
+  });
+
+  it("leaves local development out of the active carts", async () => {
+    const oid = () => new Order()._id;
+    const cart = (extra) => ({ items: [{ product: oid(), size: "100ml", quantity: 1 }], lastActiveAt: new Date(), ...extra });
+    await visit("dev", "/", { ip: "127.0.0.1", sessionId: "anonymous_session" });
+    await Cart.deleteMany({});
+    await Cart.collection.insertMany([
+      cart({ visitorId: "direct", promoCode: "GUEST" }),
+      cart({ user: oid(), sessionId: "s-looker", promoCode: "MEMBER" }),
+      cart({ user: oid(), sessionId: "anonymous_session", promoCode: "NOSTORAGE" }),
+      cart({ visitorId: "dev", promoCode: "DEVGUEST" }),
+      cart({ user: oid(), sessionId: "s-dev", promoCode: "DEVMEMBER" }),
+    ]);
+    const { carts, pagination } = await report("carts", "");
+    await Cart.deleteMany({});
+    expect(carts.map((c) => c.promoCode).sort()).toEqual(["GUEST", "MEMBER", "NOSTORAGE"]);
+    expect(pagination.total).toBe(3);
   });
 
   it("counts a page once however it was linked", async () => {

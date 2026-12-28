@@ -19,11 +19,22 @@ const {
   calculateDiscount,
 } = require("../utils/promoHelper");
 
+/** Loopback and private network addresses, also when written as IPv6 (::ffff:127.0.0.1). */
+const LOCAL_IP = /^(::1$|(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.))/i;
+
 /**
- * Helper to build common date & admin filters
+ * Leaves out local development. Goes by visitor because the visit the server adds for an order has no IP.
+ * shortcut: reads every kept visit's IP, store a local flag on each visit when that gets slow.
  */
-function buildFilter(query = {}) {
-  const filter = {};
+const excludeLocal = async () => ({
+  $nor: [{ visitorId: { $in: await Visit.distinct("visitorId", { ip: LOCAL_IP }) } }],
+});
+
+/**
+ * Helper to build common date, admin & local development filters
+ */
+async function buildFilter(query = {}) {
+  const filter = await excludeLocal();
   const excludeAdmin = query.excludeAdmin !== "false";
   const excludeBots = query.excludeBots !== "false";
 
@@ -148,7 +159,7 @@ const trackVisit = asyncHandler(async (req, res) => {
  * Admin: Get overview KPI metrics
  */
 const getAnalyticsOverview = asyncHandler(async (req, res) => {
-  const { filter, startDate, now } = buildFilter(req.query);
+  const { filter, startDate, now } = await buildFilter(req.query);
 
   const fifteenMinutesAgo = new Date(now.getTime() - 15 * 60 * 1000);
   const todayStart = new Date(now);
@@ -160,6 +171,7 @@ const getAnalyticsOverview = asyncHandler(async (req, res) => {
   const baseFilter = {
     isAdmin: filter.isAdmin,
     isBot: filter.isBot,
+    $nor: filter.$nor,
   };
 
   // Run aggregations in parallel
@@ -263,7 +275,7 @@ const getAnalyticsOverview = asyncHandler(async (req, res) => {
  * Admin: Get time series trend data for chart
  */
 const getAnalyticsTrend = asyncHandler(async (req, res) => {
-  const { filter, range } = buildFilter(req.query);
+  const { filter, range } = await buildFilter(req.query);
 
   const isHourly = range === "today" || range === "24h";
 
@@ -321,7 +333,7 @@ const getAnalyticsTrend = asyncHandler(async (req, res) => {
  * Admin: Top visited pages
  */
 const getTopPages = asyncHandler(async (req, res) => {
-  const { filter } = buildFilter(req.query);
+  const { filter } = await buildFilter(req.query);
 
   const pages = await Visit.aggregate([
     { $match: filter },
@@ -355,7 +367,7 @@ const getTopPages = asyncHandler(async (req, res) => {
  * Admin: Top Referrers & Traffic Sources
  */
 const getTopReferrers = asyncHandler(async (req, res) => {
-  const { filter } = buildFilter(req.query);
+  const { filter } = await buildFilter(req.query);
 
   const referrers = await Visit.aggregate([
     { $match: filter },
@@ -384,7 +396,7 @@ const getTopReferrers = asyncHandler(async (req, res) => {
  * Admin: Device, Browser, and OS breakdown
  */
 const getDeviceBreakdown = asyncHandler(async (req, res) => {
-  const { filter } = buildFilter(req.query);
+  const { filter } = await buildFilter(req.query);
 
   const [devices, browsers, osList] = await Promise.all([
     Visit.aggregate([
@@ -420,7 +432,7 @@ const getDeviceBreakdown = asyncHandler(async (req, res) => {
  */
 const getRealtimeVisits = asyncHandler(async (req, res) => {
   const excludeAdmin = req.query.excludeAdmin !== "false";
-  const filter = {};
+  const filter = await excludeLocal();
   if (excludeAdmin) filter.isAdmin = { $ne: true };
 
   const page = Math.max(1, Number(req.query.page || 1));
@@ -454,9 +466,9 @@ const getRealtimeVisits = asyncHandler(async (req, res) => {
  * Admin: Get e-commerce buying funnel conversion metrics
  */
 const getFunnelMetrics = asyncHandler(async (req, res) => {
-  const { filter, startDate } = buildFilter(req.query);
+  const { filter, startDate } = await buildFilter(req.query);
   await applySource(filter, req.query.source);
-  const orderFilter = { createdAt: { $gte: startDate }, status: { $ne: "CANCELLED" } };
+  const orderFilter = { createdAt: { $gte: startDate }, status: { $ne: "CANCELLED" }, $nor: filter.$nor };
   if (filter.visitorId) orderFilter.visitorId = filter.visitorId;
 
   const [
@@ -586,10 +598,10 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
  * Admin: Visitors, carts, orders and revenue for each paid ad. A visitor belongs to the last ad they clicked.
  */
 const getAdPerformance = asyncHandler(async (req, res) => {
-  const { filter, startDate } = buildFilter(req.query);
+  const { filter, startDate } = await buildFilter(req.query);
 
   const clicks = await Visit.aggregate([
-    { $match: { path: PAID_PATH } },
+    { $match: { path: PAID_PATH, $nor: filter.$nor } },
     { $sort: { createdAt: 1 } },
     { $group: { _id: "$visitorId", path: { $last: "$path" } } },
   ]);
@@ -642,7 +654,7 @@ const JOURNEY_PHASES = [
  * Admin: Get customer sessions and buying phase progress
  */
 const getCustomerJourneys = asyncHandler(async (req, res) => {
-  const { filter } = buildFilter(req.query);
+  const { filter } = await buildFilter(req.query);
   await applySource(filter, req.query.source);
 
   const page = Math.max(1, Number(req.query.page || 1));
@@ -842,7 +854,13 @@ const getActiveCarts = asyncHandler(async (req, res) => {
   const page = Math.max(1, Number(req.query.page || 1));
   const limit = Math.min(100, Math.max(1, Number(req.query.limit || 25)));
 
+  // A customer's cart has no visitor id, so it goes by the session that last changed it.
+  // Browsers that block storage all share "anonymous_session".
+  const localSessions = await Visit.distinct("sessionId", { ip: LOCAL_IP, sessionId: { $ne: "anonymous_session" } });
+  const { $nor } = await excludeLocal();
+
   const result = await cartRepository.findAllCartsWithItems({
+    exclude: [...$nor, { sessionId: { $in: localSessions } }],
     status,
     type,
     search,

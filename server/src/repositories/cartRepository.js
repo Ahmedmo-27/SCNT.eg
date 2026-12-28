@@ -221,8 +221,10 @@ const findAllCartsWithItems = async ({
   search = "",
   page = 1,
   limit = 25,
+  exclude, // conditions for carts to leave out
 } = {}) => {
   const filter = { "items.0": { $exists: true } };
+  if (exclude) filter.$nor = exclude;
 
   // Two hours threshold for cart abandonment
   const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
