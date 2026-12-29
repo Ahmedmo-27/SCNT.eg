@@ -12,7 +12,8 @@ import {
 } from '../../services/promotionsApi'
 import { getOrCreateVisitorId } from '../../lib/visitorStorage'
 
-const MODAL_TRIGGER_DELAY_MS = 2500
+const FIRST_PAGE_DELAY_MS = 30_000
+const NEXT_PAGE_DELAY_MS = 2500
 const DISMISS_TTL_MS = 24 * 60 * 60 * 1000 // 24 hours
 
 export type PromotionalModalProps = {
@@ -36,15 +37,12 @@ function stripPercentage(text?: string): string {
 type ThemeClasses = {
   container: string
   glow?: { background: string }
-  closeButton: string
   starClass: string
   badgeClass: string
   titleClass: string
   subtitleClass: string
-  teaserBox: string
   teaserText: string
   descClass: string
-  inputLabel: string
   input: string
   submitButton: string
   dismissLink: string
@@ -65,16 +63,12 @@ type ThemeClasses = {
 const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
   scnt_signature: {
     container: 'bg-scnt-bg text-scnt-text border-scnt-border shadow-2xl',
-    closeButton:
-      'border-scnt-border/60 text-scnt-text-muted hover:text-scnt-text hover:bg-scnt-bg-elevated',
     starClass: 'text-scnt-text-muted',
     badgeClass: 'text-scnt-text-muted',
     titleClass: 'text-scnt-text',
     subtitleClass: 'text-scnt-text-muted',
-    teaserBox: 'border-scnt-border/80 bg-scnt-bg-elevated/70 shadow-sm',
     teaserText: 'text-scnt-text',
     descClass: 'text-scnt-text-muted',
-    inputLabel: 'text-scnt-text',
     input:
       'border-scnt-border bg-scnt-bg-elevated text-scnt-text placeholder:text-scnt-text-muted/60 focus:border-scnt-text focus:ring-scnt-text',
     submitButton:
@@ -101,20 +95,17 @@ const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
     glow: {
       background: 'radial-gradient(circle, rgba(212,175,55,0.2) 0%, transparent 70%)',
     },
-    closeButton: 'border-white/10 text-white/60 hover:text-white hover:bg-white/10',
     starClass: 'text-[#d4af37]',
     badgeClass: 'text-[#d4af37]',
     titleClass: 'text-white',
     subtitleClass: 'text-zinc-300',
-    teaserBox: 'border-[#b59a57]/40 bg-[#1a1815] shadow-inner',
     teaserText: 'text-[#f5dfa0]',
     descClass: 'text-zinc-400',
-    inputLabel: 'text-zinc-300',
     input:
       'border-white/20 bg-[#171512] text-white placeholder-zinc-500 focus:border-[#d4af37] focus:ring-[#d4af37]',
     submitButton:
       'bg-gradient-to-r from-[#b59a57] via-[#d4af37] to-[#b59a57] text-[#0f0e0c] font-bold shadow-lg shadow-[#b59a57]/20 hover:brightness-110',
-    dismissLink: 'text-zinc-500 hover:text-zinc-400',
+    dismissLink: 'text-zinc-300 hover:text-white',
     successCard: 'border-[#b59a57]/30 bg-[#181613]',
     successTitle: 'text-[#f5dfa0]',
     successDesc: 'text-zinc-400',
@@ -136,21 +127,17 @@ const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
     glow: {
       background: 'radial-gradient(circle, rgba(184,155,94,0.18) 0%, transparent 70%)',
     },
-    closeButton:
-      'border-[#b89b5e]/30 text-[#8c6d32] hover:text-[#2c2419] hover:bg-[#f4ede1]',
     starClass: 'text-[#b89b5e]',
     badgeClass: 'text-[#8c6d32]',
     titleClass: 'text-[#241e15]',
     subtitleClass: 'text-[#6e5d47]',
-    teaserBox: 'border-[#b89b5e]/35 bg-[#f4ede1] shadow-sm',
     teaserText: 'text-[#7d5e23]',
     descClass: 'text-[#7d6f5c]',
-    inputLabel: 'text-[#2c2419]',
     input:
       'border-[#b89b5e]/35 bg-white text-[#2c2419] placeholder-[#a69986] focus:border-[#8c6d32] focus:ring-[#8c6d32]',
     submitButton:
       'bg-gradient-to-r from-[#8c6d32] to-[#b89b5e] text-[#fcf9f2] font-semibold hover:brightness-105 shadow-md shadow-[#b89b5e]/25',
-    dismissLink: 'text-[#8c7b66] hover:text-[#2c2419]',
+    dismissLink: 'text-[#6e5d47] hover:text-[#2c2419]',
     successCard: 'border-[#b89b5e]/30 bg-[#f4ede1]',
     successTitle: 'text-[#241e15]',
     successDesc: 'text-[#6e5d47]',
@@ -172,20 +159,17 @@ const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
     glow: {
       background: 'radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%)',
     },
-    closeButton: 'border-white/10 text-zinc-400 hover:text-white hover:bg-white/10',
     starClass: 'text-zinc-400',
     badgeClass: 'text-zinc-400',
     titleClass: 'text-white',
     subtitleClass: 'text-zinc-300',
-    teaserBox: 'border-white/15 bg-[#212328] shadow-inner',
     teaserText: 'text-[#e8eaed]',
     descClass: 'text-zinc-400',
-    inputLabel: 'text-zinc-200',
     input:
       'border-white/15 bg-[#1b1c20] text-white placeholder-zinc-500 focus:border-white focus:ring-white',
     submitButton:
       'bg-white text-[#16171a] hover:bg-zinc-200 font-bold shadow-lg',
-    dismissLink: 'text-zinc-500 hover:text-zinc-300',
+    dismissLink: 'text-zinc-300 hover:text-white',
     successCard: 'border-white/10 bg-[#212328]',
     successTitle: 'text-white',
     successDesc: 'text-zinc-400',
@@ -205,10 +189,12 @@ export function PromotionalModal({
   previewCampaign,
   onClosePreview,
 }: PromotionalModalProps = {}) {
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const location = useLocation()
   const navigate = useNavigate()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const [landing] = useState(() => ({ path: location.pathname, at: Date.now() }))
+  const sawSecondPage = useRef(false)
 
   const [campaign, setCampaign] = useState<ActivePromotion | null>(previewCampaign || null)
   const [isOpen, setIsOpen] = useState<boolean>(Boolean(previewCampaign))
@@ -231,11 +217,14 @@ export function PromotionalModal({
       return
     }
 
-    // Suppress modal on admin, checkout, email verification or password reset screens
+    if (location.pathname !== landing.path) sawSecondPage.current = true
+
+    // Suppress modal on admin, checkout, scent quiz, email verification or password reset screens
     const currentPath = location.pathname.toLowerCase()
     if (
       currentPath.startsWith('/admin') ||
       currentPath.startsWith('/checkout') ||
+      currentPath.startsWith('/find-your-scnt') ||
       currentPath.startsWith('/verify-email') ||
       currentPath.startsWith('/forgot-password') ||
       currentPath.startsWith('/reset-password')
@@ -264,13 +253,16 @@ export function PromotionalModal({
           if (elapsed < DISMISS_TTL_MS) return
         }
 
-        // Let the shopper see the page before the modal opens
+        // Let the shopper look around first: open on their second page, or after 30s on the site
+        const delay = sawSecondPage.current
+          ? NEXT_PAGE_DELAY_MS
+          : Math.max(NEXT_PAGE_DELAY_MS, landing.at + FIRST_PAGE_DELAY_MS - Date.now())
         delayTimer = window.setTimeout(() => {
           if (isMounted) {
             setCampaign(active)
             setIsOpen(true)
           }
-        }, MODAL_TRIGGER_DELAY_MS)
+        }, delay)
       } catch (err) {
         console.error('Failed to resolve active promotional campaign:', err)
       }
@@ -282,7 +274,7 @@ export function PromotionalModal({
       isMounted = false
       if (delayTimer) window.clearTimeout(delayTimer)
     }
-  }, [location.pathname, isPreview, previewCampaign])
+  }, [location.pathname, landing, isPreview, previewCampaign])
 
   // Native dialog open/close synchronization for accessibility
   useEffect(() => {
@@ -463,7 +455,7 @@ export function PromotionalModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 6 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className={`relative w-[92vw] max-w-lg overflow-hidden rounded-3xl border p-6 sm:p-9 shadow-2xl transition-colors duration-300 ${themeClasses.container}`}
+          className={`relative flex max-h-[96%] w-[86vw] max-w-md flex-col sm:max-w-3xl lg:max-w-4xl overflow-hidden rounded-3xl border shadow-2xl transition-colors duration-300 ${themeClasses.container}`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Decorative ambient glow if theme specifies one */}
@@ -480,11 +472,21 @@ export function PromotionalModal({
             type="button"
             onClick={handleDismiss}
             aria-label={isAr ? 'إغلاق النافذة' : 'Close promotional offer'}
-            className={`absolute top-4 end-4 sm:top-5 sm:end-5 flex h-8 w-8 items-center justify-center rounded-full border transition-colors cursor-pointer ${themeClasses.closeButton}`}
+            className="absolute end-3 top-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-scnt-text shadow-[0_4px_16px_rgba(0,0,0,0.35)] transition-transform hover:scale-105"
           >
-            <CloseIcon size={14} />
+            <CloseIcon size={20} />
           </button>
 
+          {/* Only the content scrolls, so the close button stays visible on short screens */}
+          <div className="min-h-0 overflow-y-auto sm:grid sm:grid-cols-2">
+          <div className={`relative sm:h-auto ${claimedCode ? 'h-28' : 'h-60'}`}>
+            <img
+              src="/hero-artwork.webp"
+              alt={t('hero.imageAlt')}
+              className="absolute inset-0 h-full w-full object-cover object-[50%_60%] mask-b-from-80% sm:object-[54%_45%] sm:mask-b-from-100%"
+            />
+          </div>
+          <div className="relative -mt-2 px-6 pb-1 sm:mt-0 sm:px-9 sm:py-12">
           {/* Preview Badge if admin preview */}
           {isPreview ? (
             <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-current/20 bg-current/5 px-3 py-1 text-[10px] font-semibold opacity-80">
@@ -494,8 +496,8 @@ export function PromotionalModal({
           ) : null}
 
           {/* Header & Badging */}
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center justify-center gap-2">
+          <div className="text-center space-y-1 sm:space-y-3">
+            <div className="hidden items-center justify-center gap-2 sm:inline-flex">
               <EightPointStar size={11} className={themeClasses.starClass} />
               <span
                 className={`text-[11px] font-sans font-medium uppercase tracking-[0.25em] ${themeClasses.badgeClass}`}
@@ -507,7 +509,7 @@ export function PromotionalModal({
 
             <h2
               id="promo-modal-title"
-              className={`font-serif text-2xl sm:text-3xl font-normal leading-tight tracking-wide ${themeClasses.titleClass}`}
+              className={`font-serif text-3xl sm:text-4xl font-medium leading-tight ${themeClasses.titleClass}`}
             >
               {titleText}
             </h2>
@@ -522,23 +524,15 @@ export function PromotionalModal({
 
             {/* Teaser Box (Mystery Privilege - No Percentage Leaked) */}
             {!claimedCode ? (
-              <div className="py-1">
-                <div
-                  className={`inline-block rounded-2xl border px-5 py-2.5 sm:px-6 sm:py-3 transition-colors ${themeClasses.teaserBox}`}
-                >
-                  <span
-                    className={`font-serif text-sm sm:text-base font-medium tracking-[0.15em] uppercase ${themeClasses.teaserText}`}
-                  >
-                    {teaserHighlight}
-                  </span>
-                </div>
-              </div>
+              <p className={`hidden font-serif text-lg font-medium leading-snug sm:block ${themeClasses.teaserText}`}>
+                {teaserHighlight}
+              </p>
             ) : null}
 
             {descText && !claimedCode ? (
               <p
                 id="promo-modal-desc"
-                className={`text-xs leading-relaxed max-w-sm mx-auto ${themeClasses.descClass}`}
+                className={`hidden text-xs leading-relaxed max-w-sm mx-auto sm:block ${themeClasses.descClass}`}
               >
                 {descText}
               </p>
@@ -547,12 +541,9 @@ export function PromotionalModal({
 
           {/* Form vs Claimed State */}
           {!claimedCode ? (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-3 space-y-2 sm:mt-5 sm:space-y-3">
               <div className="space-y-1.5 text-start">
-                <label
-                  htmlFor="promo-email-input"
-                  className={`block text-xs font-medium ${themeClasses.inputLabel}`}
-                >
+                <label htmlFor="promo-email-input" className="sr-only">
                   {isAr ? 'البريد الإلكتروني' : 'Email Address'}
                 </label>
                 <input
@@ -591,14 +582,15 @@ export function PromotionalModal({
                 )}
               </button>
 
-              <div className="text-center pt-1">
+              <div className="text-center sm:pt-1">
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className={`text-[11px] underline underline-offset-4 transition-colors cursor-pointer ${themeClasses.dismissLink}`}
+                  className={`min-h-11 px-3 text-sm underline underline-offset-4 transition-colors cursor-pointer ${themeClasses.dismissLink}`}
                 >
-                  {isAr ? 'لا شكراً، أفضل المتابعة بالسعر الكامل' : 'No thanks, I will pay full price'}
+                  {isAr ? 'لا شكراً، سأكمل التصفح' : 'No thanks, keep browsing'}
                 </button>
+                <p className={`mt-1 hidden text-xs leading-relaxed sm:block ${themeClasses.descClass}`}>{t('hero.offer')}</p>
               </div>
             </form>
           ) : (
@@ -628,9 +620,9 @@ export function PromotionalModal({
 
               {/* Promo Code Voucher Box */}
               <div
-                className={`relative rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 ${themeClasses.voucherBox}`}
+                className={`relative rounded-2xl p-4 sm:p-5 flex flex-col items-center gap-3 ${themeClasses.voucherBox}`}
               >
-                <div className="text-center sm:text-start">
+                <div className="text-center">
                   <span
                     className={`text-[10px] uppercase tracking-wider font-medium ${themeClasses.voucherLabel}`}
                   >
@@ -667,11 +659,11 @@ export function PromotionalModal({
                 </button>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <div className="flex flex-col gap-2 pt-2">
                 <button
                   type="button"
                   onClick={handleShopNow}
-                  className={`flex-1 rounded-full py-3.5 px-6 text-xs sm:text-sm font-medium tracking-wider uppercase transition-colors cursor-pointer ${themeClasses.shopButton}`}
+                  className={`rounded-full py-3.5 px-6 text-xs sm:text-sm font-medium tracking-wider uppercase transition-colors cursor-pointer ${themeClasses.shopButton}`}
                 >
                   {isAr ? 'تسوق المجموعات الآن' : 'Explore Collections & Shop'}
                 </button>
@@ -685,6 +677,8 @@ export function PromotionalModal({
               </div>
             </div>
           )}
+          </div>
+          </div>
         </motion.div>
       </dialog>
     </AnimatePresence>
