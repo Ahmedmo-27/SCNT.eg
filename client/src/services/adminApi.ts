@@ -62,6 +62,8 @@ export type AdminOrder = {
   promoCode?: string
   reward?: string
   giftScents?: { product: string; name: string }[]
+  referredBy?: { _id: string; full_name?: string } | null
+  referralPoints?: number
   isGuest?: boolean
   visitorId?: string
   customerEmail?: string

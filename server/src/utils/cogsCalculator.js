@@ -358,13 +358,12 @@ function getItemUnitCogs(item, productMap, defaultSizeCogs) {
 }
 
 /**
- * Cost of the free decants in a loyalty gift: liquid and vial only, they ship without a decant card
+ * Cost of the free decants in a loyalty or referral gift: each ships on its own discovery card
  */
 function getGiftCogs(order, productMap, defaultSizeCogs) {
   const cost = (order.giftScents || []).reduce((sum, gift) => {
     const entry = productMap.get(String(gift.product)) || defaultSizeCogs;
-    const decant = entry._breakdowns.decant3ml;
-    return sum + decant.liquidCost + decant.vialCost;
+    return sum + entry._breakdowns.decant3ml.totalCogs;
   }, 0);
   return Number(cost.toFixed(2));
 }

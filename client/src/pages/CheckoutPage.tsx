@@ -5,8 +5,10 @@ import { Layout } from '../components/layout/Layout'
 import { Button } from '../components/ui/Button'
 import { EightPointStar } from '../components/ui/EightPointStar'
 import { EGYPT_GOVERNORATES, getCitiesForGovernorate, locationOptions } from '../data/egyptLocations'
+import { DISCOVERY_SET } from '../lib/circle'
 import { trackSale } from '../lib/marketing'
 import { isEgyptMobile } from '../lib/phone'
+import { clearStoredReferral } from '../lib/referral'
 import { shippingFee } from '../lib/shipping'
 import { getStoredAuthToken } from '../lib/authStorage'
 import { fetchProfile, type AuthUser } from '../services/authApi'
@@ -14,6 +16,7 @@ import { fetchServerCart, replaceServerCart, updateCartContact } from '../servic
 import { createOrder } from '../services/ordersApi'
 import { CircleNudge } from '../components/loyalty/CircleNudge'
 import { DiscoveryCard } from '../components/loyalty/DiscoveryCard'
+import { ReferralField } from '../components/loyalty/ReferralField'
 import { RewardPicker } from '../components/loyalty/RewardPicker'
 import { perfumeTint } from '../data/collectionThemes'
 import { fetchLoyalty, rewardValue, type LoyaltyReward, type LoyaltySummary } from '../services/loyaltyApi'
@@ -112,6 +115,7 @@ export function CheckoutPage() {
   const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null)
   const [rewardId, setRewardId] = useState('')
   const [picks, setPicks] = useState<string[]>([])
+  const [referral, setReferral] = useState('')
   const { products } = useCatalog()
 
   const authed = Boolean(getStoredAuthToken())
@@ -230,12 +234,18 @@ export function CheckoutPage() {
     }
     return Math.min(subtotal, Math.max(0, promo.discountValue))
   }, [promo, subtotal, summary])
-  const shipping = items.length > 0 ? shippingFee(subtotal, form.governorate) : 0
+  const deliveryFee = items.length > 0 ? shippingFee(subtotal, form.governorate) : 0
   const affordableRewards = loyalty?.rewards.filter((r) => loyalty.balance >= r.points) ?? []
   const formatCount = (n: number) => n.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-EG')
-  const isUsable = (r: LoyaltyReward) => !r.size || rewardValue(r, items) > 0
+  const isUsable = (r: LoyaltyReward) =>
+    r.freeShipping ? deliveryFee > 0 : !r.size || rewardValue(r, items) > 0
   const selectedReward = promo ? undefined : affordableRewards.find((r) => r.id === rewardId && isUsable(r))
-  const picksNeeded = selectedReward?.picks ?? 0
+  const shipping = selectedReward?.freeShipping ? 0 : deliveryFee
+  // Referral gifts are for first orders, so members who already have points never see the field.
+  const mayUseReferral = !loyalty || loyalty.balance + loyalty.pending + loyalty.redeemed === 0
+  const referralBlocked = Boolean(promo || selectedReward)
+  const activeReferral = mayUseReferral && !referralBlocked ? referral : ''
+  const picksNeeded = selectedReward?.picks ?? (activeReferral ? DISCOVERY_SET.picks : 0)
   const rewardDiscount = selectedReward ? rewardValue(selectedReward, items) : 0
   const discount = promoDiscount + rewardDiscount
   const total = Math.max(0, subtotal + shipping - discount)
@@ -277,7 +287,7 @@ export function CheckoutPage() {
     }
 
     if (picksNeeded > 0 && picks.length !== picksNeeded) {
-      setError(t('circle.pickErr', { n: formatCount(picksNeeded) }))
+      setError(t(activeReferral ? 'referral.pickErr' : 'circle.pickErr', { n: formatCount(picksNeeded) }))
       return
     }
 
@@ -326,10 +336,12 @@ export function CheckoutPage() {
         form.email.trim() || undefined,
         selectedReward?.id,
         picksNeeded > 0 ? picks : undefined,
+        activeReferral || undefined,
       )
 
       trackSale('purchase', items, { value: order.total, orderId: String(order._id) })
       clear()
+      clearStoredReferral()
       setPlacedOrder({
         id: String(order._id),
         total: order.total,
@@ -646,6 +658,17 @@ export function CheckoutPage() {
                     ? t('circle.nextGift')
                     : t('circle.nextLeft', { n: formatCount(giftSet.points - pointsAfter) })}
                 </p>
+              ) : null}
+
+              {mayUseReferral ? (
+                <ReferralField
+                  code={referral}
+                  onCode={setReferral}
+                  blocked={referralBlocked}
+                  disabled={submitting}
+                  picks={picks}
+                  onPick={setPicks}
+                />
               ) : null}
 
               <div className="mt-8 rounded-xl border border-scnt-border/80 bg-scnt-bg p-4">

@@ -868,6 +868,13 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                 </p>
               ) : null}
 
+              {selectedOrder.referredBy ? (
+                <p className="rounded-xl border border-scnt-border/60 bg-scnt-bg-elevated/40 p-4 text-sm text-scnt-text">
+                  <span className="font-semibold">Referred by:</span>{' '}
+                  {selectedOrder.referredBy.full_name || 'Unnamed member'} ({selectedOrder.referralPoints} points once delivered)
+                </p>
+              ) : null}
+
               {/* Financial Summary & Breakdown */}
               <div className="rounded-xl border border-scnt-border/60 bg-scnt-bg-elevated/20 p-4">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-scnt-text-muted mb-3">

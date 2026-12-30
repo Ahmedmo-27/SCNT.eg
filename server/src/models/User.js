@@ -38,6 +38,7 @@ const userSchema = new mongoose.Schema(
     passwordChangedAt: { type: Date, default: null },
     marketingOptOut: { type: Boolean, default: false },
     loyaltyLockedAt: { type: Date, default: null },
+    referralCode: { type: String, default: null },
   },
   { timestamps: true }
 );

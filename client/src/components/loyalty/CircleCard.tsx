@@ -7,6 +7,7 @@ import { useCatalog } from '../../context/CatalogContext'
 import { useI18n } from '../../i18n/I18nContext'
 import { fetchLoyalty, type LoyaltyReward, type LoyaltySummary } from '../../services/loyaltyApi'
 import { DiscoveryCard } from './DiscoveryCard'
+import { ReferralShare } from './ReferralShare'
 import { webpSrc } from '../../lib/webpSrc'
 
 /** A bottle that fills up as the points grow. */
@@ -73,6 +74,7 @@ export function CircleCard({ refreshKey }: { refreshKey?: unknown }) {
   const { balance, pending, rewards } = data
   const set = rewards.find((r) => r.picks)
   const bottle = rewards.find((r) => r.size)
+  const ship = rewards.find((r) => r.freeShipping)
   const has = (r?: LoyaltyReward) => Boolean(r && balance >= r.points)
   const ready = has(bottle) || has(set)
 
@@ -131,8 +133,18 @@ export function CircleCard({ refreshKey }: { refreshKey?: unknown }) {
               <p className="mt-1 text-sm font-medium text-scnt-text">{status(bottle)}</p>
             </li>
           ) : null}
+          {ship ? (
+            <li className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-scnt-border pt-5 sm:col-span-2">
+              <div>
+                <p className="font-serif text-xl text-scnt-text">{t('circle.shipName')}</p>
+                <p className="text-sm text-scnt-text-muted">{t('circle.shipDesc')}</p>
+              </div>
+              <p className="text-sm font-medium text-scnt-text">{status(ship)}</p>
+            </li>
+          ) : null}
         </ul>
       </div>
+      <ReferralShare code={data.referralCode} points={data.referralPoints} />
     </Card>
   )
 }

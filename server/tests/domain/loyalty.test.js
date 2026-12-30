@@ -118,7 +118,7 @@ describe("SCNT Circle loyalty", () => {
     const { productMap, defaultSizeCogs } = buildProductCogsMap([], {});
     const cost = (o) => calculateSingleOrderMarginAndCogs(o, productMap, defaultSizeCogs).cogs;
     const decant = defaultSizeCogs._breakdowns.decant3ml;
-    const giftCost = 3 * (decant.liquidCost + decant.vialCost);
+    const giftCost = 3 * decant.totalCogs; // each scent ships on its own card
     expect(giftCost).toBeGreaterThan(0);
     expect(cost(saved) - cost({ ...saved, giftScents: [] })).toBeCloseTo(giftCost, 1);
     const total = (o) => calculateOrdersMarginAndSales([o], productMap, defaultSizeCogs).cogs;
@@ -242,6 +242,162 @@ describe("SCNT Circle loyalty", () => {
       customer: { phone: `0${phone}`, email: "circle.offline@scnt.eg" },
     });
     expect(await counts()).toEqual([buyers + 1, repeat + 1]);
+  });
+
+  it("makes shipping free for points, without losing the points this order earns", async () => {
+    await seedPastOrder(800);
+    await setCart([["100ml", 1]]);
+    const { body } = await order("FREE_SHIPPING");
+    expect(body.data).toMatchObject({
+      shipping: 0,
+      discount: 0,
+      total: 750,
+      pointsEarned: 750,
+      pointsRedeemed: 800,
+      reward: "FREE_SHIPPING",
+    });
+    expect((await summary()).balance).toBe(0);
+    await testClient.post(`/api/orders/${body.data._id}/cancel`, {}, member.headers);
+    expect((await summary()).balance).toBe(800);
+  });
+
+  it("does not spend points on shipping that is already free", async () => {
+    await seedPastOrder(800);
+    await setCart([["100ml", 2]]);
+    const res = await testClient.post(
+      "/api/orders",
+      { address: { ...address, addressLine2: "Cairo" }, reward: "FREE_SHIPPING" },
+      member.headers
+    );
+    expect(res.status).toBe(400);
+    expect(await stock()).toBe(50);
+    expect((await summary()).balance).toBe(800);
+  });
+
+  describe("referrals", () => {
+    let code;
+    let friend;
+    let phone;
+
+    const deliverTo = (user, extra = {}) =>
+      Order.collection.insertOne({
+        user,
+        items: [],
+        subtotal: 500,
+        discount: 0,
+        shipping: 80,
+        total: 580,
+        status: "DELIVERED",
+        createdAt: new Date(),
+        ...extra,
+      });
+    const newPhone = () => `010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+    const fillCart = (headers) =>
+      testClient.post(
+        "/api/cart/replace",
+        { lines: [{ productId: product._id.toString(), size: "100ml", quantity: 1 }] },
+        headers
+      );
+    const friendOrder = (extra = {}, headers = friend) =>
+      testClient.post(
+        "/api/orders",
+        { address: { ...address, phone }, referralCode: code, rewardPicks: picks, ...extra },
+        // Each test counts as its own visitor, or the hourly order limit stops them.
+        { ...headers, "cf-connecting-ip": phone }
+      );
+
+    beforeEach(async () => {
+      phone = newPhone();
+      friend = { "x-visitor-id": `friend-${Date.now()}-${Math.random()}` };
+      await deliverTo(member.user._id, { customerPhone: newPhone() });
+      code = (await summary()).referralCode;
+      await fillCart(friend);
+    });
+
+    it("gives a code only after a delivered order, and keeps the same one", async () => {
+      expect(code).toMatch(/^[2-9A-HJKMNP-Z]{6}$/);
+      const codes = await Promise.all([summary(), summary()]);
+      expect(codes.map((s) => s.referralCode)).toEqual([code, code]);
+
+      const fresh = await getUserAuth({ email: `circle.${Date.now()}.${Math.random()}@scnt.eg` });
+      const get = async () => (await testClient.get("/api/loyalty/me", fresh.headers)).body.data.referralCode;
+      expect(await get()).toBeNull();
+      const { insertedId } = await deliverTo(fresh.user._id, { status: "SHIPPED" });
+      expect(await get()).toBeNull();
+      await setStatus(insertedId, "DELIVERED");
+      const parallel = await Promise.all([get(), get(), get()]);
+      expect(new Set(parallel).size).toBe(1);
+      expect(parallel[0]).toBeTruthy();
+    });
+
+    it("packs the friend's set and pays the member on delivery", async () => {
+      const { status, body } = await friendOrder({ referralCode: ` ${code.toLowerCase()} ` });
+      expect(status).toBe(201);
+      expect(body.data).toMatchObject({ total: 830, isGuest: true, pointsRedeemed: 0, referralPoints: 400 });
+      expect(body.data.giftScents.map((g) => g.product).sort()).toEqual([...picks].sort());
+      const id = body.data._id;
+      expect(await summary()).toMatchObject({ balance: 500, pending: 400 });
+
+      await setStatus(id, "SHIPPED");
+      expect(await summary()).toMatchObject({ balance: 500, pending: 400 });
+      await setStatus(id, "DELIVERED");
+      expect(await summary()).toMatchObject({ balance: 900, pending: 0 });
+      await setStatus(id, "PAID");
+      expect(await summary()).toMatchObject({ balance: 900, pending: 0 });
+
+      const overview = (await testClient.get("/api/admin/loyalty", admin.headers)).body.data;
+      expect(overview.members[member.user._id.toString()].balance).toBe(900);
+      const listed = (await testClient.get("/api/admin/orders", admin.headers)).body.data.find((o) => o._id === id);
+      expect(Object.keys(listed.referredBy).sort()).toEqual(["_id", "full_name"]);
+
+      await setStatus(id, "CANCELLED");
+      expect(await summary()).toMatchObject({ balance: 500, pending: 0 });
+    });
+
+    it("is for first orders only, whatever way the phone is written", async () => {
+      const spaced = `+20 ${phone.slice(1, 4)} ${phone.slice(4)}`;
+      const { insertedId } = await deliverTo(null, { customerPhone: spaced });
+      expect((await friendOrder()).status).toBe(400);
+      expect(await stock()).toBe(50);
+
+      await setStatus(insertedId, "CANCELLED");
+      await OfflineSale.collection.insertOne({
+        receiptNumber: `circle-${phone}`,
+        subtotal: 500,
+        customer: { phone: spaced, email: "circle.walkin@scnt.eg" },
+      });
+      expect((await friendOrder()).status).toBe(400);
+      expect(await stock()).toBe(50);
+    });
+
+    it("refuses the member's own code", async () => {
+      await fillCart(member.headers);
+      expect((await friendOrder({}, member.headers)).status).toBe(400);
+      expect(await stock()).toBe(50);
+    });
+
+    it("refuses bad codes and picks without blocking the order itself", async () => {
+      const check = (value) => testClient.post("/api/loyalty/referral", { code: value });
+      expect((await check(code)).body.data).toEqual({ valid: true });
+      for (const bad of ["NOPE99", { $ne: null }, ["x"], 5]) {
+        expect((await check(bad)).status).toBe(400);
+        expect((await friendOrder({ referralCode: bad })).status).toBe(400);
+      }
+      expect((await friendOrder({ rewardPicks: picks.slice(1) })).status).toBe(400);
+      expect(await stock()).toBe(50);
+      expect((await friendOrder({ referralCode: "" })).body.data.giftScents).toEqual([]);
+    });
+
+    it("does not combine with a promo code or a reward", async () => {
+      await PromoCode.create({ code: `REF${Date.now()}`, discountType: "PERCENTAGE", discountValue: 10 }).then((p) =>
+        testClient.post("/api/cart/promo/apply", { code: p.code }, friend)
+      );
+      expect((await friendOrder()).body.message).toMatch(/cannot be combined/);
+      await fillCart(member.headers);
+      const both = await friendOrder({ reward: "DISCOVERY_SET" }, member.headers);
+      expect(both.body.message).toMatch(/cannot be combined/);
+      expect(await stock()).toBe(50);
+    });
   });
 
   it("never shows a negative balance", () => {

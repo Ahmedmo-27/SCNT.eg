@@ -55,8 +55,9 @@ export function createOrder(
   customerEmail?: string,
   reward?: string,
   rewardPicks?: string[],
+  referralCode?: string,
 ): Promise<UserOrder> {
-  return apiPostCartData<UserOrder>('/orders', { address, customerEmail, reward, rewardPicks })
+  return apiPostCartData<UserOrder>('/orders', { address, customerEmail, reward, rewardPicks, referralCode })
 }
 
 /** Cancels an order owned by the authenticated user (only if not yet shipped). */

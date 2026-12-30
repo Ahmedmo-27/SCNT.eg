@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
-import { circlePoints, DISCOVERY_SET, FREE_BOTTLE, POINTS_PER_EGP } from '../src/lib/circle.ts'
+import { circlePoints, DISCOVERY_SET, FREE_BOTTLE, FREE_SHIPPING, POINTS_PER_EGP, REFERRAL_POINTS } from '../src/lib/circle.ts'
 
 const server = createRequire(import.meta.url)('../../server/src/services/loyaltyService.js')
 
 test('the rewards we advertise are the rewards the server gives', () => {
   assert.equal(POINTS_PER_EGP, server.POINTS_PER_EGP)
-  assert.deepEqual([DISCOVERY_SET, FREE_BOTTLE], server.REWARDS)
+  assert.equal(REFERRAL_POINTS, server.REFERRAL_POINTS)
+  assert.deepEqual([DISCOVERY_SET, FREE_SHIPPING, FREE_BOTTLE], server.REWARDS)
 })
 
 test('advertised points match the server, including after a discount', () => {

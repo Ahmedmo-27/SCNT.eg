@@ -47,7 +47,9 @@ const userHasOrder = async (userId, orderId) => {
   return user.orders.some((id) => id.toString() === orderId.toString());
 };
 
-const findAll = () => Order.find({}).populate(ORDER_REFS).sort({ createdAt: -1 });
+// Admin only, so it may name who referred the customer.
+const findAll = () =>
+  Order.find({}).populate([...ORDER_REFS, { path: "referredBy", select: "full_name" }]).sort({ createdAt: -1 });
 
 const TRACKING_STEPS = ["CONFIRMED", "SHIPPED", "DELIVERED"];
 /** Dates the new step and clears later ones, so moving an order back also moves its timeline back.

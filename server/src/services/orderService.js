@@ -76,14 +76,21 @@ const withGuestCartLock = async (visitorId, fn) => {
   }
 };
 
-const createOrderFromCart = async (ownerArg, address, customerEmail = "", rewardId = "", rewardPicks = []) => {
+const createOrderFromCart = async (
+  ownerArg,
+  address,
+  customerEmail = "",
+  rewardId = "",
+  giftPicks = [],
+  referralCode = ""
+) => {
   const { userId, visitorId } = normalizeOrderOwner(ownerArg);
-  const place = () => placeOrder(ownerArg, address, customerEmail, rewardId, rewardPicks);
+  const place = () => placeOrder(ownerArg, address, customerEmail, rewardId, giftPicks, referralCode);
   // Points and promo codes can each be spent once, so a customer places one order at a time.
   return userId ? loyaltyService.withLoyaltyLock(userId, place) : withGuestCartLock(visitorId, place);
 };
 
-const placeOrder = async (ownerArg, rawAddress, customerEmail, rewardId, rewardPicks) => {
+const placeOrder = async (ownerArg, rawAddress, customerEmail, rewardId, giftPicks, referralCode) => {
   const address = validateAddress(rawAddress);
 
   const owner = normalizeOrderOwner(ownerArg);
@@ -167,11 +174,24 @@ const placeOrder = async (ownerArg, rawAddress, customerEmail, rewardId, rewardP
   if (rewardId && promo) {
     throw new ApiError(400, "A reward cannot be combined with a promo code. Remove one to continue.");
   }
-  // Checked before stock is touched, so a refused reward leaves inventory alone.
+  if (referralCode && (rewardId || promo)) {
+    throw new ApiError(400, "A referral code cannot be combined with a reward or promo code. Remove one to continue.");
+  }
+  // Checkout sends the governorate as addressLine2.
+  const shippingFee = getShippingFee(subtotal, address.addressLine2);
+  // Checked before stock is touched, so a refused reward or referral leaves inventory alone.
   const reward = rewardId
-    ? await loyaltyService.resolveReward(owner.userId, rewardId, orderItems, rewardPicks)
+    ? await loyaltyService.resolveReward(owner.userId, rewardId, orderItems, giftPicks, shippingFee)
     : null;
-  const giftScents = reward?.giftScents || [];
+  const referral = referralCode
+    ? await loyaltyService.resolveReferral({
+        code: referralCode,
+        userId: owner.userId,
+        phone: address.phone,
+        picks: giftPicks,
+      })
+    : null;
+  const giftScents = reward?.giftScents || referral?.giftScents || [];
   if (giftScents.length > 0) {
     emailItems.push({
       name: `SCNT Circle gift, 3ml each: ${giftScents.map((g) => g.name).join(", ")}`,
@@ -184,8 +204,7 @@ const placeOrder = async (ownerArg, rawAddress, customerEmail, rewardId, rewardP
   const discount = reward
     ? reward.value
     : calculateDiscount(promo, subtotal, cart.items, productMap);
-  // Checkout sends the governorate as addressLine2.
-  const shipping = getShippingFee(subtotal, address.addressLine2);
+  const shipping = reward?.freeShipping ? 0 : shippingFee;
   const total = Math.max(0, subtotal + shipping - discount);
 
   const orderPayload = {
@@ -203,6 +222,8 @@ const placeOrder = async (ownerArg, rawAddress, customerEmail, rewardId, rewardP
     pointsRedeemed: reward?.points || 0,
     reward: reward?.id || "",
     giftScents,
+    referredBy: referral?.referredBy || null,
+    referralPoints: referral?.referralPoints || 0,
     total,
     address,
   };

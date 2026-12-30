@@ -25,8 +25,15 @@ const resolveOrderOwner = (req) => {
 
 const createOrder = asyncHandler(async (req, res) => {
   const owner = resolveOrderOwner(req);
-  const { address, customerEmail, reward, rewardPicks } = req.body;
-  const order = await orderService.createOrderFromCart(owner, address, customerEmail, reward, rewardPicks);
+  const { address, customerEmail, reward, rewardPicks, referralCode } = req.body;
+  const order = await orderService.createOrderFromCart(
+    owner,
+    address,
+    customerEmail,
+    reward,
+    rewardPicks,
+    referralCode
+  );
   res.status(201).json(successResponse(order, "Order created"));
 });
 

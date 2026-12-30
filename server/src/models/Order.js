@@ -38,6 +38,9 @@ const orderSchema = new mongoose.Schema(
     pointsEarned: { type: Number, min: 0 },
     pointsRedeemed: { type: Number, default: 0, min: 0 },
     reward: { type: String, default: "" },
+    // The member whose code brought this first order, and what they earn once it is delivered.
+    referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
+    referralPoints: { type: Number, default: 0, min: 0 },
     // Free 3ml decants to pack. Kept out of items, which would take bottles out of stock.
     giftScents: [
       {
