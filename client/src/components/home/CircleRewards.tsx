@@ -5,7 +5,7 @@ import { useCatalog } from '../../context/CatalogContext'
 import { perfumeTint } from '../../data/collectionThemes'
 import { useI18n } from '../../i18n/I18nContext'
 import { getStoredAuthToken } from '../../lib/authStorage'
-import { DISCOVERY_SET, FREE_BOTTLE } from '../../lib/circle'
+import { DISCOVERY_SET, FREE_BOTTLE, FREE_SHIPPING, REFERRAL_POINTS } from '../../lib/circle'
 import { formatEgp } from '../../lib/formatEgp'
 import { webpSrc } from '../../lib/webpSrc'
 import { DiscoveryCard } from '../loyalty/DiscoveryCard'
@@ -29,7 +29,7 @@ export function CircleRewards() {
   const bottlePrice = bottle?.sizes?.find((s) => s.size === FREE_BOTTLE.size)?.price
 
   return (
-    <section className="relative bg-scnt-bg-muted/80 px-5 py-24 sm:px-8 sm:py-28">
+    <section className="relative bg-scnt-bg-muted/80 px-5 py-16 sm:px-8 sm:py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -62,7 +62,7 @@ export function CircleRewards() {
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
-          <ul ref={rewardsRef} className="grid gap-10 sm:grid-cols-[1.35fr_1fr] sm:gap-8">
+          <ul ref={rewardsRef} className="grid gap-6 sm:grid-cols-[1.35fr_1fr] sm:gap-8">
             <li>
               <DiscoveryCard
                 slots={Array.from({ length: DISCOVERY_SET.picks }, (_, i) => {
@@ -94,6 +94,20 @@ export function CircleRewards() {
                   : t('circle.bottleDesc')}
               </p>
               <p className="mt-1 text-sm font-medium text-scnt-text">{points(FREE_BOTTLE.points)}</p>
+            </li>
+            <li className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-scnt-border pt-5 sm:col-span-2">
+              <div>
+                <h3 className="font-serif text-2xl text-scnt-text">{t('circle.shipName')}</h3>
+                <p className="text-sm text-scnt-text-muted">{t('circle.shipDesc')}</p>
+              </div>
+              <p className="text-sm font-medium text-scnt-text">{points(FREE_SHIPPING.points)}</p>
+            </li>
+            <li className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-scnt-border pt-5 sm:col-span-2">
+              <div>
+                <h3 className="font-serif text-2xl text-scnt-text">{t('referral.shareTitle')}</h3>
+                <p className="text-sm text-scnt-text-muted">{t('home.referral.body')}</p>
+              </div>
+              <p className="text-sm font-medium text-scnt-text">+{points(REFERRAL_POINTS)}</p>
             </li>
           </ul>
           <p className="mt-8 text-sm leading-relaxed text-scnt-text-muted">

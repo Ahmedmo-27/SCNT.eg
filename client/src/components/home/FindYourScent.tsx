@@ -14,7 +14,7 @@ export function FindYourScent() {
   return (
     <section
       id="find-your-scent"
-      className="relative scroll-mt-24 border-t border-scnt-border/80 bg-gradient-to-b from-scnt-bg-muted/20 via-transparent to-scnt-bg px-5 py-20 sm:px-8 sm:py-24"
+      className="relative scroll-mt-24 border-t border-scnt-border/80 bg-gradient-to-b from-scnt-bg-muted/20 via-transparent to-scnt-bg px-5 py-14 sm:px-8 sm:py-20"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-scnt-border/80 to-transparent" />
 
@@ -46,10 +46,10 @@ export function FindYourScent() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2"
+        className="mx-auto mt-8 grid max-w-4xl grid-cols-1 gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2"
       >
         {/* Path 1: THE SCNT MATCHER */}
-        <article className="group relative overflow-hidden rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/70 p-6 sm:p-8 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-scnt-text/40 hover:shadow-[0_20px_50px_-25px_rgba(42,38,34,0.3)] flex flex-col justify-between">
+        <article className="group relative overflow-hidden rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/70 p-5 sm:p-8 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-scnt-text/40 hover:shadow-[0_20px_50px_-25px_rgba(42,38,34,0.3)] flex flex-col justify-between">
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
             <img
               src="/matcher/categories/sweat-motion.webp"
@@ -68,7 +68,7 @@ export function FindYourScent() {
               </span>
             </div>
 
-            <h3 className="mt-5 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
+            <h3 className="mt-4 sm:mt-5 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
               {isAr ? 'عطر يناسب المناسبة' : 'Find a scent for an occasion'}
             </h3>
 
@@ -79,7 +79,7 @@ export function FindYourScent() {
             </p>
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-5 flex flex-col gap-3 sm:mt-8 sm:flex-row">
             <Button
               to="/find-your-scnt?mode=matcher"
               variant="primary"
@@ -101,7 +101,7 @@ export function FindYourScent() {
         </article>
 
         {/* Path 2: Identity Atelier */}
-        <article className="group relative overflow-hidden rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/70 p-6 sm:p-8 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-scnt-text/40 hover:shadow-[0_20px_50px_-25px_rgba(42,38,34,0.3)] flex flex-col justify-between">
+        <article className="group relative overflow-hidden rounded-3xl border border-scnt-border/90 bg-scnt-bg-elevated/70 p-5 sm:p-8 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-scnt-text/40 hover:shadow-[0_20px_50px_-25px_rgba(42,38,34,0.3)] flex flex-col justify-between">
           <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
             <img
               src="/matcher/categories/hustle-focus.webp"
@@ -120,7 +120,7 @@ export function FindYourScent() {
               </span>
             </div>
 
-            <h3 className="mt-5 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
+            <h3 className="mt-4 sm:mt-5 font-serif text-2xl font-medium text-scnt-text sm:text-3xl">
               {isAr ? 'عطر يناسب شخصيتك' : 'Find a scent for your personality'}
             </h3>
 
@@ -131,7 +131,7 @@ export function FindYourScent() {
             </p>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-5 sm:mt-8">
             <Button
               to="/find-your-scnt?mode=identity"
               variant="outline"

@@ -30,6 +30,8 @@ def save(src: Path, dest: Path, max_width: int | None = None, quality: int = 82)
 for png in PNGS:
     save(png, png.with_suffix(".webp"))
 save(PUBLIC / "brand-heritage.png", PUBLIC / "brand-heritage.webp", max_width=1000, quality=60)
+for png in PUBLIC.glob("gender/*.png"):
+    save(png, png.with_suffix(".webp"), max_width=1120, quality=78)
 
 # These were saved as large JPEGs under a .webp name.
 for old in PUBLIC.glob("matcher/vibes/*.webp"):

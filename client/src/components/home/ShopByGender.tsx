@@ -2,7 +2,6 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n/I18nContext'
 import { EightPointStar } from '../ui/EightPointStar'
-import { StarDivider } from '../ui/StarDivider'
 
 const container = {
   hidden: {},
@@ -21,42 +20,44 @@ const item = {
 }
 
 function GenderCard({
-  shopLabel,
   browseLabel,
   title,
   subtitle,
   to,
-  accentClass,
+  image,
 }: {
-  shopLabel: string
   browseLabel: string
   title: string
   subtitle: string
   to: string
-  accentClass: string
+  image: string
 }) {
   return (
     <motion.div variants={item}>
       <Link
         to={to}
-        className="group relative block overflow-hidden rounded-2xl border border-scnt-border/80 bg-scnt-bg-elevated/40 p-7 shadow-[0_30px_90px_-50px_var(--color-scnt-shadow)] backdrop-blur-md transition-[transform,box-shadow,border-color,background-color] duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] hover:-translate-y-1 hover:border-scnt-border hover:bg-scnt-bg-elevated/60 hover:shadow-[0_46px_110px_-62px_var(--color-scnt-shadow)] sm:p-9"
+        className="group relative flex aspect-[2/3] flex-col justify-between overflow-hidden rounded-2xl p-4 text-white shadow-[0_30px_90px_-50px_var(--color-scnt-shadow)] transition-[transform,box-shadow] duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] hover:-translate-y-1 hover:shadow-[0_46px_110px_-62px_var(--color-scnt-shadow)] sm:aspect-[4/5] sm:p-7 lg:aspect-square lg:p-9"
       >
+        <img
+          src={image}
+          alt=""
+          width={1120}
+          height={1493}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover object-bottom transition-transform duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] group-hover:scale-[1.03]"
+        />
         <div
-          className={`pointer-events-none absolute -end-14 -top-14 h-44 w-44 rounded-full blur-3xl opacity-40 transition-opacity duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] group-hover:opacity-65 ${accentClass}`}
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(28,22,16,0.62)_0%,rgba(28,22,16,0.42)_28%,transparent_50%,transparent_66%,rgba(28,22,16,0.62)_88%,rgba(28,22,16,0.72)_100%)]"
           aria-hidden
         />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_70%_at_40%_30%,rgba(255,255,255,0.22)_0%,transparent_62%)] opacity-50" />
 
-        <p className="relative z-[1] text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted">
-          {shopLabel}
-        </p>
-        <h3 className="relative z-[1] mt-3 font-serif text-2xl text-scnt-text sm:text-3xl">{title}</h3>
-        <p className="relative z-[1] mt-2 max-w-md text-sm leading-relaxed text-scnt-text-muted sm:text-base">
-          {subtitle}
-        </p>
-        <span className="relative z-[1] mt-8 inline-flex items-center gap-2 text-sm text-scnt-text transition-colors duration-[var(--duration-scnt)] ease-[var(--ease-scnt)]">
+        <div className="relative">
+          <h3 className="font-serif text-xl leading-tight sm:text-3xl lg:text-4xl">{title}</h3>
+          <p className="mt-2 hidden text-base leading-relaxed text-white/90 md:block lg:text-sm xl:text-base">{subtitle}</p>
+        </div>
+        <span className="relative inline-flex items-center gap-2 text-sm sm:text-base">
           {browseLabel}
-          <span className="inline-block text-scnt-text/35 transition-transform duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] group-hover:translate-x-1 group-hover:rotate-12">
+          <span className="inline-block text-white/70 transition-transform duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] group-hover:translate-x-1 group-hover:rotate-12">
             <EightPointStar size={11} />
           </span>
         </span>
@@ -68,7 +69,7 @@ function GenderCard({
 export function ShopByGender() {
   const { t } = useI18n()
   return (
-    <section className="relative px-5 py-24 sm:px-8 sm:py-28">
+    <section className="relative px-5 py-14 sm:px-8 sm:py-14">
       <div className="pointer-events-none absolute inset-x-8 top-0 hidden h-px bg-gradient-to-r from-transparent via-scnt-border/70 to-transparent sm:block" />
 
       <div className="mx-auto max-w-6xl">
@@ -77,42 +78,34 @@ export function ShopByGender() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between"
+          className="mb-6"
         >
           <div>
-            <p className="mb-2 inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-scnt-text-muted">
-              <EightPointStar size={9} className="opacity-45" />
-              {t('home.gender.kicker')}
-            </p>
             <h2 className="font-serif text-3xl font-medium text-scnt-text sm:text-4xl">{t('home.gender.title')}</h2>
-            <p className="mt-3 max-w-lg text-sm text-scnt-text-muted sm:text-base">{t('home.gender.sub')}</p>
+            <p className="mt-3 max-w-lg sm:mt-2 text-sm text-scnt-text-muted sm:text-base">{t('home.gender.sub')}</p>
           </div>
         </motion.header>
-
-        <StarDivider className="py-2 sm:py-4" />
 
         <motion.div
           variants={container}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: '-60px' }}
-          className="grid gap-6 sm:grid-cols-2 sm:gap-8"
+          className="grid grid-cols-2 gap-3 sm:gap-8"
         >
           <GenderCard
-            shopLabel={t('home.gender.shop')}
             browseLabel={t('home.gender.browse')}
             title={t('home.gender.femaleTitle')}
             subtitle={t('home.gender.femaleSub')}
             to="/shop/women"
-            accentClass="bg-[radial-gradient(circle,rgba(184,155,94,0.35),transparent_65%)]"
+            image="/gender/women.webp"
           />
           <GenderCard
-            shopLabel={t('home.gender.shop')}
             browseLabel={t('home.gender.browse')}
             title={t('home.gender.maleTitle')}
             subtitle={t('home.gender.maleSub')}
             to="/shop/men"
-            accentClass="bg-[radial-gradient(circle,rgba(75,85,99,0.32),transparent_65%)]"
+            image="/gender/men.webp"
           />
         </motion.div>
       </div>

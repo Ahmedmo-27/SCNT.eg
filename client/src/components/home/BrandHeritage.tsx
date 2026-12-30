@@ -1,53 +1,72 @@
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
+import { useCatalog } from '../../context/CatalogContext'
+import { BEST_SELLERS } from '../../data/bestSellers'
 import { useI18n } from '../../i18n/I18nContext'
 
+/** The best sellers next to the perfumes that inspired them. */
 export function BrandHeritage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const { products } = useCatalog()
+  const matches = BEST_SELLERS.flatMap((id) => products.find((p) => p.id === id) ?? [])
 
   return (
-    <section className="relative flex flex-col items-center justify-center bg-scnt-bg px-4 py-8 sm:flex-row sm:px-12 sm:py-16 lg:px-24 lg:py-20">
-      {/* Text Content - Generous Whitespace */}
-      <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, margin: '-100px' }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-        className="flex w-full flex-col pe-0 sm:w-1/2 sm:pe-20"
-      >
-        <h2 className="font-serif text-4xl font-medium leading-[1.15] text-scnt-text sm:text-5xl lg:text-6xl text-balance">
-          {t('home.heritage.title')}
-        </h2>
-        <p className="mt-5 max-w-md text-sm leading-relaxed text-scnt-text-muted sm:text-base">
-          {t('home.heritage.body')}
-        </p>
-      </motion.div>
+    <section className="relative bg-scnt-bg px-5 py-14 sm:px-8 sm:py-20 lg:px-24">
+      <div className="mx-auto flex max-w-6xl flex-col-reverse gap-8 md:flex-row md:gap-10 lg:gap-20">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="min-w-0 flex-1"
+        >
+          <h2 className="text-balance font-serif text-3xl font-medium leading-tight text-scnt-text sm:text-4xl lg:text-5xl">
+            {t('home.heritage.title')}
+          </h2>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-scnt-text-muted sm:text-base">
+            {t('home.heritage.body')}
+          </p>
 
-      {/* Editorial Image Placement */}
-      <motion.div
-        initial={{ opacity: 0, filter: 'blur(10px)' }}
-        whileInView={{ opacity: 1, filter: 'blur(0px)' }}
-        viewport={{ once: true, margin: '-100px' }}
-        transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-10 w-full sm:mt-0 sm:w-1/2"
-      >
-        <div className="group relative aspect-square w-full max-w-md overflow-hidden bg-scnt-bg-elevated sm:aspect-[4/5] sm:max-w-none">
-          {/* Subtle gradient fallback until real image is loaded */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-scnt-bg-muted to-scnt-bg-elevated" />
+          {matches.length > 0 ? (
+            <>
+              <ul className="mt-6 divide-y divide-scnt-border border-y border-scnt-border sm:mt-8">
+                {matches.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      to={`/product/${p.id}`}
+                      className="group flex flex-col gap-x-6 gap-y-0.5 py-3 sm:py-4 lg:flex-row lg:items-baseline lg:justify-between rtl:flex-row rtl:flex-wrap rtl:items-baseline rtl:justify-between"
+                    >
+                      <span className="font-serif text-xl text-scnt-text underline-offset-4 group-hover:underline sm:text-2xl">
+                        {p.name}
+                      </span>
+                      <span className="text-sm text-scnt-text-muted">
+                        {t('pc.inspiredBy')} <span className="text-scnt-text">{p.inspiredBy}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                to="/shop"
+                className="mt-5 inline-block py-1 text-sm font-medium text-scnt-text underline underline-offset-4"
+              >
+                {t('home.heritage.all', { n: products.length.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-EG') })}
+              </Link>
+            </>
+          ) : null}
+          <p className="mt-3 text-xs text-scnt-text-muted">{t('home.heritage.note')}</p>
+        </motion.div>
 
-          {/* We are using a high-quality placeholder image here. 
-              The scale animation continues to give it life. */}
-          <motion.img
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
+        <div className="relative aspect-video shrink-0 overflow-hidden rounded-2xl bg-scnt-bg-muted md:aspect-auto md:w-2/5">
+          <img
             src="/brand-heritage.webp"
-            alt="Macro photography of raw ingredients"
-            className="relative z-10 block h-full w-full object-cover transition-transform duration-[1.5s] ease-[var(--ease-scnt)] group-hover:scale-105"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-[50%_58%] md:object-center"
             loading="lazy"
             decoding="async"
           />
-          <div className="pointer-events-none absolute inset-0 z-20 bg-scnt-bg/10 mix-blend-overlay transition-opacity duration-700 group-hover:opacity-0" />
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }

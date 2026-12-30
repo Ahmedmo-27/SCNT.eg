@@ -65,23 +65,6 @@ function ArrowAcross({ className }: { className?: string }) {
   )
 }
 
-function ArrowDown({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      strokeLinecap="round"
-      strokeDasharray="3 4"
-      aria-hidden
-    >
-      <path d="M12 4v34M8 34l4 8 4-8" />
-    </svg>
-  )
-}
-
 export function HowItWorks() {
   const { t } = useI18n()
   const steps = useMemo(
@@ -95,7 +78,7 @@ export function HowItWorks() {
   )
 
   return (
-    <section className="relative bg-scnt-bg-muted/80 px-5 py-24 sm:px-8 sm:py-28">
+    <section className="relative bg-scnt-bg-muted/80 px-5 py-14 sm:px-8 sm:py-20">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-scnt-border/80 to-transparent" />
 
       <div className="mx-auto max-w-6xl">
@@ -115,32 +98,29 @@ export function HowItWorks() {
           </h2>
         </motion.header>
 
-        <StarDivider className="py-8 sm:py-10" />
+        <StarDivider className="max-sm:hidden" />
 
         <motion.div
           variants={grid}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: '-50px' }}
-          className="flex flex-col items-stretch gap-10 lg:flex-row lg:items-start lg:justify-center lg:gap-4"
+          className="mx-auto mt-10 flex max-w-xl flex-col gap-7 sm:mt-0 lg:max-w-none lg:flex-row lg:items-start lg:justify-center lg:gap-4"
         >
           {steps.map((step, i) => (
             <div key={step.title} className="contents lg:contents">
-              <motion.div variants={cell} className="flex flex-1 flex-col items-center text-center lg:max-w-[17.5rem]">
-                <step.Icon className="mb-6 h-12 w-12 shrink-0 text-scnt-text" />
-                <h3 className="font-sans text-base font-semibold tracking-wide text-scnt-text">{step.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-scnt-text-muted">{step.body}</p>
+              <motion.div variants={cell} className="flex flex-1 items-start gap-5 lg:max-w-[17.5rem] lg:flex-col lg:items-center lg:gap-6 lg:text-center">
+                <step.Icon className="h-10 w-10 shrink-0 text-scnt-text lg:h-12 lg:w-12" />
+                <div>
+                  <h3 className="font-sans text-base font-semibold tracking-wide text-scnt-text">{step.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-scnt-text-muted lg:mt-3">{step.body}</p>
+                </div>
               </motion.div>
 
               {i < steps.length - 1 ? (
-                <>
-                  <div className="hidden shrink-0 self-center pt-10 text-scnt-text/35 rtl:-scale-x-100 lg:block">
-                    <ArrowAcross className="h-6 w-14" />
-                  </div>
-                  <div className="flex justify-center text-scnt-text/35 lg:hidden">
-                    <ArrowDown className="h-10 w-6" />
-                  </div>
-                </>
+                <div className="hidden shrink-0 self-center pt-10 text-scnt-text/35 rtl:-scale-x-100 lg:block">
+                  <ArrowAcross className="h-6 w-14" />
+                </div>
               ) : null}
             </div>
           ))}
@@ -151,7 +131,7 @@ export function HowItWorks() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-30px' }}
           transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto mt-14 max-w-3xl text-center text-xs leading-relaxed text-scnt-text-muted sm:text-sm"
+          className="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-scnt-text-muted sm:text-sm"
         >
           <strong className="font-semibold text-scnt-text">{t('home.hiw.noteLabel')}</strong> {t('home.hiw.noteBody')}
         </motion.p>

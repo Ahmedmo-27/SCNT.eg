@@ -64,6 +64,7 @@ export const enSite: Record<string, string> = {
   'home.circle.faq': 'How it works',
   'home.circle.join': 'Join free',
   'home.circle.see': 'See my points',
+  'home.referral.body': 'They get a free discovery set, you get points',
 
   'home.fc.loading': 'Loading collections',
   'home.fc.kicker': 'Collections',
@@ -72,10 +73,8 @@ export const enSite: Record<string, string> = {
     'Not categories — people. Pick the line that sounds like you, then find the fragrance that fits your mood.',
   'home.fc.enter': 'Enter collection',
 
-  'home.gender.kicker': 'Quick navigation',
-  'home.gender.title': 'Shop by gender',
-  'home.gender.sub': 'Start broad, then refine by line and notes.',
-  'home.gender.shop': 'Shop',
+  'home.gender.title': 'For her, for him',
+  'home.gender.sub': 'Find the one that feels like you.',
   'home.gender.browse': 'Browse',
   'home.gender.femaleTitle': "Women's perfumes",
   'home.gender.femaleSub': 'Bright florals, warm ambers, and everything in between.',
@@ -89,7 +88,9 @@ export const enSite: Record<string, string> = {
 
   'home.heritage.title': 'Inspired by scents you already love.',
   'home.heritage.body':
-    'Every page names the perfume that inspired ours. Wear the matching tester first, and open the bottle only when you are sure.',
+    'Find the one you know. Wear the matching tester first, and open the bottle only when you are sure.',
+  'home.heritage.all': 'See all {{n}} matches',
+  'home.heritage.note': 'Made by SCNT.eg. Not affiliated with the original brands.',
 
   'home.hiw.step1': 'Order',
   'home.hiw.step1b':
@@ -443,6 +444,23 @@ export const enSite: Record<string, string> = {
   'profile.dash': '—',
 
   'circle.title': 'SCNT Circle',
+  'circle.shipName': 'Free shipping',
+  'circle.shipDesc': 'Delivery on one order, on us',
+  'circle.shipAlready': 'Shipping is already free on this order',
+  'referral.title': 'Referral code',
+  'referral.hint': "First order? A friend's code adds a free discovery set.",
+  'referral.noStack': 'Remove your promo code or reward to use a referral code. Only one applies per order.',
+  'referral.placeholder': "Your friend's code",
+  'referral.applied': 'Code {{code}} applied. Your discovery set is free.',
+  'referral.invalid': 'We could not apply this code. Check it and try again.',
+  'referral.pickErr': 'Choose {{n}} scents for your free discovery set, or remove the referral code.',
+  'referral.shareTitle': 'Refer a friend',
+  'referral.shareBody': 'Your friend gets a free discovery set with their first order. You get {{n}} points when it is delivered.',
+  'referral.locked': 'Your referral code unlocks when your first order is delivered. Each friend who orders then earns you {{n}} points.',
+  'referral.copyLink': 'Copy link',
+  'referral.copyCode': 'Copy code',
+  'referral.copied': 'Copied',
+  'referral.copyFail': 'We could not copy it. Select the code and copy it yourself.',
   'circle.how': 'Every EGP 1 you spend on fragrance earns 1 point.',
   'circle.nudgeSet': 'Earns {{n}} points: enough for three 3ml scents you choose, free with your next order.',
   'circle.nudge': 'Earns {{n}} points in SCNT Circle.',
@@ -472,7 +490,7 @@ export const enSite: Record<string, string> = {
   'circle.loading': 'Loading your points…',
   'circle.loadErr': 'We could not load your points.',
   'circle.points': '{{n}} points',
-  'circle.pending': '{{n}} more once your current orders ship.',
+  'circle.pending': '{{n}} more on the way from current orders and referrals.',
   'circle.left': '{{n}} points to go',
   'circle.keep': 'Keep my points',
   'circle.needBottle': 'Add a 50ml bottle to your cart to use this',
@@ -524,7 +542,10 @@ export const enSite: Record<string, string> = {
     'Visit our contact page for Instagram and email — we reply as soon as we can for orders, sizing questions, and general inquiries.',
   'faq.q8': 'How does SCNT Circle work?',
   'faq.a8':
-    'Every account is a member. Each EGP 1 you spend on fragrance, after discounts and excluding shipping, earns 1 point once your order ships. Your profile shows your points and rewards, and you choose a reward at checkout: a discovery set of three 3ml scents for 400 points, or a 50ml bottle for 3,000. One reward applies per order and cannot be combined with a promo code. If an order is cancelled or returned, its points are removed and any points you used are returned. Bought from us in person? Give us your account email and we will add the points.',
+    'Every account is a member. Each EGP 1 you spend on fragrance, after discounts and excluding shipping, earns 1 point once your order ships. Your profile shows your points and rewards, and you choose a reward at checkout: a discovery set of three 3ml scents for 400 points, free shipping for 800, or a 50ml bottle for 3,000. One reward applies per order and cannot be combined with a promo code. If an order is cancelled or returned, its points are removed and any points you used are returned. Bought from us in person? Give us your account email and we will add the points.',
+  'faq.q9': 'How do I refer a friend?',
+  'faq.a9':
+    'Once your first order is delivered, your profile shows a referral code and a link to share. Your friend enters the code at checkout and chooses three 3ml scents, free with their first order. They do not need an account. You get 400 points when their order is delivered. The code works once per new customer, checked by phone number, and cannot be combined with a promo code or a points reward. If the order is cancelled or returned, the points are removed.',
 
   'about.title': 'Beyond the Bottle: Engineering the Essence',
   'about.p1':

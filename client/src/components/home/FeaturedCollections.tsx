@@ -32,18 +32,18 @@ export function FeaturedCollections() {
 
   if (loading) {
     return (
-      <section className="relative border-t border-scnt-border/80 bg-gradient-to-b from-scnt-bg-muted/25 via-scnt-bg/40 to-scnt-bg px-5 py-24 sm:px-8 sm:py-32 lg:px-24 lg:py-40">
+      <section className="relative border-t border-scnt-border/80 bg-gradient-to-b from-scnt-bg-muted/25 via-scnt-bg/40 to-scnt-bg px-5 py-14 sm:px-8 sm:py-20 lg:px-24 lg:py-24">
         <StarLoader className="py-16" label={t('home.fc.loading')} />
       </section>
     )
   }
 
   return (
-    <section className="relative border-t border-scnt-border/80 bg-gradient-to-b from-scnt-bg-muted/25 via-scnt-bg/40 to-scnt-bg px-5 py-24 sm:px-8 sm:py-32 lg:px-24 lg:py-40">
+    <section className="relative border-t border-scnt-border/80 bg-gradient-to-b from-scnt-bg-muted/25 via-scnt-bg/40 to-scnt-bg px-5 py-14 sm:px-8 sm:py-20 lg:px-24 lg:py-24">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-scnt-border to-transparent opacity-80" />
 
       <div className="mx-auto max-w-6xl">
-        <header className="mb-4 max-w-2xl text-center sm:mx-auto">
+        <header className="mb-8 sm:mb-4 max-w-2xl text-center sm:mx-auto">
           <p className="mb-3 inline-flex items-center justify-center gap-2 text-xs uppercase tracking-[0.3em] text-scnt-text-muted">
             <EightPointStar size={9} className="opacity-45" />
             {t('home.fc.kicker')}
@@ -52,14 +52,14 @@ export function FeaturedCollections() {
           <p className="mt-4 text-sm leading-relaxed text-scnt-text-muted sm:text-base">{t('home.fc.sub')}</p>
         </header>
 
-        <StarDivider className="py-6 sm:py-8" />
+        <StarDivider className="max-sm:hidden" />
 
         <motion.ul
           variants={container}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: '-80px' }}
-          className="grid gap-6 sm:grid-cols-2 lg:gap-8"
+          className="grid grid-cols-2 gap-3 sm:gap-6 lg:gap-8"
         >
           {collections.map((c) => {
             const vivid = getCollectionVivid(c.id)
@@ -73,7 +73,7 @@ export function FeaturedCollections() {
               >
                 {c.mainImage || c.coverImage ? (
                   <div className="relative w-full shrink-0 bg-scnt-bg-muted/35 sm:w-[min(42%,300px)]">
-                    <div className="aspect-[16/10] w-full sm:aspect-auto sm:h-full sm:min-h-[232px]">
+                    <div className="aspect-[4/5] w-full sm:aspect-auto sm:h-full sm:min-h-[232px]">
                       <picture>
                         <source srcSet={webpSrc(c.mainImage || c.coverImage)} type="image/webp" />
                         <img
@@ -86,7 +86,7 @@ export function FeaturedCollections() {
                   </div>
                 ) : null}
                 <div
-                  className="relative flex min-h-0 flex-1 overflow-hidden px-7 py-8 sm:px-9 sm:py-10"
+                  className="relative flex min-h-0 flex-1 overflow-hidden px-3 py-4 sm:px-9 sm:py-10"
                   style={{
                     background: `linear-gradient(135deg, ${c.accentSoft} 0%, transparent 55%)`,
                   }}
@@ -109,10 +109,10 @@ export function FeaturedCollections() {
                     aria-hidden
                   />
                   <div className="relative z-[3] ps-2">
-                    <p className="text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted">
+                    <p className="hidden text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted sm:block">
                       {c.code}
                     </p>
-                    <h3 className="mt-3 font-serif text-2xl text-scnt-text sm:text-3xl">
+                    <h3 className="font-serif text-xl leading-tight text-scnt-text sm:mt-3 sm:text-3xl">
                       {c.name}
                     </h3>
                     {c.subTagline ? (
@@ -120,10 +120,10 @@ export function FeaturedCollections() {
                         {c.subTagline}
                       </p>
                     ) : null}
-                    <p className="mt-3 max-w-md text-sm leading-relaxed text-scnt-text-muted">
+                    <p className="mt-3 hidden max-w-md text-sm leading-relaxed text-scnt-text-muted sm:block">
                       {c.tagline}
                     </p>
-                    <span className="mt-8 inline-flex items-center gap-2 text-sm text-scnt-text transition-colors duration-[var(--duration-scnt)] ease-[var(--ease-scnt)]">
+                    <span className="mt-8 hidden sm:inline-flex items-center gap-2 text-sm text-scnt-text transition-colors duration-[var(--duration-scnt)] ease-[var(--ease-scnt)]">
                       {t('home.fc.enter')}
                       <span className="inline-block text-scnt-text/35 transition-transform duration-[var(--duration-scnt)] ease-[var(--ease-scnt)] group-hover/card:translate-x-1 group-hover/card:rotate-12">
                         <EightPointStar size={11} />
