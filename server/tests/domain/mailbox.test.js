@@ -217,6 +217,38 @@ describe("Admin mailbox", () => {
     expect(forwarded.body.data.skippedFiles).toEqual(["bottle.webp"]);
   });
 
+  it("stores contact form requests, and verifies only a member's own email and order", async () => {
+    const { user, headers } = member;
+    const own = await Order.collection.insertOne({ user: user._id, total: 1, status: "PENDING", items: [], createdAt: new Date() });
+    const ref = `SCNT-${String(own.insertedId).slice(-8).toUpperCase()}`;
+    const text = `Request ${run}`;
+    const send = (overrides, auth) =>
+      testClient.post("/api/mail/requests", { topic: "damaged", name: "Mona", email: user.email, message: text, ...overrides }, auth);
+    const latest = () => MailMessage.findOne({ text }).sort({ createdAt: -1 }).lean();
+    try {
+      expect((await send({ order: ref.replace("SCNT-", "#").toLowerCase() }, headers)).status).toBe(201);
+      const request = await latest();
+      expect(request).toMatchObject({ subject: `Damaged or wrong item - ${ref}`, direction: "in", read: false, senderVerified: true });
+      expect(emailService.sendEmail.mock.lastCall[0].subject).toContain(ref);
+      // The mailbox answers it like any email
+      expect((await newDraft({ replyTo: request._id })).threadId).toBe(request.threadId);
+
+      expect((await send({ order: "SCNT-00000000" }, headers)).status).toBe(201);
+      expect((await latest()).senderVerified).toBe(false);
+      expect((await send({ order: ref })).status).toBe(201);
+      expect((await latest()).senderVerified).toBe(false);
+
+      const email = customer;
+      expect((await send({ email, topic: "constructor" })).status).toBe(400);
+      expect((await send({ email, message: { $ne: "" } })).status).toBe(400);
+      expect((await send({ email: "not-an-email" })).status).toBe(400);
+      expect(await MailMessage.countDocuments({ text })).toBe(3);
+    } finally {
+      await MailMessage.deleteMany({ text });
+      await Order.deleteOne({ _id: own.insertedId });
+    }
+  });
+
   it("finds a customer's account, guest and member orders, and offline sales", async () => {
     const { _id: user, email } = member.user;
     const at = new Date();

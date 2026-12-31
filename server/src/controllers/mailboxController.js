@@ -24,6 +24,11 @@ const receiveInbound = asyncHandler(async (req, res) => {
   res.status(200).json(successResponse({ id }, "Email stored"));
 });
 
+const createRequest = asyncHandler(async (req, res) => {
+  await mailboxService.createRequest(req.user?.userId, req.body);
+  res.status(201).json(successResponse(null, "Request received"));
+});
+
 const listThreads = asyncHandler(async (req, res) => {
   res.json(successResponse(await mailboxService.listThreads(req.query)));
 });
@@ -98,6 +103,7 @@ const getCustomer = asyncHandler(async (req, res) => {
 module.exports = {
   requireWebhookSecret,
   receiveInbound,
+  createRequest,
   listThreads,
   getThread,
   updateThread,

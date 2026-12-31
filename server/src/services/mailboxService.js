@@ -8,6 +8,7 @@ const OfflineSale = require("../models/OfflineSale");
 const Order = require("../models/Order");
 const User = require("../models/User");
 const emailService = require("./emailService");
+const env = require("../config/env");
 const ApiError = require("../utils/ApiError");
 const { escapeRegex } = require("../utils/searchText");
 
@@ -159,6 +160,71 @@ const receiveInbound = async (raw, recipient) => {
     await addRecipient();
   }
   return _id;
+};
+
+// ---- Contact form ----
+
+const REQUEST_TOPICS = {
+  delivery: "Where is my order",
+  change: "Change or cancel",
+  damaged: "Damaged or wrong item",
+  return: "Return",
+  points: "Points and rewards",
+  scent: "Choosing a scent",
+  other: "Question",
+};
+
+/** Stores a contact form message like an incoming email, so it is answered from the mailbox. */
+const createRequest = async (userId, body = {}) => {
+  const clean = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+  const oneLine = (value, max) => clean(value, max).replace(/\s+/g, " ");
+  const topic = Object.hasOwn(REQUEST_TOPICS, body.topic) ? REQUEST_TOPICS[body.topic] : null;
+  const name = oneLine(body.name, 100);
+  const email = clean(body.email, 254).toLowerCase();
+  const text = clean(body.message, 5000);
+  if (!topic || !name || !text) throw new ApiError(400, "topic, name and message are required");
+  if (!EMAIL_REGEX.test(email)) throw new ApiError(400, "A valid email is required");
+
+  const typedOrder = oneLine(body.order, 40);
+  const orderTail = typedOrder.match(/^(?:SCNT-|#)?([0-9a-f]{8})$/i)?.[1].toLowerCase();
+  const order = orderTail ? `SCNT-${orderTail.toUpperCase()}` : typedOrder;
+
+  // Verified only when the account, its email and the order all belong together.
+  const user = userId ? await User.findById(userId).select("email isEmailVerified") : null;
+  let senderVerified = Boolean(user?.isEmailVerified && user.email === email);
+  if (senderVerified && order) {
+    const own = await Order.find({ user: user._id }).select("_id").lean();
+    senderVerified = own.some(({ _id }) => String(_id).slice(-8) === orderTail);
+  }
+
+  const _id = crypto.randomUUID();
+  const support = String(env.supportEmail || env.ordersEmail || "").toLowerCase();
+  const subject = order ? `${topic} - ${order}` : topic;
+  await MailMessage.create({
+    _id,
+    threadId: _id,
+    direction: "in",
+    status: "received",
+    from: { name, email },
+    to: [{ email: support }],
+    deliveredTo: [support],
+    subject,
+    baseSubject: baseSubject(subject),
+    text,
+    senderVerified,
+  });
+
+  // Real emails are also forwarded to the owner's inbox. This is the same signal for the form.
+  emailService
+    .sendEmail({
+      to: env.orderNotifyEmail,
+      subject: `New customer request: ${subject}`,
+      text: `${name} (${email}) wrote:\n\n${text}\n\nReply from the Mailbox in the SCNT.eg admin within 24 hours.`,
+    })
+    .then((result) => {
+      if (!result.sent) throw new Error(result.reason);
+    })
+    .catch((error) => console.error("Failed to send customer request alert:", error.message));
 };
 
 // ---- Conversations ----
@@ -475,6 +541,7 @@ const getCustomer = async (rawEmail) => {
 
 module.exports = {
   receiveInbound,
+  createRequest,
   listThreads,
   getThread,
   updateThread,
