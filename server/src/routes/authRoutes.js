@@ -17,6 +17,12 @@ router.post(
 );
 router.post("/forgot-password", rateLimit({ max: 30, windowMs: 60 * MINUTE }), authController.forgotPassword);
 router.post("/reset-password", rateLimit({ max: 30, windowMs: 60 * MINUTE }), authController.resetPassword);
+router.post(
+  "/change-password",
+  authMiddleware,
+  rateLimit({ max: 10, windowMs: 15 * MINUTE, key: (req) => req.user.userId }),
+  authController.changePassword
+);
 router.post("/verify-email", authController.verifyEmail);
 router.post(
   "/resend-verification-email",

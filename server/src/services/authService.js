@@ -19,6 +19,13 @@ const requireValidPassword = (password) => {
   }
 };
 
+/** Signs out every session opened before now. */
+const newPasswordFields = async (password) => ({
+  password: await bcrypt.hash(password, 10),
+  // Whole seconds, to match the JWT "iat" it is compared with
+  passwordChangedAt: new Date(Math.floor(Date.now() / 1000) * 1000),
+});
+
 const sanitizeUser = (user) => ({
   id: user._id,
   full_name: user.full_name,
@@ -302,15 +309,29 @@ const resetPassword = async ({ token, password }) => {
 
   const user = await userRepository.finishPasswordReset(
     crypto.createHash("sha256").update(cleanToken).digest("hex"),
-    {
-      password: await bcrypt.hash(password, 10),
-      // Whole seconds, to match the JWT "iat" it is compared with
-      passwordChangedAt: new Date(Math.floor(Date.now() / 1000) * 1000),
-    }
+    await newPasswordFields(password)
   );
   if (!user) throw new ApiError(400, "Invalid or expired reset link");
 
   return { reset: true };
+};
+
+const changePassword = async (userId, { currentPassword, newPassword } = {}) => {
+  requireValidPassword(newPassword);
+  const user = await userRepository.findById(userId);
+  if (!user) throw new ApiError(404, "User not found");
+  // 400, because the website signs the customer out on a 401
+  if (typeof currentPassword !== "string" || !(await bcrypt.compare(currentPassword, user.password))) {
+    throw new ApiError(400, "Current password is incorrect");
+  }
+
+  await userRepository.updateById(userId, {
+    ...(await newPasswordFields(newPassword)),
+    // An emailed reset link must not undo this change
+    passwordResetToken: null,
+    passwordResetExpiresAt: null,
+  });
+  return { token: signToken({ userId: user._id, role: user.role }) };
 };
 
 module.exports = {
@@ -322,4 +343,5 @@ module.exports = {
   resendVerificationEmail,
   forgotPassword,
   resetPassword,
+  changePassword,
 };

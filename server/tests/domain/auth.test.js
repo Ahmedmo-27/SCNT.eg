@@ -2,6 +2,7 @@ const crypto = require("node:crypto");
 const testClient = require("../helpers/testClient");
 const { getUserAuth } = require("../helpers/authHelper");
 const User = require("../../src/models/User");
+const { signToken } = require("../../src/utils/jwt");
 const { sendPasswordResetEmail } = require("../../src/services/emailService");
 
 describe("Auth Domain Test Suite", () => {
@@ -166,6 +167,48 @@ describe("Auth Domain Test Suite", () => {
       expect(res.body.success).toBe(true);
       expect(res.body.message).toBe("Verification email sent");
       expect(res.body.data.sent).toBe(true);
+    });
+  });
+
+  describe("Password Change (POST /api/auth/change-password)", () => {
+    const newPassword = "ChangedPassword456!";
+    const bearer = (token) => ({ Authorization: `Bearer ${token}` });
+    const me = (token) => testClient.get("/api/auth/me", bearer(token));
+    let email, session;
+    const change = (currentPassword, next = newPassword) =>
+      testClient.post("/api/auth/change-password", { currentPassword, newPassword: next }, bearer(session));
+
+    beforeAll(async () => {
+      email = `auth.test.change.${timestamp}@scnt.eg`;
+      const { body } = await testClient.post("/api/auth/register", { full_name: "Password Change", email, password: testPassword });
+      // Opened a minute ago, so the whole-second comparison cannot decide the result
+      session = signToken({ userId: body.data.user.id, role: "user", iat: Math.floor(Date.now() / 1000) - 60 });
+    });
+
+    it("needs a session", async () => {
+      expect((await testClient.post("/api/auth/change-password", { newPassword })).status).toBe(401);
+    });
+
+    it("rejects a wrong password or bad input with 400 and keeps the customer signed in", async () => {
+      expect((await change("WrongPassword123!")).status).toBe(400);
+      expect((await change({ $ne: null })).status).toBe(400);
+      expect((await change(testPassword, "short")).status).toBe(400);
+      expect((await me(session)).status).toBe(200);
+    });
+
+    it("changes the password, signs out other sessions and cancels a waiting reset link", async () => {
+      await testClient.post("/api/auth/forgot-password", { email });
+      const resetToken = sendPasswordResetEmail.mock.lastCall[0].token;
+
+      const res = await change(testPassword);
+      expect(res.status).toBe(200);
+      expect((await me(session)).status).toBe(401);
+      expect((await me(res.body.data.token)).status).toBe(200);
+
+      const reset = await testClient.post("/api/auth/reset-password", { token: resetToken, password: "FromOldLink789!" });
+      expect(reset.status).toBe(400);
+      expect((await testClient.post("/api/auth/login", { email, password: testPassword })).status).toBe(401);
+      expect((await testClient.post("/api/auth/login", { email, password: newPassword })).status).toBe(200);
     });
   });
 

@@ -47,6 +47,11 @@ const resetPassword = asyncHandler(async (req, res) => {
   res.status(200).json(successResponse(result, "Password reset successfully"));
 });
 
+const changePassword = asyncHandler(async (req, res) => {
+  const result = await authService.changePassword(req.user.userId, req.body);
+  res.status(200).json(successResponse(result, "Password changed successfully"));
+});
+
 module.exports = {
   register,
   login,
@@ -56,4 +61,5 @@ module.exports = {
   resendVerificationEmail,
   forgotPassword,
   resetPassword,
+  changePassword,
 };

@@ -1,10 +1,11 @@
-import { apiGetDataAuthed, apiPatchDataAuthed, apiPostData, apiPostVisitorData } from './api'
+import { apiGetDataAuthed, apiPatchDataAuthed, apiPostData, apiPostDataAuthed, apiPostVisitorData } from './api'
 
 export type AuthUser = {
   id: string
   full_name: string
   email: string
   role: string
+  isEmailVerified?: boolean
   address?: {
     fullName?: string
     phone?: string
@@ -70,6 +71,10 @@ export function verifyEmailWithToken(token: string): Promise<AuthUser> {
   return pending
 }
 
+export function resendVerificationEmail(): Promise<{ sent?: true; alreadyVerified?: true }> {
+  return apiPostDataAuthed('/auth/resend-verification-email', {})
+}
+
 export function registerAccount(payload: RegisterPayload): Promise<AuthSuccess> {
   return apiPostVisitorData<AuthSuccess>('/auth/register', payload)
 }
@@ -84,6 +89,11 @@ export function requestPasswordReset(email: string): Promise<unknown> {
 
 export function resetPassword(token: string, password: string): Promise<unknown> {
   return apiPostData('/auth/reset-password', { token, password })
+}
+
+/** Signs out every other session, so the caller must store the new token. */
+export function changePassword(currentPassword: string, newPassword: string): Promise<{ token: string }> {
+  return apiPostDataAuthed('/auth/change-password', { currentPassword, newPassword })
 }
 
 export function fetchProfile(): Promise<AuthUser> {
