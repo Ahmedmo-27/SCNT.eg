@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { EightPointStar } from '../ui/EightPointStar'
 import { useCatalog } from '../../context/CatalogContext'
+import { useCircle } from '../../hooks/useCircle'
 import { useI18n } from '../../i18n/I18nContext'
-import { fetchLoyalty, type LoyaltyReward, type LoyaltySummary } from '../../services/loyaltyApi'
+import type { LoyaltyReward } from '../../services/loyaltyApi'
 import { DiscoveryCard } from './DiscoveryCard'
 import { ReferralShare } from './ReferralShare'
 import { webpSrc } from '../../lib/webpSrc'
@@ -29,30 +29,12 @@ function FillingBottle({ src, level }: { src: string; level: number }) {
   )
 }
 
-/** Points balance and rewards on the profile. Change refreshKey to reload. */
-export function CircleCard({ refreshKey }: { refreshKey?: unknown }) {
-  const { t, locale } = useI18n()
+/** Points balance and rewards, then the referral offer. */
+export function CircleCard() {
+  const { t } = useI18n()
   const { products } = useCatalog()
-  const [data, setData] = useState<LoyaltySummary | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { data, failed, retry, n, set, bottle, ship, has, headline, slots } = useCircle()
 
-  useEffect(() => {
-    let cancelled = false
-    fetchLoyalty()
-      .then((d) => {
-        if (cancelled) return
-        setData(d)
-        setFailed(false)
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [refreshKey])
-
-  const n = (value: number) => value.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-EG')
   const bottlePng = products.find((p) => p.clearBackground_Image)?.clearBackground_Image
   const bottleSrc = webpSrc(bottlePng) ?? bottlePng
 
@@ -64,87 +46,85 @@ export function CircleCard({ refreshKey }: { refreshKey?: unknown }) {
   )
   if (!data) {
     return (
-      <Card asMotion={false} className="mt-8 p-6">
+      <Card asMotion={false} className="p-6">
         {title}
         <p className="mt-4 text-sm text-scnt-text-muted">{failed ? t('circle.loadErr') : t('circle.loading')}</p>
+        {failed ? (
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-3 rounded-full border border-scnt-border/80 px-4 py-2.5 text-sm text-scnt-text transition-colors hover:bg-scnt-bg-muted/60"
+          >
+            {t('profile.retry')}
+          </button>
+        ) : null}
       </Card>
     )
   }
 
-  const { balance, pending, rewards } = data
-  const set = rewards.find((r) => r.picks)
-  const bottle = rewards.find((r) => r.size)
-  const ship = rewards.find((r) => r.freeShipping)
-  const has = (r?: LoyaltyReward) => Boolean(r && balance >= r.points)
+  const { balance, pending } = data
   const ready = has(bottle) || has(set)
 
-  const headline = has(bottle)
-    ? t('circle.bottleReady')
-    : has(set)
-      ? t('circle.setReady')
-      : balance + pending === 0 || !set
-        ? t('circle.start')
-        : t('circle.toSet', { n: n(set.points - balance) })
-
   const status = (r: LoyaltyReward) =>
-    has(r) ? t('circle.ready') : t('circle.left', { n: n(r.points - balance) })
+    has(r)
+      ? t('circle.ready')
+      : balance + pending >= r.points
+        ? t('circle.soon')
+        : t('circle.left', { n: n(r.points - balance) })
 
   return (
-    <Card asMotion={false} className="mt-8 p-6 sm:p-8">
-      <div className="animate-scnt-enter grid items-center gap-8 lg:grid-cols-[1.1fr_1.6fr]">
-        <div>
-          {title}
-          <h2 className="mt-3 text-balance font-serif text-3xl leading-tight text-scnt-text sm:text-4xl">{headline}</h2>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-scnt-text-muted">
-            {has(bottle) ? t('circle.bottleHow') : has(set) ? t('circle.setHow') : t('circle.how')}
-          </p>
-          <p className="mt-4 text-sm text-scnt-text">
-            <span className="font-medium">{t('circle.points', { n: n(balance) })}</span>
-            {pending > 0 ? (
-              <span className="block text-scnt-text-muted">{t('circle.pending', { n: n(pending) })}</span>
-            ) : null}
-          </p>
-          <Button to="/shop" className="mt-6" variant={ready ? 'primary' : 'outline'}>
-            {t('circle.shop')}
-          </Button>
-        </div>
+    <>
+      <Card asMotion={false} className="p-6 sm:p-8">
+        <div className="animate-scnt-enter grid items-center gap-8 lg:grid-cols-[1.1fr_1.6fr]">
+          <div>
+            {title}
+            <h2 className="mt-3 text-balance font-serif text-3xl leading-tight text-scnt-text sm:text-4xl">{headline}</h2>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-scnt-text-muted">
+              {has(bottle) ? t('circle.bottleHow') : has(set) ? t('circle.setHow') : t('circle.how')}
+            </p>
+            <p className="mt-4 text-sm text-scnt-text">
+              <span className="font-medium">{t('circle.points', { n: n(balance) })}</span>
+              {pending > 0 ? (
+                <span className="block text-scnt-text-muted">{t('circle.pending', { n: n(pending) })}</span>
+              ) : null}
+            </p>
+            <Button to="/shop" className="mt-6" variant={ready ? 'primary' : 'outline'}>
+              {t('circle.shop')}
+            </Button>
+          </div>
 
-        <ul className="grid gap-8 sm:grid-cols-[1.5fr_1fr]">
-          {set?.picks ? (
-            <li>
-              <DiscoveryCard
-                slots={Array.from({ length: set.picks }, (_, i) => ({
-                  // The vials fill one after another.
-                  level: Math.min(1, Math.max(0, (balance / set.points) * set.picks! - i)),
-                }))}
-              />
-              <p className="mt-4 font-serif text-xl text-scnt-text">{t('circle.setName')}</p>
-              <p className="text-sm text-scnt-text-muted">{t('circle.setDesc')}</p>
-              <p className="mt-1 text-sm font-medium text-scnt-text">{status(set)}</p>
-            </li>
-          ) : null}
-          {bottle ? (
-            <li className="flex flex-col">
-              <div className="flex flex-1 items-end justify-center">
-                {bottleSrc ? <FillingBottle src={bottleSrc} level={Math.min(1, balance / bottle.points)} /> : null}
-              </div>
-              <p className="mt-4 font-serif text-xl text-scnt-text">{t('circle.bottleName')}</p>
-              <p className="text-sm text-scnt-text-muted">{t('circle.bottleDesc')}</p>
-              <p className="mt-1 text-sm font-medium text-scnt-text">{status(bottle)}</p>
-            </li>
-          ) : null}
-          {ship ? (
-            <li className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-scnt-border pt-5 sm:col-span-2">
-              <div>
-                <p className="font-serif text-xl text-scnt-text">{t('circle.shipName')}</p>
-                <p className="text-sm text-scnt-text-muted">{t('circle.shipDesc')}</p>
-              </div>
-              <p className="text-sm font-medium text-scnt-text">{status(ship)}</p>
-            </li>
-          ) : null}
-        </ul>
-      </div>
-      <ReferralShare code={data.referralCode} points={data.referralPoints} />
-    </Card>
+          <ul className="grid gap-8 sm:grid-cols-[1.5fr_1fr]">
+            {set?.picks ? (
+              <li>
+                <DiscoveryCard slots={slots} />
+                <p className="mt-4 font-serif text-xl text-scnt-text">{t('circle.setName')}</p>
+                <p className="text-sm text-scnt-text-muted">{t('circle.setDesc')}</p>
+                <p className="mt-1 text-sm font-medium text-scnt-text">{status(set)}</p>
+              </li>
+            ) : null}
+            {bottle ? (
+              <li className="flex flex-col">
+                <div className="flex flex-1 items-end justify-center">
+                  {bottleSrc ? <FillingBottle src={bottleSrc} level={Math.min(1, balance / bottle.points)} /> : null}
+                </div>
+                <p className="mt-4 font-serif text-xl text-scnt-text">{t('circle.bottleName')}</p>
+                <p className="text-sm text-scnt-text-muted">{t('circle.bottleDesc')}</p>
+                <p className="mt-1 text-sm font-medium text-scnt-text">{status(bottle)}</p>
+              </li>
+            ) : null}
+            {ship ? (
+              <li className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-scnt-border pt-5 sm:col-span-2">
+                <div>
+                  <p className="font-serif text-xl text-scnt-text">{t('circle.shipName')}</p>
+                  <p className="text-sm text-scnt-text-muted">{t('circle.shipDesc')}</p>
+                </div>
+                <p className="text-sm font-medium text-scnt-text">{status(ship)}</p>
+              </li>
+            ) : null}
+          </ul>
+        </div>
+      </Card>
+      <ReferralShare code={data.referralCode} points={data.referralPoints} wide className="mt-6" />
+    </>
   )
 }

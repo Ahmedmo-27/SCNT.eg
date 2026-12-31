@@ -58,10 +58,10 @@ export const ROUTE_SEO: Record<
     },
   },
   '/contact': {
-    title: { en: 'Contact SCNT.eg', ar: 'تواصل مع SCNT.eg' },
+    title: { en: 'Contact and Help', ar: 'التواصل والمساعدة' },
     description: {
-      en: 'Get in touch with SCNT.eg for fragrance support, order help, and product recommendations tailored to your scent preferences.',
-      ar: 'تواصل مع SCNT.eg للمساعدة في الطلبات وتوصيات عطرية مناسبة لذوقك.',
+      en: 'Get help with SCNT.eg orders, delivery, returns, rewards and choosing a scent, or send us a message. We reply within 24 hours.',
+      ar: 'مساعدة في طلبات SCNT.eg والتوصيل والإرجاع والمكافآت واختيار العطر، أو أرسل لنا رسالة. نرد خلال ٢٤ ساعة.',
     },
   },
   '/faqs': {
@@ -135,6 +135,16 @@ export const ROUTE_SEO: Record<
   '/profile': {
     title: { en: 'My Profile', ar: 'حسابي' },
     description: { en: 'Manage your SCNT.eg account profile and preferences.', ar: 'أدر بيانات حسابك وتفضيلاتك.' },
+    noindex: true,
+  },
+  '/profile/rewards': {
+    title: { en: 'My Rewards', ar: 'مكافآتي' },
+    description: { en: 'Your SCNT Circle points, rewards and referral code.', ar: 'نقاطك ومكافآتك وكود الإحالة في SCNT Circle.' },
+    noindex: true,
+  },
+  '/profile/details': {
+    title: { en: 'Personal Info', ar: 'بياناتي الشخصية' },
+    description: { en: 'Edit your contact details and delivery address.', ar: 'عدّل بيانات التواصل وعنوان التوصيل.' },
     noindex: true,
   },
   '/admin': {

@@ -46,7 +46,7 @@ export function CircleRewards() {
           </h2>
           <p className="mt-5 max-w-md text-base leading-relaxed text-scnt-text-muted">{t('home.circle.body')}</p>
           {getStoredAuthToken() ? (
-            <Button to="/profile" className="mt-8">
+            <Button to="/profile/rewards" className="mt-8">
               {t('home.circle.see')}
             </Button>
           ) : (
@@ -104,7 +104,7 @@ export function CircleRewards() {
             </li>
             <li className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-scnt-border pt-5 sm:col-span-2">
               <div>
-                <h3 className="font-serif text-2xl text-scnt-text">{t('referral.shareTitle')}</h3>
+                <h3 className="font-serif text-2xl text-scnt-text">{t('home.referral.title')}</h3>
                 <p className="text-sm text-scnt-text-muted">{t('home.referral.body')}</p>
               </div>
               <p className="text-sm font-medium text-scnt-text">+{points(REFERRAL_POINTS)}</p>

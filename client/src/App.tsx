@@ -41,6 +41,12 @@ const ResetPasswordPage = lazy(() =>
   import('./pages/PasswordResetPages').then((m) => ({ default: m.ResetPasswordPage })),
 )
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })))
+const ProfileRewardsPage = lazy(() =>
+  import('./pages/ProfileRewardsPage').then((m) => ({ default: m.ProfileRewardsPage })),
+)
+const ProfileDetailsPage = lazy(() =>
+  import('./pages/ProfileDetailsPage').then((m) => ({ default: m.ProfileDetailsPage })),
+)
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })))
 const ReviewPage = lazy(() => import('./pages/ReviewPage').then((m) => ({ default: m.ReviewPage })))
 const TermsPage = lazy(() => import('./pages/LegalPolicyPage').then((m) => ({ default: m.TermsPage })))
@@ -154,6 +160,8 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/rewards" element={<ProfileRewardsPage />} />
+            <Route path="/profile/details" element={<ProfileDetailsPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/review" element={<ReviewPage />} />
             <Route path="/terms-of-service" element={<TermsPage />} />

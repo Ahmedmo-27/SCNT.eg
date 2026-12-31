@@ -84,7 +84,7 @@ export const apiDeleteDataAuthed = <T>(path: string) => request<T>('DELETE', pat
 /** Register and login: the guest ids let the server move the guest cart into the account. */
 export const apiPostVisitorData = <T>(path: string, body: unknown) => request<T>('POST', path, { body, visitor: true })
 
-/** Cart and orders: work for members and guests. */
+/** Cart, orders and contact form: work for members and guests. */
 export const apiGetCartData = <T>(path: string) => request<T>('GET', path, { auth: 'optional', visitor: true })
 export const apiPostCartData = <T>(path: string, body: unknown) =>
   request<T>('POST', path, { body, auth: 'optional', visitor: true })

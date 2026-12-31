@@ -449,9 +449,13 @@ const ARABIC_NAMES: Record<string, string> = {
 }
 
 /** Orders keep the English name, which free Cairo delivery is checked against. Only the label is translated. */
+export function locationLabel(name: string, locale: Locale): string {
+  return locale === 'ar' ? (ARABIC_NAMES[name] ?? name) : name
+}
+
 export function locationOptions(names: readonly string[], locale: Locale): { value: string; label: string }[] {
   if (locale !== 'ar') return names.map((name) => ({ value: name, label: name }))
   return names
-    .map((name) => ({ value: name, label: ARABIC_NAMES[name] ?? name }))
+    .map((name) => ({ value: name, label: locationLabel(name, locale) }))
     .sort((a, b) => a.label.localeCompare(b.label, 'ar'))
 }

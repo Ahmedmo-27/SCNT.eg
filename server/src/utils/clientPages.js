@@ -10,6 +10,8 @@ const CLIENT_ONLY_ROUTES = new Set([
   "/forgot-password",
   "/reset-password",
   "/profile",
+  "/profile/rewards",
+  "/profile/details",
   "/admin",
 ]);
 

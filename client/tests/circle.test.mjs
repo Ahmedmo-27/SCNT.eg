@@ -11,6 +11,10 @@ test('the rewards we advertise are the rewards the server gives', () => {
   assert.deepEqual([DISCOVERY_SET, FREE_SHIPPING, FREE_BOTTLE], server.REWARDS)
 })
 
+test('one referral earns enough for a discovery set, as the referral card says', () => {
+  assert.ok(REFERRAL_POINTS >= DISCOVERY_SET.points)
+})
+
 test('advertised points match the server, including after a discount', () => {
   for (const [subtotal, discount] of [[399.9, 0], [400, 0], [500, 125], [500, 600]]) {
     assert.equal(circlePoints(subtotal - discount), server.calculatePoints({ subtotal, discount }))

@@ -7,6 +7,7 @@ export type OrderLineProduct = {
   name: string
   slug?: string
   images?: string[]
+  translations?: { ar?: { name?: string } }
 }
 
 export type OrderLine = {
