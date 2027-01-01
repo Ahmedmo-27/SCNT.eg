@@ -1,6 +1,7 @@
 const testClient = require("../helpers/testClient");
 const { getUserAuth } = require("../helpers/authHelper");
 const User = require("../../src/models/User");
+const Visit = require("../../src/models/Visit");
 
 describe("Auth Defensive Boundary & Edge-Case Validation Harness", () => {
   let existingUserAuth;
@@ -187,6 +188,38 @@ describe("Auth Defensive Boundary & Edge-Case Validation Harness", () => {
       expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
       expect(res.body.message).toMatch(/address must be an object/i);
+    });
+  });
+
+  describe("Visitor ID sent as a query object", () => {
+    const stamp = Date.now();
+    const guestId = `edge-auth-guest-${stamp}`;
+    const ownId = `edge-auth-own-${stamp}`;
+    const visit = (visitorId) => ({ visitorId, sessionId: visitorId, path: "/" });
+
+    afterEach(() => Visit.deleteMany({ visitorId: { $in: [guestId, ownId] } }));
+
+    it.each(["register", "login"])("%s links only the visitor's own visits", async (action) => {
+      await Visit.create([visit(guestId), visit(ownId)]);
+      const credentials = { email: `edge.auth.visitor.${action}.${stamp}@scnt.eg`, password: "ValidPassword123!" };
+      const signUp = { ...credentials, full_name: "Edge Visitor" };
+      const visitorId = { $regex: `^${guestId}$` };
+
+      const registered = await testClient.post("/api/auth/register", action === "register" ? { ...signUp, visitorId } : signUp);
+      expect(registered.status).toBe(201);
+      if (action === "login") {
+        expect((await testClient.post("/api/auth/login", { ...credentials, visitorId })).status).toBe(200);
+      }
+
+      // Visits are linked in the background, so wait for a normal login's link to land.
+      await testClient.post("/api/auth/login", { ...credentials, visitorId: ownId });
+      let own;
+      for (let i = 0; i < 50 && !own?.userId; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        own = await Visit.findOne({ visitorId: ownId });
+      }
+      expect(String(own.userId)).toBe(registered.body.data.user.id);
+      expect((await Visit.findOne({ visitorId: guestId })).userId).toBeNull();
     });
   });
 });

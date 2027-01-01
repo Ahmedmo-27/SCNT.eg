@@ -99,7 +99,7 @@ const register = async ({ full_name, email, password, address: addressInput, vis
   if (visitorId) {
     try {
       await cartRepository.mergeGuestCartIntoUserCart(visitorId, user._id);
-      Visit.updateMany({ visitorId, userId: null }, { $set: { userId: user._id } }).catch(() => {});
+      Visit.updateMany({ visitorId: String(visitorId).trim(), userId: null }, { $set: { userId: user._id } }).catch(() => {});
     } catch {
       // non-blocking merge failure
     }
@@ -143,7 +143,7 @@ const login = async ({ email, password, visitorId }) => {
   if (visitorId) {
     try {
       await cartRepository.mergeGuestCartIntoUserCart(visitorId, user._id);
-      Visit.updateMany({ visitorId, userId: null }, { $set: { userId: user._id } }).catch(() => {});
+      Visit.updateMany({ visitorId: String(visitorId).trim(), userId: null }, { $set: { userId: user._id } }).catch(() => {});
     } catch {
       // non-blocking merge failure
     }
