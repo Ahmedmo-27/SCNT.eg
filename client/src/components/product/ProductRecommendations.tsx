@@ -107,7 +107,7 @@ export function ProductRecommendations({
                   <p className="text-[0.6rem] uppercase tracking-[0.16em] text-scnt-text-muted">
                     {t('pc.inspiredBy')} {p.inspiredBy}
                   </p>
-                  <p className="line-clamp-2 text-xs italic text-scnt-text-muted/95">
+                  <p className="line-clamp-2 text-xs italic text-scnt-text-muted">
                     {p.vibeSentence}
                   </p>
                   <p className="pt-1 text-sm text-scnt-text-muted">{t('product.fromPrice', { price: formatEgp(p.sizes?.[0]?.price ?? 500, locale) })}</p>

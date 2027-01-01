@@ -24,7 +24,7 @@ export function NotFoundPage() {
         </p>
         <h1 className="font-serif text-4xl text-scnt-text sm:text-5xl">{t('notFound.title')}</h1>
         <p className="mt-5 max-w-md text-scnt-text-muted">{t('notFound.sub')}</p>
-        <p className="mt-6 max-w-full break-all text-xs text-scnt-text-muted/80">
+        <p className="mt-6 max-w-full break-all text-xs text-scnt-text-muted">
           <span className="font-medium text-scnt-text-muted">{t('notFound.pathLabel')}</span>{' '}
           <code className="rounded-md bg-scnt-bg-elevated/60 px-1.5 py-0.5 font-mono text-[0.7rem] text-scnt-text-muted sm:text-xs">
             {pathname}

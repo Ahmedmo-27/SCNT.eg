@@ -76,26 +76,26 @@ const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
 }
 
 const CATEGORY_COLORS: Record<ExpenseCategory, string> = {
-  OILS: 'bg-amber-500/10 text-amber-700 border-amber-500/20',
-  FRAGRANT_ALCOHOL: 'bg-blue-500/10 text-blue-700 border-blue-500/20',
-  CLEANING_ALCOHOL: 'bg-cyan-500/10 text-cyan-700 border-cyan-500/20',
-  BOTTLES: 'bg-indigo-500/10 text-indigo-700 border-indigo-500/20',
-  BOTTLES_50ML: 'bg-indigo-500/10 text-indigo-700 border-indigo-500/20',
-  BOTTLES_100ML: 'bg-indigo-500/10 text-indigo-700 border-indigo-500/20',
-  BOXES: 'bg-purple-500/10 text-purple-700 border-purple-500/20',
-  BOXES_50ML: 'bg-purple-500/10 text-purple-700 border-purple-500/20',
-  BOXES_100ML: 'bg-purple-500/10 text-purple-700 border-purple-500/20',
-  BOTTLE_STICKERS: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20',
-  BOX_SEALING_STICKERS: 'bg-teal-500/10 text-teal-700 border-teal-500/20',
-  BOX_TOP_STICKERS: 'bg-lime-500/10 text-lime-700 border-lime-500/20',
-  THANK_YOU_CARDS: 'bg-pink-500/10 text-pink-700 border-pink-500/20',
-  DECANT_CARDS: 'bg-rose-500/10 text-rose-700 border-rose-500/20',
-  DECANTS_3ML: 'bg-orange-500/10 text-orange-700 border-orange-500/20',
-  WRAPPING_SHEETS: 'bg-violet-500/10 text-violet-700 border-violet-500/20',
+  OILS: 'bg-amber-500/10 text-amber-800 border-amber-500/20',
+  FRAGRANT_ALCOHOL: 'bg-blue-500/10 text-blue-800 border-blue-500/20',
+  CLEANING_ALCOHOL: 'bg-cyan-500/10 text-cyan-800 border-cyan-500/20',
+  BOTTLES: 'bg-indigo-500/10 text-indigo-800 border-indigo-500/20',
+  BOTTLES_50ML: 'bg-indigo-500/10 text-indigo-800 border-indigo-500/20',
+  BOTTLES_100ML: 'bg-indigo-500/10 text-indigo-800 border-indigo-500/20',
+  BOXES: 'bg-purple-500/10 text-purple-800 border-purple-500/20',
+  BOXES_50ML: 'bg-purple-500/10 text-purple-800 border-purple-500/20',
+  BOXES_100ML: 'bg-purple-500/10 text-purple-800 border-purple-500/20',
+  BOTTLE_STICKERS: 'bg-emerald-500/10 text-emerald-800 border-emerald-500/20',
+  BOX_SEALING_STICKERS: 'bg-teal-500/10 text-teal-800 border-teal-500/20',
+  BOX_TOP_STICKERS: 'bg-lime-500/10 text-lime-800 border-lime-500/20',
+  THANK_YOU_CARDS: 'bg-pink-500/10 text-pink-800 border-pink-500/20',
+  DECANT_CARDS: 'bg-rose-500/10 text-rose-800 border-rose-500/20',
+  DECANTS_3ML: 'bg-orange-500/10 text-orange-800 border-orange-500/20',
+  WRAPPING_SHEETS: 'bg-violet-500/10 text-violet-800 border-violet-500/20',
   SHREDDED_PAPER: 'bg-stone-500/10 text-stone-700 border-stone-500/20',
-  LAB_TOOLS: 'bg-sky-500/10 text-sky-700 border-sky-500/20',
-  PACKAGING_SHIPPING: 'bg-yellow-500/10 text-yellow-700 border-yellow-500/20',
-  MARKETING_GIVEAWAYS: 'bg-fuchsia-500/10 text-fuchsia-700 border-fuchsia-500/20',
+  LAB_TOOLS: 'bg-sky-500/10 text-sky-800 border-sky-500/20',
+  PACKAGING_SHIPPING: 'bg-yellow-500/10 text-yellow-800 border-yellow-500/20',
+  MARKETING_GIVEAWAYS: 'bg-fuchsia-500/10 text-fuchsia-800 border-fuchsia-500/20',
   MISCELLANEOUS: 'bg-zinc-500/10 text-zinc-700 border-zinc-500/20',
 }
 
@@ -1256,14 +1256,14 @@ export function ExpensesTab() {
       {/* Toast Feedback */}
       {feedback && (
         <div className="fixed bottom-6 right-6 z-50 rounded-lg bg-emerald-800 px-4 py-2.5 text-xs text-white shadow-xl animate-fade-in flex items-center gap-2">
-          <CheckIcon size={14} className="shrink-0 text-emerald-400" />
+          <CheckIcon size={14} className="shrink-0 text-emerald-800" />
           <span>{feedback}</span>
         </div>
       )}
 
       {/* Error Banner */}
       {error && (
-        <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-xs text-red-700 flex items-center justify-between">
+        <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-xs text-red-800 flex items-center justify-between">
           <span>{error}</span>
           <button className="underline font-medium" onClick={() => setError(null)}>
             Dismiss
@@ -1295,7 +1295,7 @@ export function ExpensesTab() {
 
         <Card asMotion={false} className="p-4 bg-scnt-bg/60 border-scnt-border/60">
           <p className="text-[11px] font-mono uppercase tracking-wider text-scnt-text-muted">Promo & Giveaways</p>
-          <p className="mt-1 text-2xl font-light text-fuchsia-700">
+          <p className="mt-1 text-2xl font-light text-fuchsia-800">
             {formatEgp(summary?.totals?.totalPromoSCS || 0)}
           </p>
           <p className="mt-1 text-[11px] text-scnt-text-muted">
@@ -1506,7 +1506,7 @@ export function ExpensesTab() {
                           )}
                           {item.notes && <p className="text-[11px] text-scnt-text-muted line-clamp-1">{item.notes}</p>}
                           {item.promotionDetails?.campaignName && (
-                            <span className="mt-0.5 inline-block text-[10px] text-fuchsia-700">
+                            <span className="mt-0.5 inline-block text-[10px] text-fuchsia-800">
                               Campaign: {item.promotionDetails.campaignName} ({item.promotionDetails.decantUnitsGiven} decants)
                             </span>
                           )}
@@ -1548,7 +1548,7 @@ export function ExpensesTab() {
                             <button
                               onClick={() => void handleDeleteExpense(item._id)}
                               disabled={busy}
-                              className="rounded px-2 py-1 text-[11px] text-red-600 hover:bg-red-50 transition-colors"
+                              className="rounded px-2 py-1 text-[11px] text-red-800 hover:bg-red-50 transition-colors"
                             >
                               Delete
                             </button>
@@ -1693,7 +1693,7 @@ export function ExpensesTab() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900">
                   <div className="flex items-center gap-1.5 font-medium">
-                    <LightbulbIcon size={16} className="shrink-0 text-amber-400" />
+                    <LightbulbIcon size={16} className="shrink-0 text-amber-800" />
                     <span>Individual Fragrance Oil Pricing</span>
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-amber-800">
@@ -1920,7 +1920,7 @@ export function ExpensesTab() {
               <div className="rounded-lg border border-scnt-border/40 p-3 bg-scnt-card/20 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-medium text-emerald-800">Bottle Stickers (Bought by the METER)</span>
-                  <span className="text-[11px] font-mono font-semibold text-emerald-700">
+                  <span className="text-[11px] font-mono font-semibold text-emerald-800">
                     {formatEgp(
                       ratesForm.stickers.bottleStickers.stickersPerMeter > 0
                         ? ratesForm.stickers.bottleStickers.costPerMeter /
@@ -1983,7 +1983,7 @@ export function ExpensesTab() {
               <div className="rounded-lg border border-scnt-border/40 p-3 bg-scnt-card/20 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-medium text-teal-800">Box Sealing Stickers (Sold by the SHEET)</span>
-                  <span className="text-[11px] font-mono font-semibold text-teal-700">
+                  <span className="text-[11px] font-mono font-semibold text-teal-800">
                     {formatEgp(
                       ratesForm.stickers.boxSealingStickers.stickersPerSheet > 0
                         ? ratesForm.stickers.boxSealingStickers.costPerSheet /
@@ -2046,7 +2046,7 @@ export function ExpensesTab() {
               <div className="rounded-lg border border-scnt-border/40 p-3 bg-scnt-card/20 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-medium text-lime-800">Box Top / Lid Stickers (Bought by the METER)</span>
-                  <span className="text-[11px] font-mono font-semibold text-lime-700">
+                  <span className="text-[11px] font-mono font-semibold text-lime-800">
                     {formatEgp(
                       ratesForm.stickers.boxTopStickers.stickersPerMeter > 0
                         ? ratesForm.stickers.boxTopStickers.costPerMeter /
@@ -2117,7 +2117,7 @@ export function ExpensesTab() {
               <div className="rounded-lg border border-scnt-border/40 p-3 bg-scnt-card/20 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-medium text-pink-800">Thank You Cards (In-Box / In-Order)</span>
-                  <span className="text-[11px] font-mono font-semibold text-pink-700">
+                  <span className="text-[11px] font-mono font-semibold text-pink-800">
                     {formatEgp(
                       ratesForm.cards.thankYouCard.batchQuantity > 0
                         ? ratesForm.cards.thankYouCard.batchCost / ratesForm.cards.thankYouCard.batchQuantity
@@ -2179,7 +2179,7 @@ export function ExpensesTab() {
               <div className="rounded-lg border border-scnt-border/40 p-3 bg-scnt-card/20 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-medium text-rose-800">Decant Cards (For 3ml Decant mount)</span>
-                  <span className="text-[11px] font-mono font-semibold text-rose-700">
+                  <span className="text-[11px] font-mono font-semibold text-rose-800">
                     {formatEgp(
                       ratesForm.cards.decantCard.batchQuantity > 0
                         ? ratesForm.cards.decantCard.batchCost / ratesForm.cards.decantCard.batchQuantity
@@ -2500,7 +2500,7 @@ export function ExpensesTab() {
                         </span>
                       </p>
                     ) : (
-                      <p className="font-semibold text-amber-700">
+                      <p className="font-semibold text-amber-800">
                         Not Set (0.00 EGP)
                       </p>
                     )}
@@ -2536,7 +2536,7 @@ export function ExpensesTab() {
               {selectedProduct && !isOilSet && (
                 <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-900 flex items-center justify-between">
                   <span>
-                    <span className="inline-flex items-center gap-1 text-amber-400"><AlertTriangleIcon size={14} className="shrink-0" /><strong>Oil price required:</strong></span> Each fragrance has a unique oil price. Please enter <strong>{selectedProduct.name}</strong>'s oil cost per kg above to compute total COGS and profit margin.
+                    <span className="inline-flex items-center gap-1 text-amber-800"><AlertTriangleIcon size={14} className="shrink-0" /><strong>Oil price required:</strong></span> Each fragrance has a unique oil price. Please enter <strong>{selectedProduct.name}</strong>'s oil cost per kg above to compute total COGS and profit margin.
                   </span>
                   <span className="font-mono text-[11px] text-amber-800">
                     Base Packaging & Alcohol: {formatEgp(activeBreakdowns.size100ml.baseNonOilCost || 0)}
@@ -2602,13 +2602,13 @@ export function ExpensesTab() {
                     <span className="text-scnt-text-muted">Courier Flyer</span>
                     <span className="font-mono">{formatEgp(activeBreakdowns.size100ml.packagingDetails.courierFlyer)}</span>
                   </div>
-                  <div className="flex justify-between pt-1 text-amber-800 dark:text-amber-300">
+                  <div className="flex justify-between pt-1 text-amber-800">
                     <span className="text-xs">2x 3ml Decants attached to Card (Purchased + Discovery)</span>
                     <span className="font-mono">{formatEgp(activeBreakdowns.size100ml.packageDecants?.totalCost ?? activeBreakdowns.size100ml.packagingDetails.packageDecantsTotal ?? 0)}</span>
                   </div>
                   <div className="flex justify-between pt-2 font-semibold text-sm border-t border-scnt-border/80">
                     <span>Full Package COGS (with 2 Decants)</span>
-                    <span className="text-emerald-700">{formatEgp(activeBreakdowns.size100ml.packageTotalCogs || activeBreakdowns.size100ml.totalCogs)}</span>
+                    <span className="text-emerald-800">{formatEgp(activeBreakdowns.size100ml.packageTotalCogs || activeBreakdowns.size100ml.totalCogs)}</span>
                   </div>
                   <div className="flex justify-between text-[11px] text-scnt-text-muted pt-0.5">
                     <span>Base Bottle COGS (Bottle only)</span>
@@ -2701,13 +2701,13 @@ export function ExpensesTab() {
                     <span className="text-scnt-text-muted">Courier Flyer</span>
                     <span className="font-mono">{formatEgp(activeBreakdowns.size50ml.packagingDetails.courierFlyer)}</span>
                   </div>
-                  <div className="flex justify-between pt-1 text-amber-800 dark:text-amber-300">
+                  <div className="flex justify-between pt-1 text-amber-800">
                     <span className="text-xs">2x 3ml Decants attached to Card (Purchased + Discovery)</span>
                     <span className="font-mono">{formatEgp(activeBreakdowns.size50ml.packageDecants?.totalCost ?? activeBreakdowns.size50ml.packagingDetails.packageDecantsTotal ?? 0)}</span>
                   </div>
                   <div className="flex justify-between pt-2 font-semibold text-sm border-t border-scnt-border/80">
                     <span>Full Package COGS (with 2 Decants)</span>
-                    <span className="text-emerald-700">{formatEgp(activeBreakdowns.size50ml.packageTotalCogs || activeBreakdowns.size50ml.totalCogs)}</span>
+                    <span className="text-emerald-800">{formatEgp(activeBreakdowns.size50ml.packageTotalCogs || activeBreakdowns.size50ml.totalCogs)}</span>
                   </div>
                   <div className="flex justify-between text-[11px] text-scnt-text-muted pt-0.5">
                     <span>Base Bottle COGS (Bottle only)</span>
@@ -2770,7 +2770,7 @@ export function ExpensesTab() {
                   </div>
                   <div className="flex justify-between pt-2 font-semibold text-sm border-t border-scnt-border/80">
                     <span>Total Unit COGS</span>
-                    <span className="text-emerald-700">{formatEgp(activeBreakdowns.decant3ml.totalCogs)}</span>
+                    <span className="text-emerald-800">{formatEgp(activeBreakdowns.decant3ml.totalCogs)}</span>
                   </div>
                 </div>
 
@@ -2849,7 +2849,7 @@ export function ExpensesTab() {
                     void loadAllGiveaways()
                     setShowBottlesGiftedModal(true)
                   }}
-                  className="text-[11px] font-medium text-emerald-700 hover:text-emerald-900 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30 transition-colors flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-medium text-emerald-800 hover:text-emerald-900 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30 transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   Edit / Manage
                 </button>
@@ -2967,7 +2967,7 @@ export function ExpensesTab() {
                                 type="button"
                                 onClick={() => void handleDeleteExpense(item._id)}
                                 disabled={busy}
-                                className="rounded px-2.5 py-1 text-xs font-medium text-rose-700 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition-colors"
+                                className="rounded px-2.5 py-1 text-xs font-medium text-rose-800 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition-colors"
                               >
                                 Delete
                               </button>
@@ -3113,7 +3113,7 @@ export function ExpensesTab() {
                               }}
                               className="rounded p-1 text-[11px] text-scnt-text-muted hover:text-scnt-text hover:bg-scnt-card/60"
                               title={`Set this fragrance's oil cost in ${fragranceOilUnit === 'grams' ? 'EGP/gram' : 'EGP/kg'}`}
-                            ><PencilIcon size={13} className="shrink-0 text-amber-400" /></button>
+                            ><PencilIcon size={13} className="shrink-0 text-amber-800" /></button>
                           </div>
                         )}
                       </td>
@@ -3122,7 +3122,7 @@ export function ExpensesTab() {
                       <td className="px-4 py-3 font-mono text-scnt-text-muted">
                         {formatEgp(prod.size100ml.cogs)}
                         {prod.oilCostPerKg === 0 && (
-                          <span className="block text-[10px] text-amber-700">(base only)</span>
+                          <span className="block text-[10px] text-amber-800">(base only)</span>
                         )}
                       </td>
                       <td className="px-4 py-3 font-semibold text-emerald-800">
@@ -3369,7 +3369,7 @@ export function ExpensesTab() {
                 <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/5 p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <GiftIcon size={18} className="shrink-0 text-amber-400" />
+                      <GiftIcon size={18} className="shrink-0 text-amber-800" />
                       <div>
                         <h4 className="text-xs font-semibold text-fuchsia-950">
                           Promotional Fragrance & Decant Giveaway Calculator
@@ -3518,20 +3518,20 @@ export function ExpensesTab() {
                         {allocatedUnitsCount < promoTargetTotal && (
                           <div className="flex items-center justify-between text-[11px] text-amber-800">
                             <span>
-                              <ClockIcon size={13} className="inline mr-1 text-amber-400" /><strong>{unassignedUnitsCount} {unassignedFormat} unassigned:</strong> priced at approx ~{formatEgp(activeBaselineUnitCost)}/ea ({formatEgp(unassignedCostSum)})
+                              <ClockIcon size={13} className="inline mr-1 text-amber-800" /><strong>{unassignedUnitsCount} {unassignedFormat} unassigned:</strong> priced at approx ~{formatEgp(activeBaselineUnitCost)}/ea ({formatEgp(unassignedCostSum)})
                             </span>
                           </div>
                         )}
 
                         {allocatedUnitsCount === promoTargetTotal && (
                           <div className="text-[11px] text-emerald-800 font-medium">
-                            <CheckIcon size={13} className="inline mr-1 text-emerald-400" />Exactly {promoTargetTotal} / {promoTargetTotal} items allocated with exact fragrance COGS (bottles, boxes & packaging included)!
+                            <CheckIcon size={13} className="inline mr-1 text-emerald-800" />Exactly {promoTargetTotal} / {promoTargetTotal} items allocated with exact fragrance COGS (bottles, boxes & packaging included)!
                           </div>
                         )}
 
                         {allocatedUnitsCount > promoTargetTotal && (
                           <div className="text-[11px] text-rose-800 font-medium">
-                            <AlertTriangleIcon size={13} className="inline mr-1 text-rose-400" />Warning: Allocated {allocatedUnitsCount} items exceeds campaign total of {promoTargetTotal}.
+                            <AlertTriangleIcon size={13} className="inline mr-1 text-rose-800" />Warning: Allocated {allocatedUnitsCount} items exceeds campaign total of {promoTargetTotal}.
                           </div>
                         )}
                       </div>
@@ -3590,7 +3590,7 @@ export function ExpensesTab() {
                                   <button
                                     type="button"
                                     onClick={() => setPromoAllocations((prev) => prev.filter((_, i) => i !== idx))}
-                                    className="p-1 text-scnt-text-muted hover:text-rose-600 text-xs"
+                                    className="p-1 text-scnt-text-muted hover:text-rose-900 text-xs"
                                     title="Remove fragrance"
                                   >
               <CloseIcon size={16} />
@@ -3691,7 +3691,7 @@ export function ExpensesTab() {
                               onClick={() => {
                                 setPromoAllocQuantity(String(unassignedUnitsCount))
                               }}
-                              className="text-[11px] text-fuchsia-700 hover:underline"
+                              className="text-[11px] text-fuchsia-800 hover:underline"
                             >
                               Fill remaining ({unassignedUnitsCount})
                             </button>
@@ -3750,7 +3750,7 @@ export function ExpensesTab() {
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center">{isPriceModified ? <ZapIcon size={15} className="text-amber-400" /> : <CheckIcon size={15} className="text-emerald-400" />}</span>
+                          <span className="inline-flex items-center">{isPriceModified ? <ZapIcon size={15} className="text-amber-800" /> : <CheckIcon size={15} className="text-emerald-800" />}</span>
                           <div>
                             <div className="font-medium">
                               {isPriceModified ? 'Price Adjusted from Saved Rate' : 'Loaded Active Saved Price'}:
@@ -3784,7 +3784,7 @@ export function ExpensesTab() {
                         <label className="text-xs text-scnt-text-muted flex items-center justify-between">
                           <span>Unit Price (EGP / {formUnit})</span>
                           {currentSavedPrice && (
-                            <span className="text-[10px] text-emerald-700 font-mono">
+                            <span className="text-[10px] text-emerald-800 font-mono">
                               Saved: {formatEgp(currentSavedPrice.price)}
                             </span>
                           )}
@@ -3861,12 +3861,12 @@ export function ExpensesTab() {
                     {isPriceModified && currentSavedPrice && (
                       <div className="rounded bg-amber-500/10 border border-amber-500/30 p-2 text-[11px] text-amber-800 flex items-center justify-between">
                         <span>
-                          <span className="inline-flex items-center gap-1"><LightbulbIcon size={13} className="shrink-0 text-amber-400" /><span>Price adjusted from saved benchmark</span></span> (was {formatEgp(currentSavedPrice.price)} → now {formatEgp(numericUnit)} / {formUnit}).
+                          <span className="inline-flex items-center gap-1"><LightbulbIcon size={13} className="shrink-0 text-amber-800" /><span>Price adjusted from saved benchmark</span></span> (was {formatEgp(currentSavedPrice.price)} → now {formatEgp(numericUnit)} / {formUnit}).
                         </span>
                         <span className="font-semibold text-amber-900">
                           {formSyncBenchmark ? (
                           <span className="inline-flex items-center gap-1">
-                            <CheckIcon size={12} className="shrink-0 text-emerald-400" />
+                            <CheckIcon size={12} className="shrink-0 text-emerald-800" />
                             <span>Sync benchmark enabled</span>
                           </span>
                         ) : (
@@ -3959,7 +3959,7 @@ export function ExpensesTab() {
             <div className="flex items-start justify-between pb-2 mb-2 border-b border-scnt-border/40">
               <div>
                 <h3 className="text-base font-semibold text-scnt-text mb-0.5 flex items-center gap-1.5">
-                  <GiftIcon size={16} className="shrink-0 text-amber-400" />
+                  <GiftIcon size={16} className="shrink-0 text-amber-800" />
                   <span>{editingGiveaway ? 'Edit Promotional Giveaway' : 'Log Promotional Giveaway'}</span>
                 </h3>
                 <p className="text-[11px] text-scnt-text-muted">
@@ -4010,7 +4010,7 @@ export function ExpensesTab() {
                     }}
                     className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors ${
                       giveawayStructureMode === 'breakdown'
-                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        ? 'bg-emerald-700 text-white border-emerald-700'
                         : 'bg-scnt-bg text-scnt-text-muted border-scnt-border hover:text-scnt-text'
                     }`}
                   >
@@ -4142,7 +4142,7 @@ export function ExpensesTab() {
                   <div className="grid grid-cols-3 gap-2.5 bg-scnt-bg p-3 rounded-lg border border-scnt-border/60">
                     <div>
                       <label className="text-xs font-medium text-emerald-900 block mb-1 flex items-center gap-1">
-                        <PerfumeBottleIcon size={14} className="text-emerald-600 shrink-0" />
+                        <PerfumeBottleIcon size={14} className="text-emerald-800 shrink-0" />
                         <span>100ml Bottles</span>
                       </label>
                       <input
@@ -4159,7 +4159,7 @@ export function ExpensesTab() {
 
                     <div>
                       <label className="text-xs font-medium text-teal-900 block mb-1 flex items-center gap-1">
-                        <PerfumeBottleIcon size={14} className="text-teal-600 shrink-0" />
+                        <PerfumeBottleIcon size={14} className="text-teal-800 shrink-0" />
                         <span>50ml Bottles</span>
                       </label>
                       <input
@@ -4176,7 +4176,7 @@ export function ExpensesTab() {
 
                     <div>
                       <label className="text-xs font-medium text-fuchsia-900 block mb-1 flex items-center gap-1">
-                        <GiftIcon size={14} className="text-fuchsia-600 shrink-0" />
+                        <GiftIcon size={14} className="text-fuchsia-800 shrink-0" />
                         <span>3ml Decants</span>
                       </label>
                       <input
@@ -4360,19 +4360,19 @@ export function ExpensesTab() {
 
                     {allocatedUnitsCount < promoTargetTotal && (
                       <div className="text-[11px] text-amber-800">
-                        <ClockIcon size={13} className="inline mr-1 text-amber-400" /><strong>{unassignedUnitsCount} {unassignedFormat} unassigned:</strong> priced at approx ~{formatEgp(activeBaselineUnitCost)}/ea ({formatEgp(unassignedCostSum)})
+                        <ClockIcon size={13} className="inline mr-1 text-amber-800" /><strong>{unassignedUnitsCount} {unassignedFormat} unassigned:</strong> priced at approx ~{formatEgp(activeBaselineUnitCost)}/ea ({formatEgp(unassignedCostSum)})
                       </div>
                     )}
 
                     {allocatedUnitsCount === promoTargetTotal && (
                       <div className="text-[11px] text-emerald-800 font-medium">
-                        <CheckIcon size={13} className="inline mr-1 text-emerald-400" />Exactly {promoTargetTotal} / {promoTargetTotal} items allocated with exact fragrance COGS!
+                        <CheckIcon size={13} className="inline mr-1 text-emerald-800" />Exactly {promoTargetTotal} / {promoTargetTotal} items allocated with exact fragrance COGS!
                       </div>
                     )}
 
                     {allocatedUnitsCount > promoTargetTotal && (
                       <div className="text-[11px] text-rose-800 font-medium">
-                        <AlertTriangleIcon size={13} className="inline mr-1 text-rose-400" />Warning: Allocated {allocatedUnitsCount} items exceeds campaign total of {promoTargetTotal}.
+                        <AlertTriangleIcon size={13} className="inline mr-1 text-rose-800" />Warning: Allocated {allocatedUnitsCount} items exceeds campaign total of {promoTargetTotal}.
                       </div>
                     )}
                   </div>
@@ -4423,7 +4423,7 @@ export function ExpensesTab() {
                               <button
                                 type="button"
                                 onClick={() => setPromoAllocations((prev) => prev.filter((_, i) => i !== idx))}
-                                className="text-scnt-text-muted hover:text-rose-600 text-xs p-0.5"
+                                className="text-scnt-text-muted hover:text-rose-900 text-xs p-0.5"
                               >
               <CloseIcon size={16} />
             </button>
@@ -4623,7 +4623,7 @@ export function ExpensesTab() {
             <div className="flex items-center justify-between border-b border-scnt-border/60 pb-3 mb-4">
               <div>
                 <h3 className="text-base font-medium text-scnt-text flex items-center gap-2">
-                  <GiftIcon size={18} className="text-emerald-500" />
+                  <GiftIcon size={18} className="text-emerald-800" />
                   <span>Full Bottles Gifted Management</span>
                 </h3>
                 <p className="text-[11px] text-scnt-text-muted">
@@ -4725,7 +4725,7 @@ export function ExpensesTab() {
                                 setShowBottlesGiftedModal(false)
                                 openGiveawayModal(item, 'breakdown')
                               }}
-                              className="text-[11px] text-emerald-700 hover:text-emerald-900 font-medium cursor-pointer"
+                              className="text-[11px] text-emerald-800 hover:text-emerald-900 font-medium cursor-pointer"
                             >
                               Full Edit
                             </button>

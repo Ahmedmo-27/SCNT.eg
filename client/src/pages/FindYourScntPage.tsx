@@ -562,13 +562,13 @@ export function FindYourScntPage() {
     const metaMap: Record<CollectionId, { name: string; colorClass: string; bgBarClass: string; charKey: string }> = {
       executive: {
         name: collections.find((c) => c.id === 'executive')?.name || (isAr ? 'ذا إكزكتيف' : 'The Executive'),
-        colorClass: 'text-[#7a8fa3]',
+        colorClass: 'text-[#2e5a88]',
         bgBarClass: 'from-[#7a8fa3] to-[#55697d]',
         charKey: 'fz.char.executive',
       },
       explorer: {
         name: collections.find((c) => c.id === 'explorer')?.name || (isAr ? 'ذا إكسبلورر' : 'The Explorer'),
-        colorClass: 'text-[#3d8b8b]',
+        colorClass: 'text-[#006d6d]',
         bgBarClass: 'from-[#3d8b8b] to-[#256363]',
         charKey: 'fz.char.explorer',
       },
@@ -580,7 +580,7 @@ export function FindYourScntPage() {
       },
       icon: {
         name: collections.find((c) => c.id === 'icon')?.name || (isAr ? 'ذا آيكون' : 'The Icon'),
-        colorClass: 'text-[#b89b5e]',
+        colorClass: 'text-scnt-accent',
         bgBarClass: 'from-[#b89b5e] to-[#8f753c]',
         charKey: 'fz.char.icon',
       },
@@ -844,7 +844,7 @@ export function FindYourScntPage() {
                       experienceMode === 'matcher' ? 'text-scnt-bg/85' : 'text-scnt-text-muted'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-1"><ZapIcon size={11} className="shrink-0 text-amber-400" /><span>{isAr ? '٣ نقرات · ١٥ ثانية' : '3 taps · 15 seconds'}</span></span>
+                    <span className="inline-flex items-center gap-1"><ZapIcon size={11} className="shrink-0" /><span>{isAr ? '٣ نقرات · ١٥ ثانية' : '3 taps · 15 seconds'}</span></span>
                   </span>
                 </div>
               </button>
@@ -934,7 +934,7 @@ export function FindYourScntPage() {
                       <div className="absolute -end-12 -top-12 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(184,155,94,0.18),transparent_70%)] blur-xl transition-all duration-700 group-hover:scale-125" />
                       <div className="relative">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-scnt-border/70 bg-scnt-bg/85 px-3 py-1 text-[0.68rem] font-semibold tracking-wide text-scnt-text shadow-xs backdrop-blur-sm">
-                          <ZapIcon size={11} className="text-amber-400 shrink-0" />
+                          <ZapIcon size={11} className="text-amber-700 shrink-0" />
                           <span>{t('fz.mode.expressBadge')}</span>
                         </span>
                         <h3 className="mt-4 font-serif text-xl sm:text-2xl text-scnt-text group-hover:text-scnt-text">
@@ -977,7 +977,7 @@ export function FindYourScntPage() {
                       <div className="absolute -end-12 -top-12 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(122,143,163,0.22),transparent_70%)] blur-xl transition-all duration-700 group-hover:scale-125" />
                       <div className="relative">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-scnt-border/70 bg-scnt-bg/85 px-3 py-1 text-[0.68rem] font-semibold tracking-wide text-scnt-text shadow-xs backdrop-blur-sm">
-                          <GemIcon size={11} className="text-cyan-400 shrink-0" />
+                          <GemIcon size={11} className="text-cyan-700 shrink-0" />
                           <span>{t('fz.mode.fullBadge')}</span>
                         </span>
                         <h3 className="mt-4 font-serif text-xl sm:text-2xl text-scnt-text">
@@ -1283,7 +1283,7 @@ export function FindYourScntPage() {
                                   </div>
 
                                   <div className="mt-4 flex items-center justify-between border-t border-scnt-border/40 pt-2.5 text-[0.68rem] text-scnt-text-muted">
-                                    <span className={selected ? 'font-medium text-scnt-text' : 'opacity-70 group-hover:opacity-100'}>
+                                    <span className={selected ? 'font-medium text-scnt-text' : ''}>
                                       {selected ? (isAr ? 'تم الاختيار' : 'Selected') : (isAr ? 'اضغط للاختيار' : 'Tap to select')}
                                     </span>
                                     <span className={`transition-transform duration-300 ${selected ? 'text-scnt-text font-bold' : 'group-hover:translate-x-1 rtl:group-hover:-translate-x-1'}`}>
@@ -1547,8 +1547,8 @@ export function FindYourScntPage() {
                           {/* Free Decant Notice */}
                           <div className="mt-4 rounded-xl border border-[#B89B5E]/30 bg-[#B89B5E]/10 p-3.5 text-xs text-scnt-text">
                             <div className="flex items-center gap-2">
-                              <EightPointStar size={11} className="text-[#8A7338]" />
-                              <span className="font-semibold text-[#8A7338]">
+                              <EightPointStar size={11} className="text-scnt-accent" />
+                              <span className="font-semibold text-scnt-accent">
                                 {isAr ? 'عينة استكشافية مجانية مرفقة:' : 'Complimentary Discovery Decant Included:'}
                               </span>
                             </div>

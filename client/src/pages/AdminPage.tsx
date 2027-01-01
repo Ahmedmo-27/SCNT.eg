@@ -597,7 +597,7 @@ export function AdminPage() {
                     Online Margin {formatMoney(dashboard?.onlineRevenue || 0)} · Offline Margin {formatMoney(dashboard?.offlineRevenue || 0)}
                   </p>
                   {dashboard?.totalSales != null && (
-                    <p className="border-t border-scnt-border/40 pt-1 text-scnt-text-muted/80">
+                    <p className="border-t border-scnt-border/40 pt-1 text-scnt-text-muted">
                       Total Sales: <strong className="font-mono text-scnt-text">{formatMoney(dashboard.totalSales)}</strong>
                       {dashboard.onlineSales != null && dashboard.offlineSales != null && (
                         <span> (Online {formatMoney(dashboard.onlineSales)} · Offline {formatMoney(dashboard.offlineSales)})</span>
@@ -655,7 +655,7 @@ export function AdminPage() {
                     </span>
                   </div>
                   <p className="mt-2 text-3xl">{analyticsOverview ? analyticsOverview.activeNow : '—'}</p>
-                  <span className="mt-1 inline-block text-[11px] text-emerald-700">Real-time (last 15m) →</span>
+                  <span className="mt-1 inline-block text-[11px] text-emerald-800">Real-time (last 15m) →</span>
                 </Card>
 
                 <Card
@@ -664,7 +664,7 @@ export function AdminPage() {
                   onClick={() => setActiveTab('logs')}
                 >
                   <p className="text-xs uppercase text-scnt-text-muted">System Errors Today</p>
-                  <p className={`mt-2 text-3xl font-light ${logStats && logStats.errorsToday > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
+                  <p className={`mt-2 text-3xl font-light ${logStats && logStats.errorsToday > 0 ? 'text-red-800' : 'text-emerald-800'}`}>
                     {logStats ? logStats.errorsToday : '—'}
                   </p>
                   <span className="mt-1 inline-block text-[11px] text-scnt-text underline">View System Logs →</span>
@@ -781,7 +781,7 @@ export function AdminPage() {
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <Card asMotion={false} className="p-4">
                   <span className="text-xs font-medium text-scnt-text-muted">Total Redemptions</span>
-                  <p className="mt-1 font-mono text-2xl font-bold text-emerald-400">
+                  <p className="mt-1 font-mono text-2xl font-bold text-emerald-800">
                     {couponAnalytics.summary.totalRedemptions} orders
                   </p>
                 </Card>
@@ -799,7 +799,7 @@ export function AdminPage() {
                 </Card>
                 <Card asMotion={false} className="p-4">
                   <span className="text-xs font-medium text-scnt-text-muted">Active Carts With Coupons</span>
-                  <p className="mt-1 font-mono text-2xl font-bold text-purple-400">
+                  <p className="mt-1 font-mono text-2xl font-bold text-purple-800">
                     {couponAnalytics.summary.totalActiveCartHolders} carts
                   </p>
                 </Card>
@@ -836,7 +836,7 @@ export function AdminPage() {
                         Clear (Active immediately)
                       </button>
                     ) : (
-                      <span className="text-[10px] text-emerald-400">Active immediately</span>
+                      <span className="text-[10px] text-emerald-800">Active immediately</span>
                     )}
                   </div>
                   <input
@@ -926,7 +926,7 @@ export function AdminPage() {
 
                   {promoForm.applicableProducts.length === 0 ? (
                     <div className="rounded-lg border border-dashed border-scnt-border/60 p-3 text-center text-xs text-scnt-text-muted">
-                      <span className="inline-flex items-center gap-1.5 text-purple-300"><GlobeIcon size={14} className="shrink-0" /><strong>Storewide:</strong></span> This promo applies to all products in cart. Click "+ Add Product Rule" to limit eligibility to specific products, sizes, and quantities.
+                      <span className="inline-flex items-center gap-1.5 text-purple-800"><GlobeIcon size={14} className="shrink-0" /><strong>Storewide:</strong></span> This promo applies to all products in cart. Click "+ Add Product Rule" to limit eligibility to specific products, sizes, and quantities.
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -1002,7 +1002,7 @@ export function AdminPage() {
                             <Button
                               type="button"
                               variant="outline"
-                              className="text-xs py-1 px-2 text-rose-400 hover:text-rose-300 border-rose-500/30"
+                              className="text-xs py-1 px-2 text-rose-800 hover:text-rose-900 border-rose-500/30"
                               onClick={() => {
                                 setPromoForm((s) => ({
                                   ...s,
@@ -1053,8 +1053,8 @@ export function AdminPage() {
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                               item.isActive
-                                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                                : 'bg-zinc-500/15 text-zinc-400 border border-zinc-500/30'
+                                ? 'bg-emerald-500/15 text-emerald-800 border border-emerald-500/30'
+                                : 'bg-zinc-500/15 text-zinc-700 border border-zinc-500/30'
                             }`}
                           >
                             {item.isActive ? 'Active' : 'Inactive'}
@@ -1068,7 +1068,7 @@ export function AdminPage() {
                           </span>
                           <span>·</span>
                           <span>
-                            Revenue Driven: <strong className="text-emerald-400">{formatMoney(revenueDriven)}</strong>
+                            Revenue Driven: <strong className="text-emerald-800">{formatMoney(revenueDriven)}</strong>
                           </span>
                           <span>·</span>
                           <span>
@@ -1077,7 +1077,7 @@ export function AdminPage() {
                           {liveCartsCount > 0 ? (
                             <>
                               <span>·</span>
-                              <span className="rounded bg-purple-500/15 px-1.5 py-0.5 text-purple-300 border border-purple-500/30">
+                              <span className="rounded bg-purple-500/15 px-1.5 py-0.5 text-purple-800 border border-purple-500/30">
                                 In {liveCartsCount} live cart{liveCartsCount > 1 ? 's' : ''}
                               </span>
                             </>
@@ -1089,8 +1089,8 @@ export function AdminPage() {
                           <span
                             className={`rounded px-2 py-0.5 text-[10px] font-semibold border ${
                               item.discountScope === 'WHOLE_CART'
-                                ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
-                                : 'bg-blue-500/15 text-blue-300 border-blue-500/30'
+                                ? 'bg-purple-500/15 text-purple-800 border-purple-500/30'
+                                : 'bg-blue-500/15 text-blue-800 border-blue-500/30'
                             }`}
                           >
                             {item.discountScope === 'WHOLE_CART' ? (
@@ -1107,7 +1107,7 @@ export function AdminPage() {
                           </span>
 
                           {item.applicableSizes && item.applicableSizes.length > 0 ? (
-                            <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300 border border-amber-500/30">
+                            <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-800 border border-amber-500/30">
                               <span className="inline-flex items-center gap-1"><RulerIcon size={12} className="shrink-0" /><span>{item.applicableSizes.join(', ')} only</span></span>
                             </span>
                           ) : null}
@@ -1199,7 +1199,7 @@ export function AdminPage() {
                     {/* Active Cart Holders for this promo */}
                     {selectedPromoUsage.activeCartHolders.length > 0 ? (
                       <div className="rounded-xl border border-purple-500/30 bg-purple-500/10 p-4">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-purple-300">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-purple-800">
                           Currently In Open Carts ({selectedPromoUsage.activeCartHolders.length})
                         </span>
                         <div className="mt-2.5 divide-y divide-purple-500/20">
@@ -1255,16 +1255,16 @@ export function AdminPage() {
                                     <p className="font-semibold">{red.customer.fullName}</p>
                                     <p className="text-[11px] text-scnt-text-muted break-all">{red.customer.email}</p>
                                     {red.customer.phone ? (
-                                      <p className="text-[10px] text-scnt-text-muted/70">{red.customer.phone}</p>
+                                      <p className="text-[10px] text-scnt-text-muted">{red.customer.phone}</p>
                                     ) : null}
                                   </td>
                                   <td className="py-2.5 px-3 font-mono font-medium text-scnt-text">
                                     {red.orderRef}
                                   </td>
-                                  <td className="py-2.5 px-3 text-emerald-400 font-mono font-semibold">
+                                  <td className="py-2.5 px-3 text-emerald-800 font-mono font-semibold">
                                     -{formatMoney(red.discountAmount)}
                                   </td>
-                                  <td className="py-2.5 px-3 font-mono font-bold text-emerald-400 text-right">
+                                  <td className="py-2.5 px-3 font-mono font-bold text-emerald-800 text-right">
                                     {formatMoney(red.orderTotal)}
                                   </td>
                                   <td className="py-2.5 px-3 text-scnt-text-muted whitespace-nowrap">

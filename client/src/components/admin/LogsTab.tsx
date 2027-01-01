@@ -15,15 +15,15 @@ import {
 function getLevelBadgeClass(level: LogLevel): string {
   switch (level) {
     case 'error':
-      return 'bg-red-500/15 text-red-600 border-red-500/30'
+      return 'bg-red-500/15 text-red-800 border-red-500/30'
     case 'warn':
-      return 'bg-amber-500/15 text-amber-700 border-amber-500/30'
+      return 'bg-amber-500/15 text-amber-800 border-amber-500/30'
     case 'audit':
-      return 'bg-purple-500/15 text-purple-700 border-purple-500/30'
+      return 'bg-purple-500/15 text-purple-800 border-purple-500/30'
     case 'http':
-      return 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30'
+      return 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30'
     default:
-      return 'bg-blue-500/15 text-blue-700 border-blue-500/30'
+      return 'bg-blue-500/15 text-blue-800 border-blue-500/30'
   }
 }
 
@@ -135,19 +135,19 @@ export function LogsTab() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card asMotion={false} className="p-5 border-l-4 border-l-red-500">
           <p className="text-xs uppercase tracking-wider text-scnt-text-muted">Errors Today</p>
-          <p className="mt-2 text-3xl font-light text-red-600">{stats ? stats.errorsToday : '—'}</p>
+          <p className="mt-2 text-3xl font-light text-red-800">{stats ? stats.errorsToday : '—'}</p>
           <p className="mt-1 text-[11px] text-scnt-text-muted">Critical & API 5xx issues</p>
         </Card>
 
         <Card asMotion={false} className="p-5 border-l-4 border-l-amber-500">
           <p className="text-xs uppercase tracking-wider text-scnt-text-muted">Warnings Today</p>
-          <p className="mt-2 text-3xl font-light text-amber-600">{stats ? stats.warningsToday : '—'}</p>
+          <p className="mt-2 text-3xl font-light text-amber-800">{stats ? stats.warningsToday : '—'}</p>
           <p className="mt-1 text-[11px] text-scnt-text-muted">Slow requests & client errors</p>
         </Card>
 
         <Card asMotion={false} className="p-5 border-l-4 border-l-purple-500">
           <p className="text-xs uppercase tracking-wider text-scnt-text-muted">Audit Actions Today</p>
-          <p className="mt-2 text-3xl font-light text-purple-600">{stats ? stats.auditToday : '—'}</p>
+          <p className="mt-2 text-3xl font-light text-purple-800">{stats ? stats.auditToday : '—'}</p>
           <p className="mt-1 text-[11px] text-scnt-text-muted">Admin mutation events</p>
         </Card>
 
@@ -198,7 +198,7 @@ export function LogsTab() {
               variant="outline"
               onClick={handleClearOldLogs}
               disabled={clearing}
-              className="text-xs text-red-600 hover:bg-red-50"
+              className="text-xs text-red-800 hover:bg-red-50"
             >
               {clearing ? 'Clearing...' : 'Clear Old Logs'}
             </Button>
@@ -270,7 +270,7 @@ export function LogsTab() {
       </div>
 
       {error ? (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
+        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-800">
           {error}
         </div>
       ) : null}

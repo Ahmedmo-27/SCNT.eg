@@ -311,7 +311,7 @@ export function ScntMatcher({ embedded = false, initialMatch = null, onMatchChan
                         ? 'bg-scnt-text text-scnt-bg font-semibold shadow-xs'
                         : isPassed
                           ? 'cursor-pointer text-scnt-text hover:bg-scnt-bg/80'
-                          : 'cursor-not-allowed text-scnt-text-muted/60 opacity-60'
+                          : 'cursor-not-allowed text-scnt-text-muted'
                     }`}
                   >
                     <span
@@ -320,7 +320,7 @@ export function ScntMatcher({ embedded = false, initialMatch = null, onMatchChan
                           ? 'bg-scnt-bg text-scnt-text'
                           : isPassed
                             ? 'bg-scnt-text/10 text-scnt-text'
-                            : 'border border-scnt-border/70 text-scnt-text-muted/60'
+                            : 'border border-scnt-border/70 text-scnt-text-muted'
                       }`}
                     >
                       {isPassed ? <CheckIcon size={11} strokeWidth={2.4} /> : idx + 1}
@@ -421,7 +421,7 @@ export function ScntMatcher({ embedded = false, initialMatch = null, onMatchChan
                             <span className={`flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border text-white backdrop-blur-md transition-all duration-300 ${
                               isSelected
                                 ? 'bg-scnt-text border-scnt-text text-scnt-bg shadow-sm'
-                                : 'bg-black/40 border-white/30 group-hover:scale-110 shadow-sm'
+                                : 'bg-black/65 border-white/30 group-hover:scale-110 shadow-sm'
                             }`}>
                               <span className="text-[0.62rem] sm:text-xs">
                                 {isSelected ? <CheckIcon size={13} strokeWidth={2.4} /> : isAr ? '←' : '→'}
@@ -612,7 +612,7 @@ export function ScntMatcher({ embedded = false, initialMatch = null, onMatchChan
                       <span className="rounded-full border border-white/25 bg-black/60 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-md">
                         {option.vibeTag}
                       </span>
-                      <span className="rounded-full border border-white/25 bg-black/50 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-white/90 backdrop-blur-md">
+                      <span className="rounded-full border border-white/25 bg-black/65 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-white/90 backdrop-blur-md">
                         {isAr ? (id === 'a' ? 'الخيار أ' : 'الخيار ب') : `Side ${id.toUpperCase()}`}
                       </span>
                     </div>
@@ -817,7 +817,7 @@ export function ScntMatcher({ embedded = false, initialMatch = null, onMatchChan
 
                 {/* Free Shipping Bundle Upsell CTA */}
                 <div className="mt-6 rounded-2xl border border-[#DECDBE] bg-gradient-to-r from-[#F6EDE4] to-[#EFE2D4] p-4 text-center sm:p-5">
-                  <div className="inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#8A7338]">
+                  <div className="inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-scnt-accent">
                     <EightPointStar size={9} />
                     <span>{isAr ? 'عرض الزجاجتين مع شحن مجاني داخل القاهرة' : 'Free Cairo Shipping Bundle'}</span>
                   </div>

@@ -393,7 +393,7 @@ export function Header() {
                     value={searchQuery}
                     onChange={(e) => onSearchInput(e.target.value)}
                     placeholder={t('header.searchPh')}
-                    className="col-start-1 min-w-0 border-0 bg-transparent py-2 ps-3 text-xs text-scnt-text placeholder:text-scnt-text-muted/75 focus:outline-none focus:ring-0"
+                    className="col-start-1 min-w-0 border-0 bg-transparent py-2 ps-3 text-xs text-scnt-text placeholder:text-scnt-text-muted focus:outline-none focus:ring-0"
                     aria-label={t('header.searchProducts')}
                     autoComplete="off"
                   />
@@ -448,7 +448,7 @@ export function Header() {
                   value={searchQuery}
                   onChange={(e) => onSearchInput(e.target.value)}
                   placeholder={t('header.searchPh')}
-                  className="col-start-1 min-w-0 border-0 bg-transparent py-2 ps-3 text-xs text-scnt-text placeholder:text-scnt-text-muted/75 focus:outline-none focus:ring-0"
+                  className="col-start-1 min-w-0 border-0 bg-transparent py-2 ps-3 text-xs text-scnt-text placeholder:text-scnt-text-muted focus:outline-none focus:ring-0"
                   aria-label={t('header.searchProducts')}
                   autoComplete="off"
                 />
@@ -717,7 +717,7 @@ export function Header() {
                   value={searchQuery}
                   onChange={(e) => onSearchInput(e.target.value, { keepOpenWhenEmpty: true })}
                   placeholder={t('header.searchPhMobile')}
-                  className="w-full rounded-xl border border-scnt-border/80 bg-scnt-bg-elevated/70 px-4 py-3 text-sm text-scnt-text placeholder:text-scnt-text-muted/75 focus:border-scnt-text/20 focus:outline-none focus:ring-2 focus:ring-scnt-text/10"
+                  className="w-full rounded-xl border border-scnt-border/80 bg-scnt-bg-elevated/70 px-4 py-3 text-sm text-scnt-text placeholder:text-scnt-text-muted focus:border-scnt-text/20 focus:outline-none focus:ring-2 focus:ring-scnt-text/10"
                   aria-label={t('header.searchProducts')}
                   autoComplete="off"
                   autoFocus

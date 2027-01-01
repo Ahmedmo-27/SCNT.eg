@@ -163,7 +163,7 @@ export function ReviewPage() {
               <button
                 type="button"
                 onClick={openInstagramProfile}
-                className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] px-4 py-2.5 text-xs font-bold text-white shadow-md transition-transform hover:opacity-95 active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-[#833AB4] via-[#C13584] to-[#C8322B] px-4 py-2.5 text-xs font-bold text-white shadow-md transition-transform hover:opacity-95 active:scale-[0.98]"
               >
                 <InstagramIcon size={16} />
                 <span>{t('review.followIgBtn')}</span>
@@ -210,7 +210,7 @@ export function ReviewPage() {
         </div>
 
         {error && (
-          <div className={`${cardShell} mb-8 border-red-500/40 bg-red-950/10 text-red-700 font-medium`}>
+          <div className={`${cardShell} mb-8 border-red-500/40 bg-red-500/10 text-red-800 font-medium`}>
             {error}
           </div>
         )}
@@ -365,7 +365,7 @@ export function ReviewPage() {
                           className={`transition-colors ${
                             star <= (hoverRating || rating)
                               ? 'text-scnt-accent'
-                              : 'text-scnt-border/50'
+                              : 'text-scnt-text/55'
                           }`}
                         />
                       </button>
@@ -528,7 +528,7 @@ export function ReviewPage() {
                 <button
                   type="button"
                   onClick={openInstagramProfile}
-                  className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] px-4 py-2.5 text-xs font-bold text-white shadow-md transition-transform hover:opacity-95 active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-[#833AB4] via-[#C13584] to-[#C8322B] px-4 py-2.5 text-xs font-bold text-white shadow-md transition-transform hover:opacity-95 active:scale-[0.98]"
                 >
                   <InstagramIcon size={16} />
                   <span>{t('review.thankYouIgBtn')}</span>

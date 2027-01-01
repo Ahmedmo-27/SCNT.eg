@@ -210,7 +210,7 @@ export function AnalyticsTab() {
       </div>
 
       {error ? (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
+        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-800">
           {error}
         </div>
       ) : null}
@@ -224,7 +224,7 @@ export function AnalyticsTab() {
             {overview?.growth ? (
               <span
                 className={`text-xs font-medium ${
-                  overview.growth.pageviewsGrowth >= 0 ? 'text-emerald-600' : 'text-red-500'
+                  overview.growth.pageviewsGrowth >= 0 ? 'text-emerald-800' : 'text-red-800'
                 }`}
               >
                 {overview.growth.pageviewsGrowth >= 0 ? '+' : ''}
@@ -242,7 +242,7 @@ export function AnalyticsTab() {
             {overview?.growth ? (
               <span
                 className={`text-xs font-medium ${
-                  overview.growth.visitorsGrowth >= 0 ? 'text-emerald-600' : 'text-red-500'
+                  overview.growth.visitorsGrowth >= 0 ? 'text-emerald-800' : 'text-red-800'
                 }`}
               >
                 {overview.growth.visitorsGrowth >= 0 ? '+' : ''}
@@ -551,12 +551,12 @@ export function AnalyticsTab() {
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-semibold uppercase tracking-wider">Real-Time Visits Feed</h3>
               {realtimePage === 1 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-medium text-emerald-600">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-medium text-emerald-800">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Live (Updates every 15s)
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-medium text-amber-600">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-medium text-amber-800">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                   Live Paused (Page {realtimePage})
                 </span>
@@ -574,7 +574,7 @@ export function AnalyticsTab() {
               <Button
                 variant="outline"
                 onClick={() => handleRealtimePageChange(1)}
-                className="h-8 px-3 text-xs text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10"
+                className="h-8 px-3 text-xs text-emerald-800 border-emerald-500/30 hover:bg-emerald-500/10"
               >
                 Jump to Live
               </Button>
@@ -628,7 +628,7 @@ export function AnalyticsTab() {
                     </td>
                     <td className="py-2.5">
                       {v.userId ? (
-                        <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-700">
+                        <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-800">
                           {v.userId.full_name || v.userId.email}
                         </span>
                       ) : (

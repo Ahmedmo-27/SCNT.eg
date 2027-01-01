@@ -55,23 +55,23 @@ function formatPath(rawPath: string): { pathname: string; search: string } {
 const STAGE_LABELS: Record<string, { label: string; badgeClass: string }> = {
   converted: {
     label: 'Order Placed',
-    badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30',
   },
   abandoned_checkout: {
     label: 'Abandoned Checkout',
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-800 border-amber-500/30',
   },
   abandoned_cart: {
     label: 'Abandoned Cart',
-    badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    badgeClass: 'bg-sky-500/15 text-sky-800 border-sky-500/30',
   },
   product_interest: {
     label: 'Product Viewed',
-    badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+    badgeClass: 'bg-purple-500/15 text-purple-800 border-purple-500/30',
   },
   browsing: {
     label: 'Browsing Store',
-    badgeClass: 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30',
+    badgeClass: 'bg-zinc-500/15 text-zinc-700 border-zinc-500/30',
   },
 }
 
@@ -251,9 +251,9 @@ export function JourneysTab() {
               <span className="text-xs font-semibold uppercase tracking-wider text-scnt-text-muted">
                 Buying Funnel Conversion ({range})
               </span>
-              <p className="mt-0.5 text-xs text-scnt-text-muted/80">
+              <p className="mt-0.5 text-xs text-scnt-text-muted">
                 Overall Store Conversion Rate:{' '}
-                <span className="font-bold text-emerald-400">{funnel.conversionRate}%</span>
+                <span className="font-bold text-emerald-800">{funnel.conversionRate}%</span>
               </p>
             </div>
             <div className="text-right">
@@ -284,7 +284,7 @@ export function JourneysTab() {
 
                 {stg.dropOffCount > 0 ? (
                   <div className="mt-3 flex items-center justify-between border-t border-scnt-border/40 pt-2 text-[11px]">
-                    <span className="text-rose-400/90">
+                    <span className="text-rose-800">
                       -{stg.dropOffRate}% drop-off
                     </span>
                     <span className="text-scnt-text-muted">
@@ -292,7 +292,7 @@ export function JourneysTab() {
                     </span>
                   </div>
                 ) : stg.id === 'order_placed' && stg.count > 0 ? (
-                  <div className="mt-3 border-t border-scnt-border/40 pt-2 text-[11px] text-emerald-400">
+                  <div className="mt-3 border-t border-scnt-border/40 pt-2 text-[11px] text-emerald-800">
                     Final Goal Reached
                   </div>
                 ) : null}
@@ -307,7 +307,7 @@ export function JourneysTab() {
         <Card asMotion={false} className="overflow-hidden p-0">
           <div className="border-b border-scnt-border/60 px-5 py-3.5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-scnt-text-muted">Paid Ads</h3>
-            <p className="mt-0.5 text-xs text-scnt-text-muted/80">
+            <p className="mt-0.5 text-xs text-scnt-text-muted">
               Each visitor counts towards the last ad they clicked. Match the IDs in Meta Ads Manager.
             </p>
           </div>
@@ -394,7 +394,7 @@ export function JourneysTab() {
                     void loadSessions(1)
                   }
                 }}
-                className="w-full rounded-lg border border-scnt-border/80 bg-scnt-bg px-3 py-2 text-xs text-scnt-text placeholder:text-scnt-text-muted/60 outline-none"
+                className="w-full rounded-lg border border-scnt-border/80 bg-scnt-bg px-3 py-2 text-xs text-scnt-text placeholder:text-scnt-text-muted outline-none"
               />
               <Button
                 variant="outline"
@@ -423,7 +423,7 @@ export function JourneysTab() {
         </div>
 
         {error ? (
-          <div className="p-6 text-center text-sm text-rose-400">{error}</div>
+          <div className="p-6 text-center text-sm text-rose-800">{error}</div>
         ) : sessions.length === 0 ? (
           <div className="p-8 text-center text-sm text-scnt-text-muted">
             {loading ? 'Loading sessions...' : 'No customer sessions match the selected filters.'}
@@ -446,7 +446,7 @@ export function JourneysTab() {
                 {sessions.map((sess) => {
                   const stageMeta = STAGE_LABELS[sess.outcomeStatus] || {
                     label: sess.outcomeStatus,
-                    badgeClass: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
+                    badgeClass: 'bg-zinc-500/15 text-zinc-700 border-zinc-500/30',
                   }
 
                   return (
@@ -457,13 +457,13 @@ export function JourneysTab() {
                           <div>
                             <div className="flex items-center gap-1.5">
                               <span className="font-semibold text-scnt-text">{sess.user.fullName}</span>
-                              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-400 border border-emerald-500/20">
+                              <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-800 border border-emerald-500/20">
                                 Account
                               </span>
                             </div>
                             <p className="text-[11px] text-scnt-text-muted">{sess.user.email}</p>
                             {sess.user.phone ? (
-                              <p className="text-[10px] text-scnt-text-muted/70">{sess.user.phone}</p>
+                              <p className="text-[10px] text-scnt-text-muted">{sess.user.phone}</p>
                             ) : null}
                           </div>
                         ) : (
@@ -472,11 +472,11 @@ export function JourneysTab() {
                               <span className="font-mono text-xs text-scnt-text font-medium">
                                 Guest #{sess.visitorId.slice(0, 8)}
                               </span>
-                              <span className="rounded bg-zinc-500/10 px-1.5 py-0.5 text-[10px] text-zinc-400 border border-zinc-500/20">
+                              <span className="rounded bg-zinc-500/10 px-1.5 py-0.5 text-[10px] text-zinc-700 border border-zinc-500/20">
                                 Guest
                               </span>
                             </div>
-                            <p className="text-[10px] font-mono text-scnt-text-muted/70">
+                            <p className="text-[10px] font-mono text-scnt-text-muted">
                               vid: {sess.visitorId.slice(0, 18)}...
                             </p>
                           </div>
@@ -490,7 +490,7 @@ export function JourneysTab() {
                         </p>
                         <p className="text-[11px] text-scnt-text-muted">{sess.os}</p>
                         {sess.ip ? (
-                          <p className="text-[10px] font-mono text-scnt-text-muted/70">{sess.ip}</p>
+                          <p className="text-[10px] font-mono text-scnt-text-muted">{sess.ip}</p>
                         ) : null}
                       </td>
 
@@ -509,7 +509,7 @@ export function JourneysTab() {
                       {/* Cart Status */}
                       <td className="py-3.5 px-4">
                         {sess.cart.hasItems ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300 border border-sky-500/30">
+                          <span className="inline-flex items-center gap-1 rounded bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-800 border border-sky-500/30">
                             <CartIcon size={12} className="inline mr-1 text-scnt-accent" />{sess.cart.itemCount} items
                           </span>
                         ) : (
@@ -520,8 +520,8 @@ export function JourneysTab() {
                       {/* Coupon */}
                       <td className="py-3.5 px-4">
                         {sess.cart.promoCode ? (
-                          <span className="inline-block rounded bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300 border border-amber-500/30">
-                            <TagIcon size={12} className="inline mr-1 text-amber-300" />{sess.cart.promoCode}
+                          <span className="inline-block rounded bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 border border-amber-500/30">
+                            <TagIcon size={12} className="inline mr-1 text-amber-800" />{sess.cart.promoCode}
                           </span>
                         ) : (
                           <span className="text-scnt-text-muted text-[11px]">—</span>
@@ -531,7 +531,7 @@ export function JourneysTab() {
                       {/* Last Active */}
                       <td className="py-3.5 px-4 text-scnt-text-muted whitespace-nowrap">
                         <p className="text-xs text-scnt-text">{timeAgo(sess.lastActiveAt)}</p>
-                        <p className="text-[10px] text-scnt-text-muted/70">
+                        <p className="text-[10px] text-scnt-text-muted">
                           {new Date(sess.lastActiveAt).toLocaleTimeString([], {
                             hour: '2-digit',
                             minute: '2-digit',
@@ -686,11 +686,11 @@ export function JourneysTab() {
                             {step.title && step.title !== step.path ? (
                               <span className="font-medium text-scnt-text">{step.title} · </span>
                             ) : null}
-                            <span className="font-mono text-[11px] text-scnt-text-muted/90 font-medium break-all">
+                            <span className="font-mono text-[11px] text-scnt-text-muted font-medium break-all">
                               {pathname}
                             </span>
                             {queryString ? (
-                              <p className="mt-1 font-mono text-[10px] text-scnt-text-muted/70 break-all rounded bg-scnt-bg-elevated/40 px-2 py-1 border border-scnt-border/30">
+                              <p className="mt-1 font-mono text-[10px] text-scnt-text-muted break-all rounded bg-scnt-bg-elevated/40 px-2 py-1 border border-scnt-border/30">
                                 {queryString}
                               </p>
                             ) : null}
@@ -701,7 +701,7 @@ export function JourneysTab() {
                             <div className="mt-2 rounded-lg border border-scnt-border/40 bg-scnt-bg-elevated/30 p-2 text-[11px] font-mono text-scnt-text-muted">
                               {Object.entries(step.metadata).map(([k, v]) => (
                                 <div key={k} className="flex gap-2">
-                                  <span className="text-scnt-text-muted/70">{k}:</span>
+                                  <span className="text-scnt-text-muted">{k}:</span>
                                   <span className="text-scnt-text font-medium break-all">
                                     {String(v)}
                                   </span>

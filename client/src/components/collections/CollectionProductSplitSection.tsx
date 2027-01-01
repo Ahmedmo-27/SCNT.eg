@@ -100,22 +100,22 @@ export function CollectionProductSplitSection({ product, collection }: Props) {
               <div className="relative z-40 mt-6 flex max-w-[42rem] flex-col gap-5 md:gap-6 md:rounded-3xl md:border md:border-scnt-border/70 md:bg-scnt-bg-elevated/55 md:p-4 md:backdrop-blur-sm lg:p-5">
                 <div className="hidden grid-cols-3 gap-3 sm:gap-4 md:grid">
                   <div>
-                    <p className="text-[1.25rem] uppercase tracking-[0.3em] text-scnt-text/60">{locale === 'ar' ? 'الافتتاحية' : 'Top'}</p>
+                    <p className="text-[1.25rem] uppercase tracking-[0.3em] text-scnt-text/75">{locale === 'ar' ? 'الافتتاحية' : 'Top'}</p>
                     <p className="mt-1.5 text-[1.15rem] text-scnt-text">{firstOrDash(product.topNotes)}</p>
                   </div>
                   <div>
-                    <p className="text-[1.25rem] uppercase tracking-[0.3em] text-scnt-text/60">{locale === 'ar' ? 'القلب' : 'Heart'}</p>
+                    <p className="text-[1.25rem] uppercase tracking-[0.3em] text-scnt-text/75">{locale === 'ar' ? 'القلب' : 'Heart'}</p>
                     <p className="mt-1.5 text-[1.15rem] text-scnt-text">{firstOrDash(product.heartNotes)}</p>
                   </div>
                   <div>
-                    <p className="text-[1.25rem] uppercase tracking-[0.3em] text-scnt-text/60">{locale === 'ar' ? 'القاعدة' : 'Base'}</p>
+                    <p className="text-[1.25rem] uppercase tracking-[0.3em] text-scnt-text/75">{locale === 'ar' ? 'القاعدة' : 'Base'}</p>
                     <p className="mt-1.5 text-[1.15rem] text-scnt-text">{firstOrDash(product.baseNotes)}</p>
                   </div>
                 </div>
 
                 {product.inspiredBy ? (
                   <div>
-                    <p className="text-[0.62rem] uppercase tracking-[0.3em] text-scnt-text/60">{locale === 'ar' ? 'مستوحى من' : 'Inspired By'}</p>
+                    <p className="text-[0.62rem] uppercase tracking-[0.3em] text-scnt-text/75">{locale === 'ar' ? 'مستوحى من' : 'Inspired By'}</p>
                     <p className="mt-1.5 text-[1.3rem] font-serif italic leading-none text-scnt-text sm:text-[1.8rem]">{product.inspiredBy}</p>
                   </div>
                 ) : null}
@@ -215,8 +215,8 @@ export function CollectionProductSplitSection({ product, collection }: Props) {
             ) : (
               <div className="grid h-full w-full place-items-center bg-scnt-bg-elevated/35">
                 <div className="text-center">
-                  <p className="text-xs font-medium uppercase tracking-[0.32em] text-scnt-text/55">{locale === 'ar' ? 'غلاف المنتج' : 'Cover image'}</p>
-                  <p className="mt-2 max-w-xs text-xs text-scnt-text/55">{locale === 'ar' ? 'سيتم تعيين صورة خاصة للمنتج لاحقاً.' : "You'll add a per-product cover later."}</p>
+                  <p className="text-xs font-medium uppercase tracking-[0.32em] text-scnt-text/75">{locale === 'ar' ? 'غلاف المنتج' : 'Cover image'}</p>
+                  <p className="mt-2 max-w-xs text-xs text-scnt-text/75">{locale === 'ar' ? 'سيتم تعيين صورة خاصة للمنتج لاحقاً.' : "You'll add a per-product cover later."}</p>
                 </div>
               </div>
             )}

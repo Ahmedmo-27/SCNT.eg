@@ -38,7 +38,7 @@ export function Logo({ className = '', to = '/', tone = 'default' }: LogoProps) 
         : 'text-scnt-text'
   const muted =
     tone === 'soft'
-      ? 'text-scnt-text-muted/85 sm:text-scnt-text-muted'
+      ? 'text-scnt-text-muted sm:text-scnt-text-muted'
       : tone === 'light'
         ? 'text-white/70'
         : 'text-scnt-text-muted'

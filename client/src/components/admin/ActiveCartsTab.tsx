@@ -165,12 +165,12 @@ export function ActiveCartsTab() {
 
         <Card asMotion={false} className="p-4">
           <span className="text-xs font-medium text-scnt-text-muted">Active Carts (&lt;2h)</span>
-          <p className="mt-1 text-2xl font-bold font-mono text-emerald-400">{activeCount}</p>
+          <p className="mt-1 text-2xl font-bold font-mono text-emerald-800">{activeCount}</p>
         </Card>
 
         <Card asMotion={false} className="p-4">
           <span className="text-xs font-medium text-scnt-text-muted">Abandoned Carts (&gt;2h)</span>
-          <p className="mt-1 text-2xl font-bold font-mono text-amber-400">{abandonedCount}</p>
+          <p className="mt-1 text-2xl font-bold font-mono text-amber-800">{abandonedCount}</p>
         </Card>
 
         <Card asMotion={false} className="p-4">
@@ -244,7 +244,7 @@ export function ActiveCartsTab() {
                     void loadCarts(1)
                   }
                 }}
-                className="w-full rounded-lg border border-scnt-border/80 bg-scnt-bg px-3 py-1.5 text-xs text-scnt-text placeholder:text-scnt-text-muted/60 outline-none"
+                className="w-full rounded-lg border border-scnt-border/80 bg-scnt-bg px-3 py-1.5 text-xs text-scnt-text placeholder:text-scnt-text-muted outline-none"
               />
               <Button
                 variant="outline"
@@ -273,7 +273,7 @@ export function ActiveCartsTab() {
         </div>
 
         {error ? (
-          <div className="p-6 text-center text-sm text-rose-400">{error}</div>
+          <div className="p-6 text-center text-sm text-rose-800">{error}</div>
         ) : carts.length === 0 ? (
           <div className="p-8 text-center text-sm text-scnt-text-muted">
             {loading ? 'Loading carts...' : 'No open carts found with items.'}
@@ -294,7 +294,7 @@ export function ActiveCartsTab() {
                           <span className="font-semibold text-sm text-scnt-text">
                             {cart.user.fullName}
                           </span>
-                          <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/20">
+                          <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-800 border border-emerald-500/20">
                             Registered Customer
                           </span>
                         </>
@@ -303,7 +303,7 @@ export function ActiveCartsTab() {
                           <span className="font-semibold text-sm text-scnt-text">
                             {cart.user.fullName}
                           </span>
-                          <span className="rounded bg-sky-500/15 px-2 py-0.5 text-[10px] font-medium text-sky-300 border border-sky-500/30">
+                          <span className="rounded bg-sky-500/15 px-2 py-0.5 text-[10px] font-medium text-sky-800 border border-sky-500/30">
                             Captured Lead
                           </span>
                         </>
@@ -312,7 +312,7 @@ export function ActiveCartsTab() {
                           <span className="font-mono text-sm font-semibold text-scnt-text">
                             Guest #{cart.visitorId?.slice(0, 8) || 'Unknown'}
                           </span>
-                          <span className="rounded bg-zinc-500/10 px-2 py-0.5 text-[10px] font-medium text-zinc-400 border border-zinc-500/20">
+                          <span className="rounded bg-zinc-500/10 px-2 py-0.5 text-[10px] font-medium text-zinc-700 border border-zinc-500/20">
                             Anonymous Guest
                           </span>
                         </>
@@ -320,25 +320,25 @@ export function ActiveCartsTab() {
 
                       {/* Abandoned vs Active Badge */}
                       {cart.isAbandoned ? (
-                        <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-medium text-amber-300 border border-amber-500/30">
+                        <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-medium text-amber-800 border border-amber-500/30">
                           Abandoned (&gt;2h)
                         </span>
                       ) : (
-                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/30">
+                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-medium text-emerald-800 border border-emerald-500/30">
                           Active Now
                         </span>
                       )}
 
                       {/* Promo Code badge */}
                       {cart.promoCode ? (
-                        <span className="rounded bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300 border border-purple-500/30">
+                        <span className="rounded bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-800 border border-purple-500/30">
                           Coupon: {cart.promoCode}
                         </span>
                       ) : null}
 
                       {/* Recovery status */}
                       {cart.recoverySentAt ? (
-                        <span className="rounded bg-indigo-500/15 px-2 py-0.5 text-[10px] font-medium text-indigo-300 border border-indigo-500/30">
+                        <span className="rounded bg-indigo-500/15 px-2 py-0.5 text-[10px] font-medium text-indigo-800 border border-indigo-500/30">
                           Recovery sent: {timeAgo(cart.recoverySentAt)} ({cart.recoveryCount || 1}x)
                         </span>
                       ) : null}
@@ -364,7 +364,7 @@ export function ActiveCartsTab() {
                       {formatEgp(cart.total != null && cart.discount ? cart.total : cart.subtotal)}
                     </p>
                     {cart.discount ? (
-                      <p className="text-[11px] text-emerald-400 font-mono">
+                      <p className="text-[11px] text-emerald-800 font-mono">
                         Coupon discount: -{formatEgp(cart.discount)}
                       </p>
                     ) : null}
@@ -393,7 +393,7 @@ export function ActiveCartsTab() {
                           />
                         ) : (
                           <div className="h-12 w-12 rounded-md bg-scnt-bg-elevated flex items-center justify-center text-scnt-text-muted">
-                            <PerfumeBottleIcon size={20} className="text-scnt-text-muted/60" />
+                            <PerfumeBottleIcon size={20} className="text-scnt-text-muted" />
                           </div>
                         )}
 
@@ -428,10 +428,10 @@ export function ActiveCartsTab() {
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-xs font-mono font-bold border ${
                             (cart.orderProgress?.stageProgress || 0) >= 80
-                              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                              ? 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30'
                               : (cart.orderProgress?.stageProgress || 0) >= 50
-                              ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
-                              : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                              ? 'bg-sky-500/15 text-sky-800 border-sky-500/30'
+                              : 'bg-amber-500/15 text-amber-800 border-amber-500/30'
                           }`}
                         >
                           {cart.orderProgress?.stageProgress || 20}% Reached
@@ -456,8 +456,8 @@ export function ActiveCartsTab() {
                     {/* What's Still Missing Alert Box */}
                     <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3.5 space-y-2.5">
                       <div className="flex items-center gap-2">
-                        <AlertTriangleIcon size={16} className="text-amber-400 shrink-0" />
-                        <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-300">
+                        <AlertTriangleIcon size={16} className="text-amber-800 shrink-0" />
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-800">
                           What's Still Missing to Complete Order ({cart.orderProgress?.missingFields?.length || 0} items)
                         </h4>
                       </div>
@@ -469,12 +469,12 @@ export function ActiveCartsTab() {
                             className="rounded-md border border-rose-500/20 bg-scnt-bg/70 p-2.5 text-xs space-y-1"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-semibold text-rose-300 inline-flex items-center gap-1"><XCircleIcon size={13} className="shrink-0" /><span>{item.field}</span></span>
+                              <span className="font-semibold text-rose-800 inline-flex items-center gap-1"><XCircleIcon size={13} className="shrink-0" /><span>{item.field}</span></span>
                               <span
                                 className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
                                   item.severity === 'critical'
-                                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                    ? 'bg-rose-500/20 text-rose-800 border border-rose-500/30'
+                                    : 'bg-amber-500/20 text-amber-800 border border-amber-500/30'
                                 }`}
                               >
                                 {item.severity}
@@ -502,19 +502,19 @@ export function ActiveCartsTab() {
                             <div className="flex items-center justify-between">
                               <span className="font-medium text-scnt-text">{step.label}</span>
                               {step.status === 'completed' ? (
-                                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/30">
+                                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800 border border-emerald-500/30">
                                   <span className="inline-flex items-center gap-1"><CheckIcon size={10} strokeWidth={2.4} /><span>Done</span></span>
                                 </span>
                               ) : step.status === 'partial' ? (
-                                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-300 border border-amber-500/30">
+                                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 border border-amber-500/30">
                                   <span className="inline-flex items-center gap-1"><ClockIcon size={10} /><span>Partial</span></span>
                                 </span>
                               ) : step.status === 'skipped' ? (
-                                <span className="rounded bg-zinc-500/15 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400 border border-zinc-500/30">
+                                <span className="rounded bg-zinc-500/15 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700 border border-zinc-500/30">
                                   — Optional
                                 </span>
                               ) : (
-                                <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium text-rose-300 border border-rose-500/30">
+                                <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium text-rose-800 border border-rose-500/30">
                                   <span className="inline-flex items-center gap-1"><CloseIcon size={10} strokeWidth={2.4} /><span>Missing</span></span>
                                 </span>
                               )}
@@ -538,7 +538,7 @@ export function ActiveCartsTab() {
                             <span className="text-scnt-text-muted">Name:</span>{' '}
                             <span className="font-medium text-scnt-text">
                               {cart.orderProgress?.contactInfo.fullName || (
-                                <span className="text-rose-400/80 italic font-normal">Not entered</span>
+                                <span className="text-rose-800 italic font-normal">Not entered</span>
                               )}
                             </span>
                           </p>
@@ -547,7 +547,7 @@ export function ActiveCartsTab() {
                               <span className="text-scnt-text-muted">Phone:</span>{' '}
                               <span className="font-mono font-medium text-scnt-text">
                                 {cart.orderProgress?.contactInfo.phone || (
-                                  <span className="text-rose-400/80 italic font-normal">Not entered</span>
+                                  <span className="text-rose-800 italic font-normal">Not entered</span>
                                 )}
                               </span>
                             </p>
@@ -563,7 +563,7 @@ export function ActiveCartsTab() {
                                   href={getWhatsAppUrl(cart.orderProgress.contactInfo.phone, cart._id)}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-400 hover:bg-emerald-500/20"
+                                  className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-800 hover:bg-emerald-500/20"
                                 >
                                   <span className="inline-flex items-center gap-1"><WhatsAppIcon size={11} className="shrink-0" /><span>WhatsApp</span></span>
                                 </a>
@@ -574,7 +574,7 @@ export function ActiveCartsTab() {
                             <span className="text-scnt-text-muted">Email:</span>{' '}
                             <span className="font-mono font-medium text-scnt-text">
                               {cart.orderProgress?.contactInfo.email || (
-                                <span className="text-rose-400/80 italic font-normal">Not entered</span>
+                                <span className="text-rose-800 italic font-normal">Not entered</span>
                               )}
                             </span>
                           </p>
@@ -590,7 +590,7 @@ export function ActiveCartsTab() {
                             <span className="text-scnt-text-muted">Governorate:</span>{' '}
                             <span className="font-medium text-scnt-text">
                               {cart.orderProgress?.contactInfo.governorate || (
-                                <span className="text-rose-400/80 italic font-normal">Not selected</span>
+                                <span className="text-rose-800 italic font-normal">Not selected</span>
                               )}
                             </span>
                           </p>
@@ -598,7 +598,7 @@ export function ActiveCartsTab() {
                             <span className="text-scnt-text-muted">City:</span>{' '}
                             <span className="font-medium text-scnt-text">
                               {cart.orderProgress?.contactInfo.city || (
-                                <span className="text-rose-400/80 italic font-normal">Not selected</span>
+                                <span className="text-rose-800 italic font-normal">Not selected</span>
                               )}
                             </span>
                           </p>
@@ -606,7 +606,7 @@ export function ActiveCartsTab() {
                             <span className="text-scnt-text-muted">Street Address:</span>{' '}
                             <span className="font-medium text-scnt-text">
                               {cart.orderProgress?.contactInfo.address || (
-                                <span className="text-rose-400/80 italic font-normal">Not provided</span>
+                                <span className="text-rose-800 italic font-normal">Not provided</span>
                               )}
                             </span>
                           </p>
@@ -627,7 +627,7 @@ export function ActiveCartsTab() {
                               className="inline-flex items-center gap-1 rounded border border-scnt-border/40 bg-scnt-bg-elevated/40 px-2 py-1 text-[11px] text-scnt-text-muted"
                             >
                               <span className="font-mono text-scnt-text">{visit.path || '/'}</span>
-                              <span className="text-[10px] text-scnt-text-muted/70">({timeAgo(visit.time)})</span>
+                              <span className="text-[10px] text-scnt-text-muted">({timeAgo(visit.time)})</span>
                             </span>
                           ))}
                         </div>
@@ -671,7 +671,7 @@ export function ActiveCartsTab() {
                         href={getWhatsAppUrl(cart.orderProgress.contactInfo.phone, cart._id)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                        className="inline-flex items-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-500/20 transition-colors"
                       >
                         <span className="inline-flex items-center gap-1"><WhatsAppIcon size={11} className="shrink-0" /><span>WhatsApp</span></span>
                       </a>
@@ -679,7 +679,7 @@ export function ActiveCartsTab() {
                   </div>
 
                   {actionFeedback[cart._id] ? (
-                    <span className="text-xs text-emerald-400 font-medium animate-in fade-in">
+                    <span className="text-xs text-emerald-800 font-medium animate-in fade-in">
                       {actionFeedback[cart._id]}
                     </span>
                   ) : null}

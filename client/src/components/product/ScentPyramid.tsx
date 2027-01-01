@@ -93,8 +93,8 @@ function NoteBlock({ layer, notes, layerColor }: BlockProps) {
     <div className="relative border-b border-scnt-border py-6 last:border-b-0">
       <div className="ps-4">
         <p className="text-xs uppercase tracking-[0.28em] text-scnt-text-muted">{t(titleKey)}</p>
-        <p className="mt-1 text-[0.7rem] text-scnt-text-muted/85">{t(subKey)}</p>
-        <p className="mt-0.5 font-sans text-[0.65rem] tracking-wide text-scnt-text-muted/90">
+        <p className="mt-1 text-[0.7rem] text-scnt-text-muted">{t(subKey)}</p>
+        <p className="mt-0.5 font-sans text-[0.65rem] tracking-wide text-scnt-text-muted">
           {t(detKey)}
         </p>
         <ul className="mt-4 flex flex-wrap gap-2.5">

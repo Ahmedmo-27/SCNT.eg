@@ -9,7 +9,7 @@
   --color-scnt-bg-muted: #e3dcd1;
   --color-scnt-bg-elevated: #f3eee6;
   --color-scnt-text: #2a2622;
-  --color-scnt-text-muted: #6b635a;
+  --color-scnt-text-muted: #5f574e;
   --color-scnt-border: rgba(42, 38, 34, 0.08);
   --color-scnt-shadow: rgba(42, 38, 34, 0.06);
   --color-scnt-bg-base: #ebe4d9;
@@ -82,6 +82,10 @@
 
   html[dir='rtl'] .font-serif {
     font-family: 'Noto Sans Arabic', var(--font-serif);
+  }
+
+  ::placeholder {
+    color: var(--color-scnt-text-muted);
   }
 
   ::selection {

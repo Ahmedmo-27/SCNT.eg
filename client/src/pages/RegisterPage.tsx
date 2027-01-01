@@ -15,7 +15,7 @@ const locationSelectClass =
 const step1LabelClass =
   'mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-scnt-text/92'
 const step1InputClass =
-  'w-full rounded-xl border border-scnt-border/85 bg-scnt-bg-elevated/55 px-4 py-3 text-scnt-text shadow-[0_1px_2px_rgba(42,38,34,0.06)] outline-none transition-[border-color,box-shadow] placeholder:text-scnt-text-muted/70 focus:border-scnt-text/40 focus:ring-1 focus:ring-scnt-text/10'
+  'w-full rounded-xl border border-scnt-border/85 bg-scnt-bg-elevated/55 px-4 py-3 text-scnt-text shadow-[0_1px_2px_rgba(42,38,34,0.06)] outline-none transition-[border-color,box-shadow] placeholder:text-scnt-text-muted focus:border-scnt-text/40 focus:ring-1 focus:ring-scnt-text/10'
 
 export function RegisterPage() {
   const { t, locale } = useI18n()
@@ -173,7 +173,7 @@ export function RegisterPage() {
                   <div>
                     <label htmlFor="addressLine" className="mb-2 block text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted">
                       {t('reg.addrLine')}{' '}
-                      <span className="font-normal normal-case tracking-normal text-scnt-text-muted/80">{t('reg.addrOpt')}</span>
+                      <span className="font-normal normal-case tracking-normal text-scnt-text-muted">{t('reg.addrOpt')}</span>
                     </label>
                     <input
                       id="addressLine"
@@ -188,7 +188,7 @@ export function RegisterPage() {
                   <div>
                     <label htmlFor="regPhone" className="mb-2 block text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted">
                       {t('reg.phone')}{' '}
-                      <span className="font-normal normal-case tracking-normal text-scnt-text-muted/80">{t('reg.addrOpt')}</span>
+                      <span className="font-normal normal-case tracking-normal text-scnt-text-muted">{t('reg.addrOpt')}</span>
                     </label>
                     <input
                       id="regPhone"
@@ -198,14 +198,18 @@ export function RegisterPage() {
                       className="w-full rounded-xl border border-scnt-border/70 bg-scnt-bg px-4 py-3 text-scnt-text outline-none transition-colors focus:border-scnt-text/60"
                       placeholder={t('reg.phPhone')}
                       autoComplete="tel"
+                      aria-describedby="regPhoneHint"
                     />
+                    <p id="regPhoneHint" className="mt-2 text-sm text-scnt-text-muted">
+                      {t('reg.phoneHint')}
+                    </p>
                   </div>
 
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="governorate" className="mb-2 block text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted">
                         {t('reg.gov')}{' '}
-                        <span className="font-normal normal-case tracking-normal text-scnt-text-muted/80">{t('reg.addrOpt')}</span>
+                        <span className="font-normal normal-case tracking-normal text-scnt-text-muted">{t('reg.addrOpt')}</span>
                       </label>
                       <select
                         id="governorate"
@@ -228,7 +232,7 @@ export function RegisterPage() {
                     <div>
                       <label htmlFor="city" className="mb-2 block text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted">
                         {t('reg.city')}{' '}
-                        <span className="font-normal normal-case tracking-normal text-scnt-text-muted/80">{t('reg.addrOpt')}</span>
+                        <span className="font-normal normal-case tracking-normal text-scnt-text-muted">{t('reg.addrOpt')}</span>
                       </label>
                       <select
                         id="city"
@@ -250,7 +254,7 @@ export function RegisterPage() {
                   <div>
                     <label htmlFor="postalCode" className="mb-2 block text-xs font-medium uppercase tracking-[0.2em] text-scnt-text-muted">
                       {t('reg.postal')}{' '}
-                      <span className="font-normal normal-case tracking-normal text-scnt-text-muted/80">{t('reg.addrOpt')}</span>
+                      <span className="font-normal normal-case tracking-normal text-scnt-text-muted">{t('reg.addrOpt')}</span>
                     </label>
                     <input
                       id="postalCode"

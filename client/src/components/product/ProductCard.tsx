@@ -293,7 +293,7 @@ export function ProductCard({ product, entrance = true, carousel = false, compac
                   e.preventDefault()
                   handleAddToCart()
                 }}
-                className="pointer-events-auto flex w-[90%] translate-y-6 items-center justify-center rounded-full border border-white/10 bg-black/30 px-6 py-3.5 text-[0.65rem] tracking-[0.2em] font-medium uppercase text-white opacity-0 shadow-lg backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [@media(hover:none)]:translate-y-0 [@media(hover:none)]:bg-black/50 [@media(hover:none)]:opacity-100 hover:bg-black/50 hover:scale-[1.02]"
+                className="pointer-events-auto flex w-[90%] translate-y-6 items-center justify-center rounded-full border border-white/10 bg-black/65 px-6 py-3.5 text-[0.65rem] tracking-[0.2em] font-medium uppercase text-white opacity-0 shadow-lg backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [@media(hover:none)]:translate-y-0 [@media(hover:none)]:bg-black/50 [@media(hover:none)]:opacity-100 hover:bg-black/50 hover:scale-[1.02]"
               >
                 <span aria-live="polite">{justAdded ? t('pc.added') : t('pc.addToCart')}</span>
               </button>
@@ -325,7 +325,7 @@ export function ProductCard({ product, entrance = true, carousel = false, compac
             >
               {t('pc.inspiredBy')} {product.inspiredBy}
             </p>
-            <p className={`line-clamp-1 italic leading-relaxed text-scnt-text-muted/95 ${compact ? 'text-[0.62rem]' : 'text-xs'}`}>
+            <p className={`line-clamp-1 italic leading-relaxed text-scnt-text-muted ${compact ? 'text-[0.62rem]' : 'text-xs'}`}>
               {product.vibeSentence}
             </p>
             <div className="pt-2 flex items-center justify-center gap-1.5" onClick={(e) => { e.preventDefault(); e.stopPropagation() }}>

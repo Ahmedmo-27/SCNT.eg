@@ -63,7 +63,7 @@ export function FindYourScent() {
           <div>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-scnt-border/80 bg-scnt-bg/80 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-scnt-text">
-                <ZapIcon size={12} className="text-amber-400 shrink-0" />
+                <ZapIcon size={12} className="text-amber-700 shrink-0" />
                 <span>{isAr ? 'حوالي ١٥ ثانية' : 'About 15 seconds'}</span>
               </span>
             </div>
@@ -115,7 +115,7 @@ export function FindYourScent() {
           <div>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-scnt-border/80 bg-scnt-bg/80 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-scnt-text">
-                <GemIcon size={12} className="text-cyan-400 shrink-0" />
+                <GemIcon size={12} className="text-cyan-700 shrink-0" />
                 <span>{isAr ? 'اختبار الشخصية' : 'Personality quiz'}</span>
               </span>
             </div>

@@ -49,7 +49,7 @@ export const StarRating = memo(function StarRating({
               ) : isHalf ? (
                 <StarIcon size={iconSize} half className="text-scnt-accent" />
               ) : (
-                <StarIcon size={iconSize} filled={false} className="text-scnt-border/60" />
+                <StarIcon size={iconSize} filled={false} className="text-scnt-text/55" />
               )}
             </button>
           )

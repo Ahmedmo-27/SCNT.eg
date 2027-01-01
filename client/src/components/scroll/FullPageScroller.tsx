@@ -288,7 +288,7 @@ export function FullPageScroller({
                       {showStepNumbers ? (
                         <span
                           className={`text-[0.72rem] tracking-[0.32em] transition-colors ${
-                            active ? 'text-scnt-text' : 'text-scnt-text/55'
+                            active ? 'text-scnt-text' : 'text-scnt-text/75'
                           }`}
                         >
                           {n}

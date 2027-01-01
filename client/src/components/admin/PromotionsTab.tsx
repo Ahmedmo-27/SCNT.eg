@@ -342,7 +342,7 @@ export function PromotionsTab() {
 
         <Card asMotion={false} className="p-4 border-scnt-border/80">
           <span className="text-xs font-medium text-scnt-text-muted">Total Email Leads Captured</span>
-          <p className="mt-1 font-mono text-2xl font-bold text-emerald-400">{totalLeads}</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-emerald-800">{totalLeads}</p>
           <p className="text-[11px] text-scnt-text-muted mt-1">
             Subscribers who claimed codes via popup modal
           </p>
@@ -350,13 +350,13 @@ export function PromotionsTab() {
       </div>
 
       {statusMessage ? (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-300">
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-800">
           {statusMessage}
         </div>
       ) : null}
 
       {errorMessage ? (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
+        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-800">
           {errorMessage}
         </div>
       ) : null}
@@ -817,8 +817,8 @@ export function PromotionsTab() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
                           isSpecial
-                            ? 'bg-purple-500/10 text-purple-300 border-purple-500/30'
-                            : 'bg-blue-500/10 text-blue-300 border-blue-500/30'
+                            ? 'bg-purple-500/10 text-purple-800 border-purple-500/30'
+                            : 'bg-blue-500/10 text-blue-800 border-blue-500/30'
                         }`}
                       >
                         {isSpecial ? 'Special Event' : 'Evergreen Welcome'}
@@ -827,10 +827,10 @@ export function PromotionsTab() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
                           isCurrentlyActive
-                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                            ? 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30'
                             : isExpired
-                            ? 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30'
-                            : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                            ? 'bg-zinc-500/15 text-zinc-700 border-zinc-500/30'
+                            : 'bg-amber-500/15 text-amber-800 border-amber-500/30'
                         }`}
                       >
                         {isCurrentlyActive
@@ -851,7 +851,7 @@ export function PromotionsTab() {
                       Title: {c.title?.en} · {c.title?.ar}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 pt-1">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-700 pt-1">
                       {isSpecial ? (
                         <span>
                           Period: {formatDisplayDate(c.startsAt)} → {formatDisplayDate(c.expiresAt)}
@@ -860,7 +860,7 @@ export function PromotionsTab() {
                         <span>Schedule: Evergreen Normal Times</span>
                       )}
                       <span>·</span>
-                      <span className="text-emerald-400 font-semibold">
+                      <span className="text-emerald-800 font-semibold">
                         {c.leadsCount || 0} Emails Captured
                       </span>
                       <span>·</span>
@@ -897,7 +897,7 @@ export function PromotionsTab() {
 
                     <Button
                       variant="outline"
-                      className="text-xs py-1 px-3 text-rose-400 hover:text-rose-300 border-rose-500/30"
+                      className="text-xs py-1 px-3 text-rose-800 hover:text-rose-900 border-rose-500/30"
                       onClick={() => handleDelete(c._id, c.name)}
                       disabled={busy}
                     >
@@ -976,7 +976,7 @@ export function PromotionsTab() {
                           {l.visitorId ? `${l.visitorId.slice(0, 12)}…` : 'Direct'}
                         </p>
                       </div>
-                      <span className="text-[11px] text-zinc-400">
+                      <span className="text-[11px] text-zinc-700">
                         {new Date(l.claimedAt).toLocaleString('en-EG', {
                           month: 'short',
                           day: 'numeric',

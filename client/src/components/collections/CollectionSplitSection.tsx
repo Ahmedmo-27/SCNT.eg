@@ -94,7 +94,7 @@ export function CollectionSplitSection({
                     <div className="grid h-full w-full place-items-center md:h-[min(560px,70vh)] lg:h-[min(620px,72vh)]">
                       <div className="text-center">
                         <p className="text-xs font-medium uppercase tracking-[0.28em] text-scnt-text-muted">Image slot</p>
-                        <p className="mt-2 max-w-xs text-xs text-scnt-text-muted/80">
+                        <p className="mt-2 max-w-xs text-xs text-scnt-text-muted">
                           Drop your collection artwork here later.
                         </p>
                       </div>

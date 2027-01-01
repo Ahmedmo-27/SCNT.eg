@@ -38,7 +38,7 @@ export function CuratedExperienceCard({
           <EightPointStar size={10} className="text-[#2A2622]" />
           <span>{isAr ? 'تجربتك العطرية المنسقة' : 'YOUR CURATED EXPERIENCE'}</span>
         </div>
-        <p className="mt-1 text-[0.68rem] sm:text-xs uppercase tracking-widest text-[#8A7D6E]">
+        <p className="mt-1 text-[0.68rem] sm:text-xs uppercase tracking-widest text-[#6B635A]">
           {isAr ? 'بطاقة الاكتشاف الثنائية · عينات أو دو بارفان ٣ مل' : 'Dual-Sided Discovery Insert · 3ml Discovery Decants'}
         </p>
       </div>
@@ -59,7 +59,7 @@ export function CuratedExperienceCard({
               <span className="rounded-full bg-[#1B3047]/10 px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-[#1B3047] border border-[#1B3047]/20">
                 {isAr ? 'عينة عطرك الأساسي' : '#1 Bottle Tester'}
               </span>
-              <span className="text-[0.65rem] font-medium text-[#8A7D6E]">{isAr ? 'عينة ٣ مل' : '3ml Decant'}</span>
+              <span className="text-[0.65rem] font-medium text-[#6B635A]">{isAr ? 'عينة ٣ مل' : '3ml Decant'}</span>
             </div>
             <p className="mt-3 text-xs uppercase tracking-wider text-[#6B635A]">
               {isAr ? 'عينة تجربتك لعطر SCNT المختار:' : "Here's a tester for your SCNT:"}
@@ -75,7 +75,7 @@ export function CuratedExperienceCard({
               {/* Perfume Liquid Level */}
               <div className="h-16 w-5 rounded-full bg-gradient-to-t from-[#C5A059]/45 via-[#E2C98F]/40 to-transparent shadow-inner" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="rotate-90 text-[0.45rem] font-mono tracking-widest text-[#2A2622]/60">SCNT</span>
+                <span className="rotate-90 text-[0.45rem] font-mono tracking-widest text-[#2A2622]/80">SCNT</span>
               </div>
             </div>
 
@@ -95,13 +95,13 @@ export function CuratedExperienceCard({
                   <div className="h-0.5 w-16 bg-[#2A2622]" title="Solid Divider" />
                 )}
               </div>
-              <p className="text-[0.68rem] leading-tight text-[#8A7D6E] line-clamp-2">
+              <p className="text-[0.68rem] leading-tight text-[#6B635A] line-clamp-2">
                 {primary.tagline}
               </p>
             </div>
           </div>
 
-          <div className="border-t border-[#DECDBE]/70 pt-2 text-[0.65rem] text-[#8A7D6E]">
+          <div className="border-t border-[#DECDBE]/70 pt-2 text-[0.65rem] text-[#6B635A]">
             {isAr ? 'افتح العينة أولاً — احتفظ بالزجاجة الكبيرة مغلقة' : 'Test decant on skin before breaking bottle seal'}
           </div>
         </motion.div>
@@ -117,10 +117,10 @@ export function CuratedExperienceCard({
           {/* Header Label */}
           <div>
             <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#B89B5E]/15 px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-[#8A7338] border border-[#B89B5E]/30">
+              <span className="rounded-full bg-[#B89B5E]/15 px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-scnt-accent border border-[#B89B5E]/30">
                 {isAr ? 'عينة استكشافية مجانية' : 'Complimentary Decant'}
               </span>
-              <span className="text-[0.65rem] font-medium text-[#8A7D6E]">{isAr ? 'عينة ٣ مل' : '3ml Decant'}</span>
+              <span className="text-[0.65rem] font-medium text-[#6B635A]">{isAr ? 'عينة ٣ مل' : '3ml Decant'}</span>
             </div>
             <p className="mt-3 text-xs uppercase tracking-wider text-[#6B635A]">
               {isAr ? 'وقد يعجبك أيضاً هذا النقاء:' : 'and you might also like:'}
@@ -136,7 +136,7 @@ export function CuratedExperienceCard({
               {/* Perfume Liquid Level */}
               <div className="h-16 w-5 rounded-full bg-gradient-to-t from-[#B89B5E]/40 via-[#F3DEAA]/35 to-transparent shadow-inner" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="rotate-90 text-[0.45rem] font-mono tracking-widest text-[#2A2622]/60">SCNT</span>
+                <span className="rotate-90 text-[0.45rem] font-mono tracking-widest text-[#2A2622]/80">SCNT</span>
               </div>
             </div>
 
@@ -156,13 +156,13 @@ export function CuratedExperienceCard({
                   <div className="h-0.5 w-16 bg-[#2A2622]" title="Solid Divider" />
                 )}
               </div>
-              <p className="text-[0.68rem] leading-tight text-[#8A7D6E] line-clamp-2">
+              <p className="text-[0.68rem] leading-tight text-[#6B635A] line-clamp-2">
                 {runnerUp.tagline}
               </p>
             </div>
           </div>
 
-          <div className="border-t border-[#DECDBE]/70 pt-2 text-[0.65rem] text-[#8A7D6E]">
+          <div className="border-t border-[#DECDBE]/70 pt-2 text-[0.65rem] text-[#6B635A]">
             {isAr ? 'عينة إضافية لاكتشاف التناغم العطري المقابل' : 'Contrast scent matched to balance your primary choice'}
           </div>
         </motion.div>
@@ -193,7 +193,7 @@ export function CuratedExperienceCard({
       {/* Outing Context Pill & 14-Day Guarantee Notice */}
       <div className="mt-5 border-t border-[#DECDBE] pt-4 text-center">
         {matchedOutingTitle && (
-          <p className="text-[0.68rem] font-medium uppercase tracking-wider text-[#8A7D6E]">
+          <p className="text-[0.68rem] font-medium uppercase tracking-wider text-[#6B635A]">
             {isAr ? `تنسيق المناسبة: ${matchedOutingTitle}` : `Curated for: ${matchedOutingTitle}`}
           </p>
         )}

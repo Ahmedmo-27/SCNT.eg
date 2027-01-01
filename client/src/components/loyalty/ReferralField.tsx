@@ -93,7 +93,7 @@ export function ReferralField({ code, onCode, blocked, disabled, picks, onPick }
             autoComplete="off"
             maxLength={12}
             placeholder={t('referral.placeholder')}
-            className="w-full min-w-0 rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm uppercase text-scnt-text outline-none transition-colors placeholder:normal-case placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30 disabled:opacity-50"
+            className="w-full min-w-0 rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm uppercase text-scnt-text outline-none transition-colors placeholder:normal-case placeholder:text-scnt-text-muted focus:border-scnt-text/30 disabled:opacity-50"
           />
           <button type="button" className={buttonClass} disabled={checking || !input.trim()} onClick={() => void apply()}>
             {t('cart.apply')}

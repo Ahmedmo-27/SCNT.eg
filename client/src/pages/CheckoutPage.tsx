@@ -87,7 +87,7 @@ const initialForm: CheckoutFormState = {
 }
 
 const checkoutSelectClass =
-  'w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30 disabled:cursor-not-allowed disabled:opacity-50'
+  'w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted focus:border-scnt-text/30 disabled:cursor-not-allowed disabled:opacity-50'
 
 function orderRef(id: string): string {
   const tail = id.replace(/[^a-f0-9]/gi, '').slice(-8).toUpperCase()
@@ -390,13 +390,13 @@ export function CheckoutPage() {
           <dd>{items.length > 0 && shipping === 0 ? t('checkout.freeShip') : formatEgp(shipping, locale)}</dd>
         </div>
         {picksNeeded > 0 ? (
-          <div className="flex items-center justify-between text-green-700">
+          <div className="flex items-center justify-between text-green-800">
             <dt>{t('circle.setName')}</dt>
             <dd>{t('circle.onUs')}</dd>
           </div>
         ) : null}
         {discount > 0 ? (
-          <div className="flex items-center justify-between text-green-700">
+          <div className="flex items-center justify-between text-green-800">
             <dt>
               {rewardDiscount > 0
                 ? t('circle.discount')
@@ -514,7 +514,7 @@ export function CheckoutPage() {
                       setForm((prev) => ({ ...prev, fullName: e.target.value }))
                     }
                     required
-                    className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30"
+                    className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted focus:border-scnt-text/30"
                     placeholder={t('checkout.phName')}
                   />
                 </label>
@@ -528,7 +528,7 @@ export function CheckoutPage() {
                     }
                     required
                     autoComplete="tel"
-                    className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30"
+                    className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted focus:border-scnt-text/30"
                     placeholder="01xxxxxxxxx"
                   />
                 </label>
@@ -543,7 +543,7 @@ export function CheckoutPage() {
                       setForm((prev) => ({ ...prev, email: e.target.value }))
                     }
                     autoComplete="email"
-                    className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30"
+                    className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted focus:border-scnt-text/30"
                     placeholder="name@example.com"
                   />
                 </label>
@@ -556,7 +556,7 @@ export function CheckoutPage() {
                       setForm((prev) => ({ ...prev, postalCode: e.target.value }))
                     }
                     autoComplete="postal-code"
-                    className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30"
+                    className="w-full rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted focus:border-scnt-text/30"
                     placeholder={t('checkout.phPostal')}
                   />
                 </label>
@@ -612,7 +612,7 @@ export function CheckoutPage() {
                     }
                     required
                     rows={4}
-                    className="w-full resize-y rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30"
+                    className="w-full resize-y rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted focus:border-scnt-text/30"
                     placeholder={t('checkout.phAddr')}
                   />
                 </label>
@@ -624,7 +624,7 @@ export function CheckoutPage() {
                       setForm((prev) => ({ ...prev, notes: e.target.value }))
                     }
                     rows={3}
-                    className="w-full resize-y rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted/65 focus:border-scnt-text/30"
+                    className="w-full resize-y rounded-xl border border-scnt-border bg-scnt-bg px-4 py-3 text-sm text-scnt-text outline-none ring-0 transition-colors placeholder:text-scnt-text-muted focus:border-scnt-text/30"
                     placeholder={t('checkout.phNotes')}
                   />
                   {items.some((i) => i.metadata?.primary_tester_vial) && (

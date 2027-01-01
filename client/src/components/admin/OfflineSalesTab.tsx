@@ -84,12 +84,12 @@ function toLocalDatetimeString(d: Date): string {
 }
 
 const PAYMENT_LABELS: Record<string, { label: string; badgeCls: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = {
-  CASH: { label: 'Cash', badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', icon: BanknoteIcon },
-  INSTAPAY: { label: 'InstaPay', badgeCls: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30', icon: ZapIcon },
-  CARD: { label: 'Credit/Debit Card', badgeCls: 'bg-blue-500/15 text-blue-300 border-blue-500/30', icon: CreditCardIcon },
-  VODAFONE_CASH: { label: 'Vodafone Cash', badgeCls: 'bg-red-500/15 text-red-300 border-red-500/30', icon: SmartphoneIcon },
-  BANK_TRANSFER: { label: 'Bank Transfer', badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', icon: LandmarkIcon },
-  OTHER: { label: 'Other', badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/30', icon: CoinsIcon },
+  CASH: { label: 'Cash', badgeCls: 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30', icon: BanknoteIcon },
+  INSTAPAY: { label: 'InstaPay', badgeCls: 'bg-fuchsia-500/15 text-fuchsia-800 border-fuchsia-500/30', icon: ZapIcon },
+  CARD: { label: 'Credit/Debit Card', badgeCls: 'bg-blue-500/15 text-blue-800 border-blue-500/30', icon: CreditCardIcon },
+  VODAFONE_CASH: { label: 'Vodafone Cash', badgeCls: 'bg-red-500/15 text-red-800 border-red-500/30', icon: SmartphoneIcon },
+  BANK_TRANSFER: { label: 'Bank Transfer', badgeCls: 'bg-indigo-500/15 text-indigo-800 border-indigo-500/30', icon: LandmarkIcon },
+  OTHER: { label: 'Other', badgeCls: 'bg-amber-500/15 text-amber-800 border-amber-500/30', icon: CoinsIcon },
 }
 
 const CHANNEL_LABELS: Record<string, { label: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = {
@@ -859,11 +859,11 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
     <div className="space-y-6">
       {/* Notifications */}
       {error && (
-        <div className="flex items-center justify-between rounded-xl border border-red-500/30 bg-red-950/20 p-4 text-sm text-red-200">
+        <div className="flex items-center justify-between rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-800">
           <span>{error}</span>
           <button
             type="button"
-            className="text-xs text-red-400 hover:text-red-300"
+            className="text-xs text-red-800 hover:text-red-900"
             onClick={() => setError(null)}
           >
             Dismiss
@@ -872,11 +872,11 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
       )}
 
       {successMsg && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4 text-sm text-emerald-200">
+        <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800">
           <span>{successMsg}</span>
           <button
             type="button"
-            className="text-xs text-emerald-400 hover:text-emerald-300"
+            className="text-xs text-emerald-800 hover:text-emerald-900"
             onClick={() => setSuccessMsg(null)}
           >
             Dismiss
@@ -893,12 +893,12 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                 Total Offline Revenue
               </span>
               {summary.marginPercent != null && (
-                <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-mono text-emerald-400">
+                <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-mono text-emerald-800">
                   {summary.marginPercent}% margin
                 </span>
               )}
             </div>
-            <p className="mt-1 font-mono text-2xl font-bold text-emerald-400">
+            <p className="mt-1 font-mono text-2xl font-bold text-emerald-800">
               {formatEgp(summary.totalRevenue)}
             </p>
             <p className="mt-1 text-[11px] text-scnt-text-muted">
@@ -922,7 +922,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
             <span className="text-xs font-medium uppercase tracking-wider text-scnt-text-muted">
               Bottles / Units Sold
             </span>
-            <p className="mt-1 font-mono text-2xl font-bold text-amber-400">
+            <p className="mt-1 font-mono text-2xl font-bold text-amber-800">
               {summary.totalUnitsSold} <span className="text-xs font-normal text-scnt-text-muted">units</span>
             </p>
             <p className="mt-1 text-[11px] text-scnt-text-muted">Across all offline channels</p>
@@ -957,7 +957,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
 
         <Button
           onClick={() => setIsNewSaleOpen((v) => !v)}
-          className="flex items-center gap-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-medium shadow-lg shadow-amber-900/20"
+          className="flex items-center gap-2 bg-gradient-to-r from-amber-700 to-amber-800 hover:from-amber-800 hover:to-amber-900 text-white font-medium shadow-lg shadow-amber-900/20"
         >
           {isNewSaleOpen ? (
             <span className="inline-flex items-center gap-1.5">
@@ -976,7 +976,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600" />
           
           <h3 className="text-base font-semibold text-scnt-text mb-4 flex items-center gap-2">
-            <TagIcon size={14} className="inline mr-1 text-amber-400" /> Record Direct / Offline Sale
+            <TagIcon size={14} className="inline mr-1 text-amber-800" /> Record Direct / Offline Sale
           </h3>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -984,7 +984,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
             <div className="lg:col-span-7 space-y-4">
               <div className="p-4 rounded-xl border border-scnt-border/60 bg-scnt-bg/60 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-800">
                     Step 1: Choose Sold Product & Set Custom Price
                   </h4>
                   <span className="text-[11px] text-scnt-text-muted">
@@ -1000,7 +1000,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                       <button
                         type="button"
                         onClick={() => setProductSearch('')}
-                        className="text-[11px] text-amber-400 hover:text-amber-300"
+                        className="text-[11px] text-amber-800 hover:text-amber-900"
                       >
                         <span className="inline-flex items-center gap-1"><span>Clear filter</span><CloseIcon size={11} /></span>
                       </button>
@@ -1063,7 +1063,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                               }}
                               className={`w-full flex items-center justify-between p-2 rounded-md text-left text-xs transition ${
                                 isSelected
-                                  ? 'bg-amber-500/20 text-amber-200 border border-amber-500/50 font-semibold'
+                                  ? 'bg-amber-500/20 text-amber-800 border border-amber-500/50 font-semibold'
                                   : 'hover:bg-scnt-bg-elevated text-scnt-text'
                               }`}
                             >
@@ -1076,7 +1076,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                                 )}
                               </div>
                               <div className="shrink-0 text-right">
-                                <span className="text-[11px] font-mono text-emerald-400">
+                                <span className="text-[11px] font-mono text-emerald-800">
                                   {formatEgp(p.price || 750)}
                                 </span>
                                 <span className="text-[10px] text-scnt-text-muted block">
@@ -1092,7 +1092,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
 
                   {/* Active Selected Product Badge */}
                   {currentProduct && (
-                    <div className="flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-950/20 p-3">
+                    <div className="flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
                       {currentProduct.coverImage || currentProduct.clearBackground_Image ? (
                         <img
                           src={currentProduct.coverImage || currentProduct.clearBackground_Image}
@@ -1101,15 +1101,15 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                         />
                       ) : (
                         <div className="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
-                          <PerfumeBottleIcon size={20} className="text-amber-400/80" />
+                          <PerfumeBottleIcon size={20} className="text-amber-800" />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-amber-200 truncate">
+                          <span className="font-bold text-sm text-amber-800 truncate">
                             {currentProduct.name}
                           </span>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-800 border border-emerald-500/30 font-medium">
                             Active
                           </span>
                         </div>
@@ -1117,7 +1117,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                           {currentProduct.inspired_from ? `Inspired by ${currentProduct.inspired_from}` : ''}
                         </p>
                         <p className="text-[11px] text-scnt-text-muted mt-0.5">
-                          Catalog Price: <span className="font-mono text-emerald-400">{formatEgp(currentProduct.price || 750)}</span> · Stock: <span className="text-scnt-text">{currentProduct.stock} bottles</span>
+                          Catalog Price: <span className="font-mono text-emerald-800">{formatEgp(currentProduct.price || 750)}</span> · Stock: <span className="text-scnt-text">{currentProduct.stock} bottles</span>
                         </p>
                       </div>
                     </div>
@@ -1149,7 +1149,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                   </div>
 
                   <div>
-                    <label className="text-xs text-amber-300 font-medium">
+                    <label className="text-xs text-amber-800 font-medium">
                       Sold For (EGP / unit) *
                     </label>
                     <input
@@ -1159,7 +1159,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                       value={itemSoldPrice}
                       onChange={(e) => setItemSoldPrice(e.target.value)}
                       placeholder="e.g. 750"
-                      className="w-full mt-1 rounded-lg border border-amber-500/50 bg-scnt-bg px-3 py-2 text-sm font-mono font-semibold text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="w-full mt-1 rounded-lg border border-amber-500/50 bg-scnt-bg px-3 py-2 text-sm font-mono font-semibold text-emerald-800 focus:outline-none focus:ring-1 focus:ring-amber-500"
                       required
                     />
                   </div>
@@ -1198,7 +1198,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                     <div className="flex items-center gap-2">
                       <span className="text-sm">🏷️</span>
                       <div>
-                        <span className="text-xs font-semibold text-amber-300">Sold as Outlet Item</span>
+                        <span className="text-xs font-semibold text-amber-800">Sold as Outlet Item</span>
                         <span className="block text-[11px] text-scnt-text-muted">No box, no sticker, tester, or clearance packaging</span>
                       </div>
                     </div>
@@ -1212,7 +1212,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
 
                   {itemIsOutlet && (
                     <div className="pt-2 border-t border-amber-500/20 space-y-2 text-xs">
-                      <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider block">
+                      <span className="text-[10px] font-semibold text-amber-800 uppercase tracking-wider block">
                         Excluded Packaging (Reduces cost & accurately adjusts net revenue)
                       </span>
                       <div className="grid grid-cols-2 gap-2 text-[11px]">
@@ -1258,7 +1258,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                         value={itemOutletNotes}
                         onChange={(e) => setItemOutletNotes(e.target.value)}
                         placeholder="Outlet reason (e.g. tester bottle, no box)"
-                        className="w-full rounded border border-scnt-border/60 bg-scnt-bg px-2.5 py-1 text-xs text-scnt-text placeholder:text-scnt-text-muted/60"
+                        className="w-full rounded border border-scnt-border/60 bg-scnt-bg px-2.5 py-1 text-xs text-scnt-text placeholder:text-scnt-text-muted"
                       />
                     </div>
                   )}
@@ -1269,7 +1269,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                   variant="outline"
                   onClick={handleAddToBasket}
                   disabled={!currentProduct}
-                  className="w-full flex items-center justify-center gap-2 border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
+                  className="w-full flex items-center justify-center gap-2 border-amber-500/40 text-amber-800 hover:bg-amber-500/10"
                 >
                   + Add to Sold Items
                 </Button>
@@ -1299,7 +1299,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                               {item.product.name}
                             </p>
                             {item.isOutlet && (
-                              <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                              <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-semibold bg-amber-500/15 text-amber-800 border border-amber-500/30">
                                 🏷️ {getOutletLabel(item.outletDetails)}
                               </span>
                             )}
@@ -1307,7 +1307,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                           <p className="text-xs text-scnt-text-muted">
                             Size: <span className="text-scnt-text">{item.size}</span>
                             {item.isOutlet && item.outletDetails?.notes && (
-                              <span className="ml-1 text-[10px] text-amber-400 italic">({item.outletDetails.notes})</span>
+                              <span className="ml-1 text-[10px] text-amber-800 italic">({item.outletDetails.notes})</span>
                             )}
                           </p>
                         </div>
@@ -1323,7 +1323,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                               onChange={(e) =>
                                 handleUpdateLinePrice(idx, parseFloat(e.target.value) || 0)
                               }
-                              className="w-20 rounded border border-scnt-border/70 bg-scnt-bg px-1.5 py-0.5 text-right font-mono text-xs text-emerald-400"
+                              className="w-20 rounded border border-scnt-border/70 bg-scnt-bg px-1.5 py-0.5 text-right font-mono text-xs text-emerald-800"
                             />
                           </div>
 
@@ -1357,7 +1357,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                           <button
                             type="button"
                             onClick={() => handleRemoveFromBasket(idx)}
-                            className="text-red-400 hover:text-red-300 text-xs px-1"
+                            className="text-red-800 hover:text-red-900 text-xs px-1"
                             title="Remove item"
                           >
                             <CloseIcon size={13} />
@@ -1373,7 +1373,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
             {/* RIGHT: Customer, Channel, Payment & Total (5 Cols) */}
             <form onSubmit={handleSubmitOfflineSale} className="lg:col-span-5 space-y-4">
               <div className="p-4 rounded-xl border border-scnt-border/60 bg-scnt-bg/60 space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-800">
                   Step 2: Sale & Customer Details
                 </h4>
 
@@ -1520,20 +1520,20 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
               </div>
 
               {/* Grand Total Summary Box */}
-              <div className="p-4 rounded-xl border border-amber-500/40 bg-amber-950/20 space-y-2">
+              <div className="p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 space-y-2">
                 <div className="flex justify-between text-xs text-scnt-text-muted">
                   <span>Subtotal:</span>
                   <span className="font-mono text-scnt-text">{formatEgp(basketSubtotal)}</span>
                 </div>
                 {parsedDiscount > 0 && (
-                  <div className="flex justify-between text-xs text-red-300">
+                  <div className="flex justify-between text-xs text-red-800">
                     <span>Discount:</span>
                     <span className="font-mono">-{formatEgp(parsedDiscount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-base font-bold text-scnt-text pt-2 border-t border-scnt-border/60">
                   <span>Final Total:</span>
-                  <span className="font-mono text-emerald-400">{formatEgp(basketTotal)}</span>
+                  <span className="font-mono text-emerald-800">{formatEgp(basketTotal)}</span>
                 </div>
               </div>
 
@@ -1542,7 +1542,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                 <Button
                   type="submit"
                   disabled={isSubmitting || basket.length === 0}
-                  className="flex-1 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-semibold py-2.5"
+                  className="flex-1 bg-gradient-to-r from-amber-700 to-amber-800 hover:from-amber-800 hover:to-amber-900 text-white font-semibold py-2.5"
                 >
                   {isSubmitting ? 'Recording Sale...' : `Record Sale (${formatEgp(basketTotal)})`}
                 </Button>
@@ -1637,7 +1637,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                 }}
                 className={`px-2.5 py-1 rounded text-[11px] font-medium transition ${
                   dateFilter === range
-                    ? 'bg-amber-600 text-white'
+                    ? 'bg-amber-700 text-white'
                     : 'text-scnt-text-muted hover:text-scnt-text'
                 }`}
               >
@@ -1698,7 +1698,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                     <tr key={sale._id} className="hover:bg-scnt-bg-elevated/40 transition">
                       {/* Receipt & Date */}
                       <td className="py-3 px-4">
-                        <span className="font-mono font-bold text-amber-300 block">
+                        <span className="font-mono font-bold text-amber-800 block">
                           #{sale.receiptNumber}
                         </span>
                         <span className="text-[11px] text-scnt-text-muted block mt-0.5">
@@ -1721,7 +1721,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                             <span className="inline-flex items-center gap-1"><PhoneIcon size={11} className="shrink-0" /><span>{sale.customer.phone}</span></span>
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1 mt-1 text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1 mt-1 text-[10px] text-amber-800 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                           {chanMeta.icon && <chanMeta.icon size={11} className="shrink-0" />} <span>{chanMeta.label}</span>
                           {sale.location ? ` (${sale.location})` : ''}
                         </span>
@@ -1765,11 +1765,11 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                             return (
                               <div key={idx} className="flex items-center justify-between gap-2 text-[11px]">
                                 <span className="text-scnt-text truncate flex items-center gap-1">
-                                  <strong className="text-amber-400">{it.quantity}x</strong> {it.productName}{' '}
+                                  <strong className="text-amber-800">{it.quantity}x</strong> {it.productName}{' '}
                                   <span className="text-scnt-text-muted">({it.size})</span>
                                   {it.isOutlet && (
                                     <span
-                                      className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.2 text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                                      className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.2 text-[9px] font-semibold bg-amber-500/15 text-amber-800 border border-amber-500/30"
                                       title={it.outletDetails?.notes ? `${getOutletLabel(it.outletDetails)}: ${it.outletDetails.notes}` : getOutletLabel(it.outletDetails)}
                                     >
                                       🏷️ {getOutletLabel(it.outletDetails)}
@@ -1778,7 +1778,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                                 </span>
                                 <span className="font-mono text-scnt-text-muted shrink-0 text-right">
                                   @ {formatEgp(it.unitPrice)}
-                                  <span className="ml-1 text-emerald-400 font-medium">
+                                  <span className="ml-1 text-emerald-800 font-medium">
                                     (+{formatEgp(lineProfit)})
                                   </span>
                                 </span>
@@ -1805,17 +1805,17 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                         const fin = getOfflineSaleFinancials(sale, products)
                         return (
                           <td className="py-3 px-4 text-right">
-                            <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider block">
+                            <span className="text-[10px] uppercase font-bold text-emerald-800 tracking-wider block">
                               Net Revenue
                             </span>
-                            <span className="font-mono font-bold text-base text-emerald-400 block">
+                            <span className="font-mono font-bold text-base text-emerald-800 block">
                               +{formatEgp(fin.netRevenue)}
                             </span>
                             <div className="text-[10px] text-scnt-text-muted space-y-0.5 mt-0.5">
                               <span className="block">Billed: <strong className="text-scnt-text font-mono">{formatEgp(sale.total)}</strong></span>
-                              <span className="block text-amber-400 font-mono">COGS: -{formatEgp(fin.cogs)}</span>
+                              <span className="block text-amber-800 font-mono">COGS: -{formatEgp(fin.cogs)}</span>
                               {fin.marginPercent > 0 && (
-                                <span className="inline-block rounded bg-emerald-500/10 px-1.5 py-0.2 text-[10px] font-mono text-emerald-400 border border-emerald-500/20 font-medium">
+                                <span className="inline-block rounded bg-emerald-500/10 px-1.5 py-0.2 text-[10px] font-mono text-emerald-800 border border-emerald-500/20 font-medium">
                                   {fin.marginPercent}% margin
                                 </span>
                               )}
@@ -1830,7 +1830,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                           <button
                             type="button"
                             onClick={() => handleStartEditSale(sale)}
-                            className="px-2 py-1 rounded bg-amber-950/20 hover:bg-amber-900/40 border border-amber-500/30 text-[11px] text-amber-300 transition"
+                            className="px-2 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[11px] text-amber-800 transition"
                             title="Edit Offline Purchase"
                           >
                             <span className="inline-flex items-center gap-1"><PencilIcon size={11} className="shrink-0" /><span>Edit</span></span>
@@ -1849,7 +1849,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                               setDeletingSale(sale)
                               setRestoreStockOnDelete(sale.deductedStock)
                             }}
-                            className="px-2 py-1 rounded bg-red-950/20 hover:bg-red-900/40 border border-red-500/30 text-[11px] text-red-300 transition"
+                            className="px-2 py-1 rounded bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-[11px] text-red-800 transition"
                             title="Void / Delete Sale"
                           ><TrashIcon size={13} className="shrink-0" /></button>
                         </div>
@@ -1916,7 +1916,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <span className="text-scnt-text-muted">Receipt Number:</span>
-                <span className="font-mono font-bold text-amber-400">#{receiptSale.receiptNumber}</span>
+                <span className="font-mono font-bold text-amber-800">#{receiptSale.receiptNumber}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-scnt-text-muted">Date:</span>
@@ -1964,7 +1964,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                         {it.quantity}x {it.productName}
                       </span>
                       {it.isOutlet && (
-                        <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.2 text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.2 text-[9px] font-semibold bg-amber-500/15 text-amber-800 border border-amber-500/30">
                           🏷️ {getOutletLabel(it.outletDetails)}
                         </span>
                       )}
@@ -1972,11 +1972,11 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                     <span className="text-[10px] text-scnt-text-muted block">
                       Size: {it.size}
                       {it.isOutlet && it.outletDetails?.notes && (
-                        <span className="ml-1 text-amber-400 italic">({it.outletDetails.notes})</span>
+                        <span className="ml-1 text-amber-800 italic">({it.outletDetails.notes})</span>
                       )}
                     </span>
                   </div>
-                  <span className="font-mono text-emerald-400">{formatEgp(it.subtotal)}</span>
+                  <span className="font-mono text-emerald-800">{formatEgp(it.subtotal)}</span>
                 </div>
               ))}
             </div>
@@ -1987,7 +1987,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                 <span className="font-mono text-scnt-text">{formatEgp(receiptSale.subtotal)}</span>
               </div>
               {receiptSale.discount > 0 && (
-                <div className="flex justify-between text-red-300">
+                <div className="flex justify-between text-red-800">
                   <span>Discount:</span>
                   <span className="font-mono">-{formatEgp(receiptSale.discount)}</span>
                 </div>
@@ -2000,28 +2000,28 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                 const rFin = getOfflineSaleFinancials(receiptSale, products)
                 return (
                   <>
-                    <div className="flex justify-between text-amber-400 pt-1.5 border-t border-scnt-border/40">
+                    <div className="flex justify-between text-amber-800 pt-1.5 border-t border-scnt-border/40">
                       <div>
                         <span className="font-medium block">Spendings & COGS:</span>
                         <span className="text-[10px] text-scnt-text-muted">Fragrance packaging & ingredients</span>
                       </div>
-                      <span className="font-mono font-semibold text-right text-rose-400">
+                      <span className="font-mono font-semibold text-right text-rose-800">
                         -{formatEgp(rFin.cogs)}
                       </span>
                     </div>
                     <div className="flex justify-between items-center bg-emerald-500/15 border border-emerald-500/30 rounded-lg p-2.5 text-xs mt-2">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-emerald-300 block">Actual Revenue (Net Profit):</span>
+                          <span className="font-bold text-emerald-800 block">Actual Revenue (Net Profit):</span>
                           {rFin.marginPercent > 0 && (
-                            <span className="rounded bg-emerald-500/20 px-1.5 py-0.2 text-[10px] font-mono text-emerald-300 font-semibold border border-emerald-500/30">
+                            <span className="rounded bg-emerald-500/20 px-1.5 py-0.2 text-[10px] font-mono text-emerald-800 font-semibold border border-emerald-500/30">
                               {rFin.marginPercent}% margin
                             </span>
                           )}
                         </div>
                         <span className="text-[10px] text-scnt-text-muted">Net profit gained from this purchase after deducting COGS</span>
                       </div>
-                      <span className="font-mono text-base font-bold text-emerald-400">+{formatEgp(rFin.netRevenue)}</span>
+                      <span className="font-mono text-base font-bold text-emerald-800">+{formatEgp(rFin.netRevenue)}</span>
                     </div>
                   </>
                 )
@@ -2046,7 +2046,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
               <Button
                 type="button"
                 onClick={() => window.print()}
-                className="flex-1 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold"
+                className="flex-1 bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold"
               >
                 <span className="inline-flex items-center gap-1.5"><PrinterIcon size={13} className="shrink-0" /><span>Print Receipt</span></span>
               </Button>
@@ -2064,7 +2064,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
           }}
         >
           <div className="relative my-auto w-full max-w-sm rounded-2xl border border-red-500/30 bg-scnt-bg-elevated p-6 shadow-2xl space-y-4">
-            <h3 className="text-base font-bold text-red-300">Void / Delete Offline Sale</h3>
+            <h3 className="text-base font-bold text-red-800">Void / Delete Offline Sale</h3>
             <p className="text-xs text-scnt-text-muted">
               Are you sure you want to void sale{' '}
               <strong className="text-scnt-text">#{deletingSale.receiptNumber}</strong> (
@@ -2099,7 +2099,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={isSubmitting}
-                className="flex-1 bg-red-600 hover:bg-red-500 text-white font-semibold"
+                className="flex-1 bg-red-700 hover:bg-red-800 text-white font-semibold"
               >
                 {isSubmitting ? 'Voiding...' : 'Confirm Void'}
               </Button>
@@ -2122,7 +2122,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
             <div className="flex items-center justify-between border-b border-scnt-border/60 pb-3">
               <div>
                 <h3 className="text-base font-bold text-scnt-text flex items-center gap-2">
-                  <PencilIcon size={14} className="text-amber-400 shrink-0" /> Edit Offline Purchase #{editingSale.receiptNumber}
+                  <PencilIcon size={14} className="text-amber-800 shrink-0" /> Edit Offline Purchase #{editingSale.receiptNumber}
                 </h3>
                 <p className="text-xs text-scnt-text-muted mt-0.5">
                   Update sold fragrances, custom bazaar/event pricing, customer info, or payment method.
@@ -2144,7 +2144,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                   {/* Current Sold Items Table */}
                   <div className="rounded-xl border border-scnt-border/60 bg-scnt-bg/60 p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-800">
                         Sold Fragrances in Purchase ({editBasket.length})
                       </h4>
                       <span className="text-[11px] text-scnt-text-muted">
@@ -2153,7 +2153,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                     </div>
 
                     {editBasket.length === 0 ? (
-                      <div className="p-4 rounded-lg border border-dashed border-red-500/40 bg-red-950/10 text-center text-xs text-red-300">
+                      <div className="p-4 rounded-lg border border-dashed border-red-500/40 bg-red-500/10 text-center text-xs text-red-800">
                         At least one fragrance item is required in the purchase.
                       </div>
                     ) : (
@@ -2169,15 +2169,15 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <p className="font-medium text-scnt-text truncate">{line.product.name}</p>
                                   {line.isOutlet && (
-                                    <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.2 text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                    <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.2 text-[9px] font-semibold bg-amber-500/15 text-amber-800 border border-amber-500/30">
                                       🏷️ {getOutletLabel(line.outletDetails)}
                                     </span>
                                   )}
                                 </div>
                                 <span className="text-[11px] text-scnt-text-muted">
-                                  Size: <strong className="text-amber-400">{line.size}</strong>
+                                  Size: <strong className="text-amber-800">{line.size}</strong>
                                   {line.isOutlet && line.outletDetails?.notes && (
-                                    <span className="ml-1 text-[10px] text-amber-400 italic">({line.outletDetails.notes})</span>
+                                    <span className="ml-1 text-[10px] text-amber-800 italic">({line.outletDetails.notes})</span>
                                   )}
                                 </span>
                               </div>
@@ -2217,7 +2217,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                               </div>
 
                               {/* Line Total */}
-                              <span className="font-mono font-medium text-emerald-400 w-16 text-right">
+                              <span className="font-mono font-medium text-emerald-800 w-16 text-right">
                                 {formatEgp(lineTotal)}
                               </span>
 
@@ -2225,7 +2225,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                               <button
                                 type="button"
                                 onClick={() => handleRemoveEditLine(idx)}
-                                className="text-red-400 hover:text-red-300 p-1 text-sm"
+                                className="text-red-800 hover:text-red-900 p-1 text-sm"
                                 title="Remove item"
                               >
                                 <CloseIcon size={13} />
@@ -2239,7 +2239,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
 
                   {/* Add Another Product to Sale */}
                   <div className="rounded-xl border border-scnt-border/60 bg-scnt-bg/60 p-4 space-y-3">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-800">
                       + Add Another Fragrance to Purchase
                     </h4>
 
@@ -2314,7 +2314,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                             <Button
                               type="button"
                               onClick={handleAddEditBasketItem}
-                              className="flex-1 bg-amber-600 hover:bg-amber-500 text-white text-xs px-2 py-1"
+                              className="flex-1 bg-amber-700 hover:bg-amber-800 text-white text-xs px-2 py-1"
                             >
                               + Add
                             </Button>
@@ -2327,7 +2327,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                         <label className="flex items-center justify-between cursor-pointer select-none">
                           <div className="flex items-center gap-1.5">
                             <span className="text-xs">🏷️</span>
-                            <span className="text-xs font-semibold text-amber-300">Sold as Outlet Item</span>
+                            <span className="text-xs font-semibold text-amber-800">Sold as Outlet Item</span>
                           </div>
                           <input
                             type="checkbox"
@@ -2382,7 +2382,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                               value={editItemOutletNotes}
                               onChange={(e) => setEditItemOutletNotes(e.target.value)}
                               placeholder="Outlet notes / reason..."
-                              className="w-full rounded border border-scnt-border/60 bg-scnt-bg px-2 py-0.5 text-xs text-scnt-text placeholder:text-scnt-text-muted/60"
+                              className="w-full rounded border border-scnt-border/60 bg-scnt-bg px-2 py-0.5 text-xs text-scnt-text placeholder:text-scnt-text-muted"
                             />
                           </div>
                         )}
@@ -2394,7 +2394,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                 {/* RIGHT: Customer, Channel, Payment & Totals (5 Cols) */}
                 <div className="lg:col-span-5 space-y-4">
                   <div className="rounded-xl border border-scnt-border/60 bg-scnt-bg/60 p-4 space-y-3">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-800">
                       Customer & Sale Details
                     </h4>
 
@@ -2530,20 +2530,20 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                   </div>
 
                   {/* Summary Box */}
-                  <div className="p-4 rounded-xl border border-amber-500/40 bg-amber-950/20 space-y-2">
+                  <div className="p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 space-y-2">
                     <div className="flex justify-between text-xs text-scnt-text-muted">
                       <span>Subtotal:</span>
                       <span className="font-mono text-scnt-text">{formatEgp(editBasketSubtotal)}</span>
                     </div>
                     {editParsedDiscount > 0 && (
-                      <div className="flex justify-between text-xs text-red-300">
+                      <div className="flex justify-between text-xs text-red-800">
                         <span>Discount:</span>
                         <span className="font-mono">-{formatEgp(editParsedDiscount)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-base font-bold text-scnt-text pt-2 border-t border-scnt-border/60">
                       <span>Final Total:</span>
-                      <span className="font-mono text-emerald-400">{formatEgp(editBasketTotal)}</span>
+                      <span className="font-mono text-emerald-800">{formatEgp(editBasketTotal)}</span>
                     </div>
                   </div>
 
@@ -2552,7 +2552,7 @@ export function OfflineSalesTab({ products, onSaleCreated }: OfflineSalesTabProp
                     <Button
                       type="submit"
                       disabled={isEditSubmitting || editBasket.length === 0}
-                      className="flex-1 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-semibold py-2.5"
+                      className="flex-1 bg-gradient-to-r from-amber-700 to-amber-800 hover:from-amber-800 hover:to-amber-900 text-white font-semibold py-2.5"
                     >
                       {isEditSubmitting ? 'Saving Changes...' : `Save Changes (${formatEgp(editBasketTotal)})`}
                     </Button>

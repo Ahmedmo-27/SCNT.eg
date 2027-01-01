@@ -70,7 +70,7 @@ const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
     teaserText: 'text-scnt-text',
     descClass: 'text-scnt-text-muted',
     input:
-      'border-scnt-border bg-scnt-bg-elevated text-scnt-text placeholder:text-scnt-text-muted/60 focus:border-scnt-text focus:ring-scnt-text',
+      'border-scnt-border bg-scnt-bg-elevated text-scnt-text placeholder:text-scnt-text-muted focus:border-scnt-text focus:ring-scnt-text',
     submitButton:
       'bg-scnt-text text-scnt-bg hover:bg-scnt-text/90 shadow-md shadow-scnt-text/10',
     dismissLink: 'text-scnt-text-muted hover:text-scnt-text',
@@ -82,7 +82,7 @@ const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
     voucherCode: 'text-scnt-text',
     copyButton: {
       idle: 'bg-scnt-text text-scnt-bg hover:bg-scnt-text/90',
-      copied: 'bg-emerald-600 text-white',
+      copied: 'bg-emerald-700 text-white',
     },
     shopButton: 'bg-scnt-text text-scnt-bg hover:bg-scnt-text/90 shadow-md',
     closeSuccessButton:
@@ -102,7 +102,7 @@ const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
     teaserText: 'text-[#f5dfa0]',
     descClass: 'text-zinc-400',
     input:
-      'border-white/20 bg-[#171512] text-white placeholder-zinc-500 focus:border-[#d4af37] focus:ring-[#d4af37]',
+      'border-white/20 bg-[#171512] text-white placeholder-zinc-400 focus:border-[#d4af37] focus:ring-[#d4af37]',
     submitButton:
       'bg-gradient-to-r from-[#b59a57] via-[#d4af37] to-[#b59a57] text-[#0f0e0c] font-bold shadow-lg shadow-[#b59a57]/20 hover:brightness-110',
     dismissLink: 'text-zinc-300 hover:text-white',
@@ -134,22 +134,22 @@ const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
     teaserText: 'text-[#7d5e23]',
     descClass: 'text-[#7d6f5c]',
     input:
-      'border-[#b89b5e]/35 bg-white text-[#2c2419] placeholder-[#a69986] focus:border-[#8c6d32] focus:ring-[#8c6d32]',
+      'border-[#b89b5e]/35 bg-white text-[#2c2419] placeholder-[#7d6f5c] focus:border-[#8c6d32] focus:ring-[#8c6d32]',
     submitButton:
-      'bg-gradient-to-r from-[#8c6d32] to-[#b89b5e] text-[#fcf9f2] font-semibold hover:brightness-105 shadow-md shadow-[#b89b5e]/25',
+      'bg-gradient-to-r from-[#725725] to-[#8c6d32] text-[#fcf9f2] font-semibold hover:brightness-105 shadow-md shadow-[#b89b5e]/25',
     dismissLink: 'text-[#6e5d47] hover:text-[#2c2419]',
     successCard: 'border-[#b89b5e]/30 bg-[#f4ede1]',
     successTitle: 'text-[#241e15]',
     successDesc: 'text-[#6e5d47]',
     voucherBox: 'border-2 border-dashed border-[#b89b5e]/50 bg-[#f4ede1]',
-    voucherLabel: 'text-[#8c6d32]',
+    voucherLabel: 'text-[#7d5e23]',
     voucherCode: 'text-[#241e15]',
     copyButton: {
       idle: 'bg-[#8c6d32] text-white hover:bg-[#725725]',
-      copied: 'bg-emerald-600 text-white',
+      copied: 'bg-emerald-700 text-white',
     },
     shopButton:
-      'bg-gradient-to-r from-[#8c6d32] to-[#b89b5e] text-[#fcf9f2] font-semibold shadow-md hover:brightness-105',
+      'bg-gradient-to-r from-[#725725] to-[#8c6d32] text-[#fcf9f2] font-semibold shadow-md hover:brightness-105',
     closeSuccessButton: 'border-[#b89b5e]/30 bg-white text-[#2c2419] hover:bg-[#f4ede1]',
   },
 
@@ -166,7 +166,7 @@ const THEME_STYLES: Record<PromotionTheme, ThemeClasses> = {
     teaserText: 'text-[#e8eaed]',
     descClass: 'text-zinc-400',
     input:
-      'border-white/15 bg-[#1b1c20] text-white placeholder-zinc-500 focus:border-white focus:ring-white',
+      'border-white/15 bg-[#1b1c20] text-white placeholder-zinc-400 focus:border-white focus:ring-white',
     submitButton:
       'bg-white text-[#16171a] hover:bg-zinc-200 font-bold shadow-lg',
     dismissLink: 'text-zinc-300 hover:text-white',
@@ -564,7 +564,7 @@ export function PromotionalModal({
               {errorMessage ? (
                 <div
                   role="alert"
-                  className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-2.5 text-xs text-rose-700 text-center"
+                  className="rounded-lg border border-rose-500/30 bg-rose-50 p-2.5 text-xs text-rose-800 text-center"
                 >
                   {errorMessage}
                 </div>
