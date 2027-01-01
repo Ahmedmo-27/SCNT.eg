@@ -111,9 +111,10 @@ describe("Audit fixes", () => {
   it("leaves cancelled orders out of revenue and coupon reports", async () => {
     await Order.deleteMany({});
     const product = await seedTestProduct();
-    const order = (status, total) =>
+    const order = (status, total, visitorId = "audit-buyer") =>
       Order.create({
         isGuest: true,
+        visitorId,
         items: [{ product: product._id, size: "100ml", quantity: 1, price: total }],
         subtotal: total,
         total,
@@ -121,9 +122,12 @@ describe("Audit fixes", () => {
         status,
         address,
       });
-    await order("PENDING", 700);
-    await order("CANCELLED", 1500);
-    expect((await testClient.get("/api/admin/analytics/funnel", admin)).body.data.totalRevenue).toBe(700);
+    await order("PENDING", 300);
+    await order("PENDING", 400);
+    await order("CANCELLED", 1500, "audit-canceller");
+    const funnel = (await testClient.get("/api/admin/analytics/funnel", admin)).body.data;
+    expect(funnel).toMatchObject({ totalRevenue: 700, totalOrders: 2 });
+    expect(funnel.stages[4].count).toBe(1);
     const coupons = (await testClient.get("/api/admin/analytics/coupons", admin)).body.data.coupons;
     expect(coupons.find((c) => c.code === "AUDITREPORT").totalRevenueDriven).toBe(700);
   });
@@ -191,7 +195,8 @@ describe("Audit fixes", () => {
     const visit = (sessionId, extra) =>
       Visit.create({ visitorId: `v-${sessionId}`, sessionId, path: "/", isAdmin: false, isBot: false, ...extra });
     await visit("s-browse", {});
-    await visit("s-buy", { path: "/checkout", device: "mobile", browser: "Safari" });
+    await visit("s-buy", { path: "/find-your-scnt", action: "quiz_start", createdAt: new Date(Date.now() - 1000) });
+    await visit("s-buy", { path: "/checkout", stage: "checkout_start", device: "mobile", browser: "Safari" });
     await visit("s-buy", { stage: "order_placed", action: "order_placed", userId: member.user._id });
     await visit("s-cart", { action: "add_to_cart" });
 
@@ -205,6 +210,9 @@ describe("Audit fixes", () => {
     const [found] = (await journeys("search=journey%20(")).items;
     expect(found).toMatchObject({ sessionId: "s-buy", eventCount: 2, isGuest: false, device: "mobile", browser: "Safari", highestStage: "order_placed" });
     expect((await journeys("type=guest")).items.every((s) => s.isGuest)).toBe(true);
+    const { timeline, user } = (await testClient.get("/api/admin/analytics/journeys/s-buy", admin)).body.data;
+    expect(timeline.map((step) => step.actionLabel)).toEqual(["Started Scent Quiz", "Viewed Checkout", "Order Placed"]);
+    expect(user.full_name).toBe("Journey (Member)");
 
     const product = await seedTestProduct();
     await fill(member.headers, product);

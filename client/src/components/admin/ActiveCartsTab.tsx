@@ -103,7 +103,7 @@ export function ActiveCartsTab() {
   }
 
   const loadCarts = useCallback(
-    async (currentPage = page) => {
+    async (currentPage = 1) => {
       try {
         setLoading(true)
         setError(null)
@@ -123,7 +123,7 @@ export function ActiveCartsTab() {
         setLoading(false)
       }
     },
-    [page, status, type, search]
+    [status, type, search]
   )
 
   useEffect(() => {

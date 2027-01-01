@@ -68,12 +68,13 @@ export function VisitTracker() {
     if (lastTrackedPathRef.current === trackedPath) {
       return
     }
-    lastTrackedPathRef.current = trackedPath
 
     // The two email links carry a private token in the address, which these trackers would send on.
     if (!/^\/(admin|verify-email|reset-password)/.test(location.pathname)) startMarketing()
 
     const timer = setTimeout(() => {
+      // Set here, or a rerun within the delay cancels this visit and then skips it as a duplicate.
+      lastTrackedPathRef.current = trackedPath
       const visitorId = getOrCreateVisitorId()
       const sessionId = getOrCreateSessionId()
       const stage = inferFunnelStage(location.pathname)

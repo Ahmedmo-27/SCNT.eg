@@ -126,6 +126,30 @@ describe("Traffic source reports", () => {
     expect(after).toBe(before);
   });
 
+  it("leaves out crawlers that open one page each in a burst", async () => {
+    const hoursAgo = (hours, seconds = 0) => new Date(Date.now() - hours * 3600_000 + seconds * 1000);
+    const desktop = (visitorId, ip, createdAt, extra) =>
+      visit(visitorId, "/faqs", { ip, createdAt, device: "desktop", referrerDomain: "direct", ...extra });
+    await desktop("burst-1", "43.0.0.1", hoursAgo(48));
+    await desktop("burst-2", "49.0.0.1", hoursAgo(48, 20));
+    // Same minute, but these opened a second page, came from a link, or came from an ad.
+    await desktop("burst-reader", "41.0.0.2", hoursAgo(48, 5));
+    await desktop("burst-reader", "41.0.0.2", hoursAgo(48, 30));
+    await desktop("burst-linked", "41.0.0.3", hoursAgo(48, 5), { referrerDomain: "google.com" });
+    await desktop("burst-ad", "41.0.0.4", hoursAgo(48, 5), { path: adLink("a1") });
+    // On its own beside a known bot, and two people behind one address.
+    await desktop("burst-alone", "41.0.0.5", hoursAgo(60));
+    await desktop("burst-known-bot", "66.0.0.1", hoursAgo(60, 5), { isBot: true });
+    await desktop("burst-home-1", "41.0.0.6", hoursAgo(72));
+    await desktop("burst-home-2", "41.0.0.6", hoursAgo(72, 10));
+    const shown = async (query = "") =>
+      (await report("journeys", `range=7d&limit=100&search=burst-${query}`)).items.map((s) => s.visitorId).sort();
+    const [kept, all] = [await shown(), await shown("&excludeBots=false")];
+    await Visit.deleteMany({ visitorId: /^burst-/ });
+    expect(kept).toEqual(["burst-ad", "burst-alone", "burst-home-1", "burst-home-2", "burst-linked", "burst-reader"]);
+    expect(all).toEqual(expect.arrayContaining(["burst-1", "burst-2"]));
+  });
+
   it("counts a page once however it was linked", async () => {
     const pages = await report("top-pages", "range=today");
     expect(pages.find((p) => p.path === "/")).toMatchObject({ pageviews: 5, uniqueVisitors: 4 });

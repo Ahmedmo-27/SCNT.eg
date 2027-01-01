@@ -121,7 +121,7 @@ export function JourneysTab() {
   }, [range, excludeAdmin])
 
   const loadSessions = useCallback(
-    async (currentPage = page) => {
+    async (currentPage = 1) => {
       try {
         setSessionsLoading(true)
         setError(null)
@@ -144,7 +144,7 @@ export function JourneysTab() {
         setSessionsLoading(false)
       }
     },
-    [page, range, stageFilter, typeFilter, source, search, excludeAdmin]
+    [range, stageFilter, typeFilter, source, search, excludeAdmin]
   )
 
   useEffect(() => {
@@ -291,11 +291,11 @@ export function JourneysTab() {
                       ({stg.dropOffCount} dropped)
                     </span>
                   </div>
-                ) : (
+                ) : stg.id === 'order_placed' && stg.count > 0 ? (
                   <div className="mt-3 border-t border-scnt-border/40 pt-2 text-[11px] text-emerald-400">
                     Final Goal Reached
                   </div>
-                )}
+                ) : null}
               </div>
             ))}
           </div>

@@ -39,6 +39,49 @@ const excludeStaff = async (excludeAdmin = true) => ({
   $nor: [{ visitorId: { $in: await Visit.distinct("visitorId", { $or: excludeAdmin ? STAFF_VISIT : DEV_VISIT }) } }],
 });
 
+/**
+ * Crawlers that pose as normal Chrome: they open one page each, from many addresses within a minute.
+ * Someone who opens a second page, or came from a link or an ad, is never one of these.
+ * shortcut: reads every kept visit and misses crawlers that come one at a time, use the visitor's network or country when that matters.
+ */
+const findBurstCrawlers = async () => {
+  const crawlers = await Visit.aggregate([
+    // Known bots and staff are hidden already, and must not make a real visitor beside them look like a burst
+    { $match: { isBot: { $ne: true }, isAdmin: { $ne: true } } },
+    {
+      $group: {
+        _id: "$visitorId",
+        visits: { $sum: 1 },
+        createdAt: { $first: "$createdAt" },
+        ip: { $first: "$ip" },
+        device: { $first: "$device" },
+        referrerDomain: { $first: "$referrerDomain" },
+        action: { $first: "$action" },
+        path: { $first: "$path" },
+      },
+    },
+    {
+      $match: {
+        visits: 1,
+        ip: { $ne: null },
+        device: "desktop",
+        referrerDomain: "direct",
+        action: "pageview",
+        path: { $not: /[?&](utm_\w+|\w+clid)=/ },
+      },
+    },
+    {
+      $setWindowFields: {
+        sortBy: { createdAt: 1 },
+        output: { ips: { $addToSet: "$ip", window: { range: [-60, 60], unit: "second" } } },
+      },
+    },
+    { $match: { "ips.1": { $exists: true } } },
+    { $project: { _id: 1 } },
+  ]);
+  return crawlers.map((c) => c._id);
+};
+
 /** Quiz progress events. They are not page views, so only the quiz report counts them. */
 const QUIZ_ACTION = /^quiz_/;
 
@@ -56,6 +99,7 @@ async function buildFilter(query = {}) {
   }
   if (excludeBots) {
     filter.isBot = { $ne: true };
+    filter.$nor.push({ visitorId: { $in: await findBurstCrawlers() } });
   }
 
   const range = query.range || "7d";
@@ -533,7 +577,6 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
     productVisitors,
     cartVisitors,
     checkoutVisitors,
-    purchasedVisitors,
     completedOrders,
   ] = await Promise.all([
     // Stage 1: All visitors
@@ -567,13 +610,7 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
       ],
     }),
 
-    // Stage 5: Purchased / Converted
-    Visit.distinct("visitorId", {
-      ...filter,
-      $or: [{ stage: "order_placed" }, { action: "order_placed" }],
-    }),
-
-    // Order aggregates for verified revenue
+    // Stage 5: Buyers, orders and verified revenue
     Order.aggregate([
       { $match: orderFilter },
       {
@@ -581,6 +618,7 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
           _id: null,
           totalOrders: { $sum: 1 },
           totalRevenue: { $sum: "$total" },
+          buyers: { $addToSet: "$visitorId" },
         },
       },
     ]),
@@ -591,7 +629,8 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
   const step3 = Math.min(step2 || step1, cartVisitors.length || 0);
   const step4 = Math.min(step3 || step2 || step1, checkoutVisitors.length || 0);
   const orderCount = completedOrders[0]?.totalOrders || 0;
-  const step5 = Math.max(purchasedVisitors.length || 0, orderCount);
+  // Visitors, like the other steps, so a repeat buyer counts once
+  const step5 = completedOrders[0]?.buyers.length || 0;
   const totalRevenue = completedOrders[0]?.totalRevenue || 0;
 
   const pct = (part, total) => (total > 0 ? Number(((part / total) * 100).toFixed(1)) : 0);
@@ -631,7 +670,7 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
     },
     {
       id: "order_placed",
-      name: "Orders Placed",
+      name: "Buyers",
       count: step5,
       percentageOfTotal: pct(step5, step1),
       dropOffCount: 0,
@@ -644,7 +683,7 @@ const getFunnelMetrics = asyncHandler(async (req, res) => {
       stages,
       conversionRate: pct(step5, step1),
       totalVisitors: step1,
-      totalOrders: step5,
+      totalOrders: orderCount,
       totalRevenue,
       range: req.query.range || "7d",
     })
@@ -864,8 +903,11 @@ const getSessionJourneyTimeline = asyncHandler(async (req, res) => {
     if (v.action === "add_to_cart") actionLabel = "Added to Cart";
     else if (v.action === "remove_from_cart") actionLabel = "Removed from Cart";
     else if (v.action === "apply_coupon") actionLabel = "Applied Promo Code";
-    else if (v.action === "checkout_start") actionLabel = "Started Checkout";
+    else if (v.action === "quiz_start") actionLabel = "Started Scent Quiz";
+    else if (v.action === "quiz_step") actionLabel = "Answered Quiz Question";
+    else if (v.action === "quiz_result") actionLabel = "Got Quiz Result";
     else if (v.action === "order_placed" || v.stage === "order_placed") actionLabel = "Order Placed";
+    else if (v.stage === "checkout_start") actionLabel = "Viewed Checkout";
     else if (v.stage === "product_view") actionLabel = "Viewed Product";
     else if (v.stage === "cart_view") actionLabel = "Viewed Cart";
 
@@ -888,7 +930,8 @@ const getSessionJourneyTimeline = asyncHandler(async (req, res) => {
     successResponse({
       sessionId,
       visitorId: first.visitorId,
-      user: first.userId,
+      // A customer can sign in partway through
+      user: visits.find((v) => v.userId)?.userId || null,
       device: first.device,
       browser: first.browser,
       os: first.os,
