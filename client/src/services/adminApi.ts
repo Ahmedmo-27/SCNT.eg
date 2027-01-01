@@ -221,6 +221,11 @@ export function updateAdminOrderStatus(
   return apiPutDataAuthed<AdminOrder>(`/admin/orders/${orderId}/status`, { status, ...tracking })
 }
 
+/** Credits the member with this email for bringing the order. An empty email removes the credit. */
+export function updateAdminOrderReferrer(orderId: string, email: string): Promise<AdminOrder> {
+  return apiPutDataAuthed<AdminOrder>(`/admin/orders/${orderId}/referrer`, { email })
+}
+
 export function cancelAdminOrder(orderId: string, reason?: string): Promise<AdminOrder> {
   return apiPostDataAuthed<AdminOrder>(`/orders/${orderId}/cancel`, { reason })
 }

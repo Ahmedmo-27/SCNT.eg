@@ -77,6 +77,19 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   res.status(200).json(successResponse(order, "Order status updated"));
 });
 
+const updateOrderReferrer = asyncHandler(async (req, res) => {
+  const email = String(req.body?.email || "").trim();
+  const order = await loyaltyService.setOrderReferrer(req.params.id, email);
+  await deleteCache("admin:orders:all");
+  await recordAuditAction(req, {
+    action: "ORDER_REFERRER_UPDATE",
+    targetType: "Order",
+    targetId: req.params.id,
+    details: { email },
+  });
+  res.status(200).json(successResponse(order, "Referral updated"));
+});
+
 const normalizeSizes = (val) => {
   if (!val) return [];
   if (Array.isArray(val)) return val.map((s) => String(s).trim()).filter(Boolean);
@@ -584,6 +597,7 @@ module.exports = {
   getDashboardSummary,
   listUsers,
   getLoyaltyOverview,
+  updateOrderReferrer,
   updateUserRole,
   deleteUser,
   listCollections,

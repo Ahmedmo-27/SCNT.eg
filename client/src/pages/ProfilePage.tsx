@@ -4,6 +4,7 @@ import { Layout } from '../components/layout/Layout'
 import { CircleStrip } from '../components/loyalty/CircleStrip'
 import { DiscoveryCard } from '../components/loyalty/DiscoveryCard'
 import { ReferralShare } from '../components/loyalty/ReferralShare'
+import { PastPurchases } from '../components/profile/PastPurchases'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { StarLoader } from '../components/ui/StarLoader'
@@ -322,8 +323,9 @@ export function ProfilePage() {
   const [showAllOrders, setShowAllOrders] = useState(false)
   const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null)
   const [cancelMessage, setCancelMessage] = useState<{ id: string; error?: string } | null>(null)
-  // Points depend on orders, so a cancellation reloads them.
-  const circle = useCircle(cancelMessage)
+  const [timesLinked, setTimesLinked] = useState(0)
+  // Points depend on orders, so a cancellation or newly added past purchases reload them.
+  const circle = useCircle(cancelMessage ?? timesLinked)
 
   const load = useCallback(async () => {
     if (!getStoredAuthToken()) return
@@ -342,6 +344,12 @@ export function ProfilePage() {
   useEffect(() => {
     void load()
   }, [load])
+
+  const handleLinked = () => {
+    setCancelMessage(null)
+    setTimesLinked((n) => n + 1)
+    void load()
+  }
 
   const logout = () => {
     clearStoredAuthToken()
@@ -404,9 +412,11 @@ export function ProfilePage() {
           </Button>
         </div>
 
-        <p role="status" className="mt-4 text-sm font-medium text-emerald-700 empty:mt-0">
-          {cancelMessage && !cancelMessage.error ? t('profile.cancelSuccess') : null}
+        <p role="status" className="mt-4 text-sm font-medium text-emerald-800 empty:mt-0">
+          {cancelMessage ? (cancelMessage.error ? null : t('profile.cancelSuccess')) : timesLinked > 0 ? t('past.added') : null}
         </p>
+
+        {profile && !loading ? <PastPurchases profile={profile} onLinked={handleLinked} /> : null}
 
         {loading || waitingForPoints ? (
           <StarLoader className="py-20" label={t('profile.loading')} />

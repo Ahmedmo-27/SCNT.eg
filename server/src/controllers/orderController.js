@@ -1,6 +1,7 @@
 const asyncHandler = require("../utils/asyncHandler");
 const { successResponse } = require("../utils/apiResponse");
 const orderService = require("../services/orderService");
+const pastPurchaseService = require("../services/pastPurchaseService");
 const ApiError = require("../utils/ApiError");
 
 const resolveOrderOwner = (req) => {
@@ -56,7 +57,27 @@ const cancelOrder = asyncHandler(async (req, res) => {
   res.status(200).json(successResponse(order, "Order cancelled successfully"));
 });
 
+const getPastPurchases = asyncHandler(async (req, res) => {
+  res.status(200).json(successResponse(await pastPurchaseService.getPastPurchases(req.user.userId)));
+});
+
+const claimPastSales = asyncHandler(async (req, res) => {
+  res.status(200).json(successResponse(await pastPurchaseService.claimNamedSales(req.user.userId)));
+});
+
+const sendPastPurchaseCode = asyncHandler(async (req, res) => {
+  res.status(200).json(successResponse(await pastPurchaseService.sendCode(req.user.userId, req.body)));
+});
+
+const confirmPastPurchases = asyncHandler(async (req, res) => {
+  res.status(200).json(successResponse(await pastPurchaseService.confirmCode(req.user.userId, req.body?.code)));
+});
+
 module.exports = {
+  getPastPurchases,
+  claimPastSales,
+  sendPastPurchaseCode,
+  confirmPastPurchases,
   createOrder,
   getMyOrders,
   getOrderById,

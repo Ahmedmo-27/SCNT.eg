@@ -29,6 +29,7 @@ env.mongoUri = testUri;
 emailService.sendEmail = async () => ({ sent: true });
 emailService.sendVerificationEmail = async () => ({ sent: true });
 emailService.sendPasswordResetEmail = jest.fn(async () => ({ sent: true }));
+emailService.sendPastPurchaseCodeEmail = jest.fn(async () => ({ sent: true }));
 emailService.sendOrderConfirmationEmail = async () => ({ sent: true });
 emailService.sendNewOrderNotificationEmail = async () => ({ sent: true });
 emailService.sendOrderStatusEmail = jest.fn(async () => ({ sent: true }));

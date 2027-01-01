@@ -2,7 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 import { CloseIcon } from '../icons'
-import type { AdminOrder, AdminOrderItem, AdminProduct, OrderTrackingInput } from '../../services/adminApi'
+import {
+  updateAdminOrderReferrer,
+  type AdminOrder,
+  type AdminOrderItem,
+  type AdminProduct,
+  type OrderTrackingInput,
+} from '../../services/adminApi'
 
 type Props = {
   orders: AdminOrder[]
@@ -207,7 +213,7 @@ function TrackingForm({ order, busy, onSave }: { order: AdminOrder; busy: boolea
         />
       </label>
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <span role="status" className={result === 'failed' ? 'text-red-700' : 'text-emerald-700'}>
+        <span role="status" className={result === 'failed' ? 'text-red-800' : 'text-emerald-800'}>
           {result === 'saved' ? 'Saved' : result === 'failed' ? 'Not saved. Please try again.' : ''}
         </span>
         <Button type="submit" disabled={busy} className="text-xs py-2 px-4">
@@ -215,6 +221,78 @@ function TrackingForm({ order, busy, onSave }: { order: AdminOrder; busy: boolea
         </Button>
       </div>
     </form>
+  )
+}
+
+/** Credits a referral that did not go through a code, such as one from before codes existed. */
+function ReferrerForm({ order, onSaved }: { order: AdminOrder; onSaved?: () => Promise<void> }) {
+  const [email, setEmail] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const save = async (value: string) => {
+    setSaving(true)
+    setError(null)
+    try {
+      await updateAdminOrderReferrer(order._id, value)
+      setEmail('')
+      await onSaved?.()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Not saved. Please try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-scnt-border/60 bg-scnt-bg-elevated/40 p-4 text-sm text-scnt-text">
+      {order.referredBy ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p>
+            <span className="font-semibold">Referred by:</span> {order.referredBy.full_name || 'Unnamed member'} (
+            {order.referralPoints} points once delivered)
+          </p>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => {
+              if (window.confirm('Remove this referral and its points?')) void save('')
+            }}
+            className="underline underline-offset-4 disabled:opacity-50"
+          >
+            Remove
+          </button>
+        </div>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void save(email)
+          }}
+          className="flex flex-wrap items-end gap-3"
+        >
+          <label className="min-w-0 flex-1 text-xs text-scnt-text-muted">
+            Referred by (the member's account email)
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={saving}
+              className="mt-1 w-full rounded-xl border border-scnt-border/80 bg-scnt-bg px-3 py-2 text-xs text-scnt-text outline-none focus:border-scnt-text/50 disabled:opacity-50"
+            />
+          </label>
+          <Button type="submit" disabled={saving} className="text-xs py-2 px-4">
+            Add referral
+          </Button>
+        </form>
+      )}
+      {error ? (
+        <p role="alert" className="mt-2 text-red-800">
+          {error}
+        </p>
+      ) : null}
+    </div>
   )
 }
 
@@ -361,7 +439,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                 placeholder="Search order ref, customer, phone..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-scnt-border/80 bg-scnt-bg px-3.5 py-2 text-xs text-scnt-text outline-none ring-0 placeholder:text-scnt-text-muted/60 focus:border-scnt-text/40"
+                className="w-full rounded-xl border border-scnt-border/80 bg-scnt-bg px-3.5 py-2 text-xs text-scnt-text outline-none ring-0 placeholder:text-scnt-text-muted focus:border-scnt-text/40"
               />
               {search ? (
                 <button
@@ -396,14 +474,14 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
           <div className="flex flex-wrap items-center gap-3">
             <p>
               Net Revenue (After COGS):{' '}
-              <strong className="font-mono text-emerald-400 font-bold">
+              <strong className="font-mono text-emerald-800 font-bold">
                 +{formatMoney(filteredMetrics.net)}
               </strong>
             </p>
             <span className="text-scnt-border">•</span>
             <p className="text-[11px]">
               Spendings / COGS:{' '}
-              <span className="font-mono text-amber-400 font-medium">
+              <span className="font-mono text-amber-800 font-medium">
                 -{formatMoney(filteredMetrics.cogs)}
               </span>
             </p>
@@ -479,7 +557,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                       </span>
 
                       {order.promoCode ? (
-                        <span className="rounded-full border border-purple-500/30 bg-purple-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-purple-300">
+                        <span className="rounded-full border border-purple-500/30 bg-purple-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-purple-800">
                           {order.promoCode}
                         </span>
                       ) : null}
@@ -514,7 +592,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
 
                     {/* Items preview snippet */}
                     {order.items && order.items.length > 0 ? (
-                      <p className="text-xs text-scnt-text-muted/80 truncate max-w-xl">
+                      <p className="text-xs text-scnt-text-muted truncate max-w-xl">
                         <span className="font-medium text-scnt-text">
                           {itemCount} {itemCount === 1 ? 'item' : 'items'}:
                         </span>{' '}
@@ -532,14 +610,14 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                       return (
                         <div className="text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
                               Net Revenue:
                             </span>
                             <span
                               className={`font-mono text-lg font-bold ${
                                 order.status === 'CANCELLED'
                                   ? 'line-through text-scnt-text-muted opacity-60'
-                                  : 'text-emerald-400'
+                                  : 'text-emerald-800'
                               }`}
                             >
                               {order.status === 'CANCELLED' ? formatMoney(0) : `+${formatMoney(fin.netRevenue)}`}
@@ -547,14 +625,14 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                           </div>
                           <div className="flex items-center justify-end gap-1.5 text-[11px] text-scnt-text-muted mt-0.5">
                             {order.status === 'CANCELLED' ? (
-                              <span className="text-rose-400 font-medium">Order Cancelled (0 EGP)</span>
+                              <span className="text-rose-800 font-medium">Order Cancelled (0 EGP)</span>
                             ) : (
                               <>
                                 <span>Billed: <strong className="font-mono text-scnt-text">{formatMoney(order.total)}</strong></span>
                                 <span>·</span>
-                                <span className="text-amber-400 font-mono">COGS: -{formatMoney(fin.cogs)}</span>
+                                <span className="text-amber-800 font-mono">COGS: -{formatMoney(fin.cogs)}</span>
                                 {fin.marginPercent > 0 && (
-                                  <span className="rounded bg-emerald-500/10 px-1.5 py-0.2 text-[10px] font-mono text-emerald-400 border border-emerald-500/20 font-medium">
+                                  <span className="rounded bg-emerald-500/10 px-1.5 py-0.2 text-[10px] font-mono text-emerald-800 border border-emerald-500/20 font-medium">
                                     {fin.marginPercent}% margin
                                   </span>
                                 )}
@@ -673,7 +751,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
               />
 
               {selectedOrder.status === 'CANCELLED' ? (
-                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300 flex items-center gap-2.5">
+                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-800 flex items-center gap-2.5">
                   <span className="h-2 w-2 rounded-full bg-rose-400 shrink-0" />
                   <span>This order is cancelled. Inventory stock has been returned to stock.</span>
                 </div>
@@ -707,7 +785,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                     <p className="text-scnt-text-muted pt-1">
                       Account Type:{' '}
                       {selectedOrder.user ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-emerald-400">
+                        <span className="inline-flex items-center gap-1 font-medium text-emerald-800">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                           Registered User
                         </span>
@@ -840,10 +918,10 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                               <td className="py-3 px-3 text-center font-mono font-medium">
                                 ×{line.quantity}
                               </td>
-                              <td className="py-3 px-3 text-right font-mono text-amber-400 text-xs">
+                              <td className="py-3 px-3 text-right font-mono text-amber-800 text-xs">
                                 -{formatMoney(lineCogs)}
                               </td>
-                              <td className="py-3 px-3 text-right font-mono font-bold text-emerald-400">
+                              <td className="py-3 px-3 text-right font-mono font-bold text-emerald-800">
                                 +{formatMoney(lineNet)}
                               </td>
                             </tr>
@@ -868,11 +946,8 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                 </p>
               ) : null}
 
-              {selectedOrder.referredBy ? (
-                <p className="rounded-xl border border-scnt-border/60 bg-scnt-bg-elevated/40 p-4 text-sm text-scnt-text">
-                  <span className="font-semibold">Referred by:</span>{' '}
-                  {selectedOrder.referredBy.full_name || 'Unnamed member'} ({selectedOrder.referralPoints} points once delivered)
-                </p>
+              {selectedOrder.status !== 'CANCELLED' ? (
+                <ReferrerForm key={selectedOrder._id} order={selectedOrder} onSaved={onRefresh} />
               ) : null}
 
               {/* Financial Summary & Breakdown */}
@@ -902,11 +977,11 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                   </div>
 
                   {selectedOrder.discount && selectedOrder.discount > 0 ? (
-                    <div className="flex justify-between text-purple-400">
+                    <div className="flex justify-between text-purple-800">
                       <span className="flex items-center gap-1.5">
                         <span>{selectedOrder.reward ? 'Circle Reward:' : 'Coupon Discount:'}</span>
                         {selectedOrder.promoCode || selectedOrder.reward ? (
-                          <span className="rounded bg-purple-500/20 px-1.5 py-0.2 font-mono text-[10px] uppercase text-purple-300">
+                          <span className="rounded bg-purple-500/20 px-1.5 py-0.2 font-mono text-[10px] uppercase text-purple-800">
                             {selectedOrder.promoCode || selectedOrder.reward}
                           </span>
                         ) : null}
@@ -928,7 +1003,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                     const modalFin = getOrderFinancials(selectedOrder, products)
                     return (
                       <>
-                        <div className="flex justify-between text-amber-400 pt-1.5 border-t border-scnt-border/40">
+                        <div className="flex justify-between text-amber-800 pt-1.5 border-t border-scnt-border/40">
                           <div>
                             <span className="font-medium block">Spendings & COGS:</span>
                             <span className="text-[10px] text-scnt-text-muted">Bottles, oils, alcohol, packaging & boxes</span>
@@ -941,9 +1016,9 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                         <div className="flex justify-between items-center bg-emerald-500/15 border border-emerald-500/30 rounded-lg p-3 text-xs mt-2">
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-emerald-300 text-sm block">Actual Revenue (Net Profit):</span>
+                              <span className="font-bold text-emerald-800 text-sm block">Actual Revenue (Net Profit):</span>
                               {modalFin.marginPercent > 0 && selectedOrder.status !== 'CANCELLED' && (
-                                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-emerald-300 border border-emerald-500/30">
+                                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-emerald-800 border border-emerald-500/30">
                                   {modalFin.marginPercent}% margin
                                 </span>
                               )}
@@ -958,7 +1033,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                             className={`font-mono text-xl font-bold ${
                               selectedOrder.status === 'CANCELLED'
                                 ? 'line-through text-scnt-text-muted opacity-60'
-                                : 'text-emerald-400'
+                                : 'text-emerald-800'
                             }`}
                           >
                             {selectedOrder.status === 'CANCELLED' ? formatMoney(0) : `+${formatMoney(modalFin.netRevenue)}`}
@@ -997,7 +1072,7 @@ export function OnlineOrdersTab({ orders, products, onStatusChange, busy, onRefr
                       }
                     }}
                     disabled={busy}
-                    className="text-xs py-2 px-3.5 border-rose-500/40 text-rose-400 hover:bg-rose-500/10"
+                    className="text-xs py-2 px-3.5 border-rose-500/40 text-rose-800 hover:bg-rose-500/10"
                   >
                     Cancel Order
                   </Button>

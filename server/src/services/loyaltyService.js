@@ -205,6 +205,30 @@ const findMemberIdByEmail = async (email) => {
   return user?._id || null;
 };
 
+/** Credits a member for an order they brought in without using their code. An empty email removes the credit. */
+const setOrderReferrer = async (orderId, email) => {
+  const order = await Order.findById(orderId);
+  if (!order) throw new ApiError(404, "Order not found");
+  if (order.status === "CANCELLED") throw new ApiError(400, "This order is cancelled");
+
+  let referredBy = null;
+  if (String(email || "").trim()) {
+    referredBy = await findMemberIdByEmail(email);
+    if (!referredBy) throw new ApiError(404, "No account uses this email");
+    const ownPhone = phonePattern(order.customerPhone || order.address?.phone);
+    const ownOrder =
+      String(order.user) === String(referredBy) ||
+      (ownPhone && (await User.exists({ _id: referredBy, "address.phone": ownPhone })));
+    if (ownOrder) throw new ApiError(400, "Members cannot refer themselves");
+  }
+
+  return Order.findByIdAndUpdate(
+    orderId,
+    { $set: { referredBy, referralPoints: referredBy ? REFERRAL_POINTS : 0 } },
+    { new: true }
+  );
+};
+
 /** Points per customer plus program totals. shortcut: loads all orders, move to an aggregation past ~10k orders. */
 const getAdminOverview = async () => {
   const [orders, sales] = await Promise.all([
@@ -264,6 +288,7 @@ module.exports = {
   resolveReward,
   findReferrer,
   resolveReferral,
+  setOrderReferrer,
   withLoyaltyLock,
   findMemberIdByEmail,
   getAdminOverview,

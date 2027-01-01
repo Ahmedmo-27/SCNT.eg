@@ -50,6 +50,36 @@ export function fetchMyOrders(): Promise<UserOrder[]> {
   return apiGetDataAuthed<UserOrder[]>('/orders/my-orders')
 }
 
+/** Purchases made with the member's phone number before they had an account. */
+export type PastPurchases = {
+  /** TAP adds them at once; EMAIL and DETAILS need an emailed code, DETAILS after matching name and governorate. */
+  step: 'TAP' | 'EMAIL' | 'DETAILS'
+  orders: number
+  sales: number
+  /** Where the code goes, partly hidden */
+  email: string | null
+  /** A code was sent earlier and still works */
+  codeSent: boolean
+  /** null when the purchase is under another name */
+  points: number | null
+}
+
+export function fetchPastPurchases(): Promise<PastPurchases | null> {
+  return apiGetDataAuthed<PastPurchases | null>('/orders/past')
+}
+
+export function claimPastSales(): Promise<unknown> {
+  return apiPostDataAuthed('/orders/past/claim', {})
+}
+
+export function sendPastPurchaseCode(details: { name?: string; governorate?: string }): Promise<unknown> {
+  return apiPostDataAuthed('/orders/past/code', details)
+}
+
+export function confirmPastPurchases(code: string): Promise<unknown> {
+  return apiPostDataAuthed('/orders/past/confirm', { code })
+}
+
 /** Creates an order from the current server cart (guest or signed in). */
 export function createOrder(
   address: CreateOrderAddress,

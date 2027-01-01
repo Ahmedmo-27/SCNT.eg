@@ -39,6 +39,19 @@ const userSchema = new mongoose.Schema(
     marketingOptOut: { type: Boolean, default: false },
     loyaltyLockedAt: { type: Date, default: null },
     referralCode: { type: String, default: null },
+    // Emailed code that moves these past guest purchases into the account
+    pastPurchaseCode: {
+      type: {
+        _id: false,
+        hash: String,
+        expiresAt: Date,
+        attempts: Number,
+        orders: [mongoose.Schema.Types.ObjectId],
+        sales: [mongoose.Schema.Types.ObjectId],
+      },
+      default: undefined,
+      select: false,
+    },
   },
   { timestamps: true }
 );

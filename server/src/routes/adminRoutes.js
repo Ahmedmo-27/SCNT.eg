@@ -62,6 +62,7 @@ router.get("/loyalty", adminController.getLoyaltyOverview);
 // Orders Management
 router.get("/orders", adminController.getAllOrders);
 router.put("/orders/:id/status", adminController.updateOrderStatus);
+router.put("/orders/:id/referrer", adminController.updateOrderReferrer);
 
 // Offline Purchases & POS Management
 router.get("/offline-sales", offlineSaleController.listOfflineSales);

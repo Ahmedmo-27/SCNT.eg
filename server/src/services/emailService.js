@@ -310,6 +310,25 @@ const sendPasswordResetEmail = async ({ to, fullName, token, expiresInMinutes })
   return sendEmail({ to, sender: SUPPORT_SENDER, subject: "Reset your SCNT.eg password", text, html });
 };
 
+const sendPastPurchaseCodeEmail = async ({ to, code, expiresInMinutes }) => {
+  const intro = "Enter this code on your SCNT.eg profile to add your past purchases and their reward points to your account.";
+  const expiry = `The code works once and expires in ${expiresInMinutes} minutes.`;
+  const footerNote = "If you did not ask for this, ignore this email and do not share the code. Nothing will change.";
+  const html = wrapEmailLayout({
+    sender: SUPPORT_SENDER,
+    eyebrow: "SCNT Circle",
+    title: "Confirm your past purchases",
+    intro,
+    bodyHtml: `<p style="margin:0 0 14px 0;font-size:30px;font-weight:700;letter-spacing:6px;color:${BRAND.ink};">${code}</p>
+      <p style="margin:0;font-size:15px;line-height:1.65;color:${BRAND.ink};">${expiry}</p>`,
+    ctaHtml: "",
+    footerNote,
+  });
+  const text = [intro, "", code, "", expiry, "", footerNote, "", signOff(SUPPORT_SENDER)].join("\n");
+
+  return sendEmail({ to, sender: SUPPORT_SENDER, subject: "Your SCNT.eg confirmation code", text, html });
+};
+
 const sendPromotionalEmail = async ({ to, userId, subject, preheader, contentHtml }) => {
   const unsubscribeUrl = buildUnsubscribeUrl(userId);
   const safeSubject = String(subject || "").trim() || "New SCNT.eg Offer";
@@ -764,6 +783,7 @@ module.exports = {
   sendEmail,
   sendVerificationEmail,
   sendPasswordResetEmail,
+  sendPastPurchaseCodeEmail,
   sendPromotionalEmail,
   sendPromotionDiscountEmail,
   sendOrderConfirmationEmail,
